@@ -1,0 +1,58 @@
+{
+  "chainId": 31337,
+  "observed": "2026-12-13T05:09:22.452Z",
+  "trace": {
+    "publish": {
+      "sender": "merchant",
+      "block": 160,
+      "ts": 1797138159,
+      "tx": "0x973e9100a5e5f4b826a727edc3dd12ac050e358989d85a9bb19602f7c4b40a8b"
+    },
+    "approve": {
+      "sender": "donor",
+      "block": 220,
+      "ts": 1797138219,
+      "tx": "0x0964b9650d1cde0985524040004e9414cf7a892418dbe04c481b3d410740013c"
+    },
+    "fund": {
+      "sender": "donor",
+      "block": 244,
+      "ts": 1797138243,
+      "tx": "0x4048e130442920f44a58087e8ecfd8ccff6c18d96868e4ccfe95296611d8e195"
+    },
+    "claim": {
+      "sender": "platform",
+      "block": 287,
+      "ts": 1797138286,
+      "tx": "0x25fe5b32e6d370f526cffd6d614b6713fe5c0438024897ff8f04173d092c4c9f"
+    },
+    "handover": {
+      "sender": "merchant",
+      "block": 379,
+      "ts": 1797138378,
+      "tx": "0xd2cf6874cd3016bc55dcd8c1ad337a78981f2a00bd9aa6fd9cd4cc2a737d0d88"
+    },
+    "settle": {
+      "sender": "platform",
+      "block": 562,
+      "ts": 1797138561,
+      "tx": "0x0957ca988a4a628e614fed4b69e1904df15b7189383a32cfb81c7774433e5da2"
+    }
+  },
+  "approved": "12000000",
+  "funded": "12000000",
+  "quantity": "2",
+  "unitPrice": "6000000",
+  "unitIndex": "0",
+  "generation": "1",
+  "sameBatchAndVoucher": true,
+  "ttl": "7200",
+  "recipientGasBalanceUnchanged": true,
+  "handoverTransfer": false,
+  "availableAt": "1797138558",
+  "settled": true,
+  "elapsed": 183,
+  "merchantDelta": "6000000",
+  "escrowEqualsLiability": "69000000",
+  "latest": 1797138565
+}

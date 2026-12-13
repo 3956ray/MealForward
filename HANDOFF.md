@@ -1,3 +1,10 @@
+# 2026-12-13 · P1 构建一致性和三角色浏览器验收
+
+- [独立保存分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213)，浏览器版本 3944e424ff6294b063b057444d59959e5a96de65，最终构建门禁 d25224308b9d99c0612ce7222837e2ff0e340ac5。两者差异仅技能、CI、摘要基准。后续文档提交用 git rev-parse HEAD 定位。原草稿 [PR 48](https://github.com/3956ray/MealForward/pull/48) 未改动。本轮没有合并、部署、真实钱包签名或云数据库操作。
+- [复现命令、截图和核账报告](docs/verification/2026-12-13-p1.md) · [产品 CI](https://github.com/3956ray/MealForward/actions/runs/49070526964) 两任务通过。Foundry 1.9.0，Solc 0.8.28，显式 remapping，本地与 GitHub 六项产物一致，合约 127 通过，本地部署回归 27 通过。前后端 ws 固定 8.23.2。基准用于构建回归，保留原部署校验。
+- Pstack preview-v4 仅隔离 PG17 + Anvil 31337，合成钱包，预置厨房。Chrome 中发布、资助两份、领取一份、六位码核验、模拟交付、关页后自动结算跑通。平台在交餐后 183 链上秒付给商家 6 TEST，已使用餐券访问对照通过。清理后 16 份证据摘要一致。
+- 先处理收款记录显示冲突，再复测同页切换身份时可资助数刷新、本地网络标签。后续另验 F05、统计页、外部钱包。Render 服务 srv-dbjv7lnf3r2c73d7ri50 仍为 e5aa6e0，V3 环境、链上目标和数据权限边界见[基线](docs/verification/2026-12-13-repo-baseline.md)。未重新查询实库。需要回看 P1 之前状态可单独检出 54c9e5b，勿将旧依赖发布或回退链上记录。
+
 # 2026-12-13 · V4 与 Pstack 独立保存分支
 
 - [GitHub 保存分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213) 为 codex/mealforward-v4-pstack-20261213。起点 4285f31，V4 源码、规格和测试提交 ae216a7050383356be9e91ec926a1fb095e47579。后续提交收录 .agents/skills/verify-mealforward、验证记录和本交接。使用 git rev-parse HEAD 获取包含文档的完整版本。

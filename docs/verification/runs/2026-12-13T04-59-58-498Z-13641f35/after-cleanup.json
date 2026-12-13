@@ -1,0 +1,22 @@
+{
+  "verified": 16,
+  "identical": true,
+  "sha256": {
+    "01-draft.jpg": "4709eaf6e66e2b4b48bd80a30c3276ed6a1b312677c8403d00d538929801625e",
+    "05-approved.jpg": "f629075ae702411f2c348ad5fbe3dbc8497c4bac523c9214808dd7bc8aa6f3f9",
+    "06-funded.jpg": "07cfda77dc695220add0bd8229d9ff88bb6f69e5ba8464c37832dee386f5f097",
+    "09-claimed.jpg": "b952c60e4f0638498bfb56e5dee33559ede1014adc8905b0f244e65d78caef36",
+    "10-checked.jpg": "48768d8a39beaf90a209fd6b20b70683edfc299d03f1398ecd2f8d818598cc7d",
+    "11-locked.jpg": "55b9cd1da4c807ea6f443f23cccd434fb20f317f9359f6a24ef89f13dd54988f",
+    "14-payout.jpg": "faedafee1d2a265fbbdd65fb6558fb07d4b4022cb4da1872a44b625c6cb27d7f",
+    "15-used.jpg": "0edf7b981f885683a5bdc1b3b42f8ccf31573aa02ccc837b07493a34f33eef72",
+    "17-other-wallet.jpg": "8ce1cf123dcc01c117668b5d8ff6fa0671531e43d85743a9fbc5f230d17eb5af",
+    "ci-49069370143.json": "9edf913367a8dc1202662d16211ba442c3db9e050d080a2b947561230b1cded4",
+    "ci-49070111992.json": "3a0c9da8c99dcf313ae3f378bb0f5edfec61d11ddc48530d946230ef7f6614fb",
+    "doctor.json": "cd213cb0ad8d1f510d24a6b0d3457a10b1f1a2dea4b5959fe5ee9e2f2cf2b919",
+    "provenance.json": "95900cb738021a5a2d9789bd02b712b47c977e8590697b7a8f1583c2b4896a10",
+    "seed.json": "e2856ca312ed51b667ceb6b6453c0f340d3d150d149648b2e583a644591e0de9",
+    "settled.json": "82bd3ad97d0091578a93bb1a79ba5de184f919aacb105cb50539bbac8f91a109",
+    "waiting.json": "4c93d91fa10255788a33a5f677cf2549611f71ee14d4c061d79b1de52b45e9b0"
+  }
+}
