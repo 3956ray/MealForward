@@ -51,8 +51,11 @@ export async function makeProductRuntime({pool,chain,origin,pepper,policySeconds
     const entries=(req.headers.cookie||'').split(';').map(p=>p.trim().split(/=(.*)/s).slice(0,2)).filter(([name])=>name===namespace.sessionCookie);
     if(entries.length!==1||!/^[-_a-zA-Z0-9]{43}$/.test(entries[0][1]||''))return null;
     const sessionHash=hash(entries[0][1]),csrf=req.headers[namespace.csrfHeader];
-    if(write&&!(typeof csrf==='string'&&/^[-_a-zA-Z0-9]{43}$/.test(csrf)))return null;
-    const identity=write?await authStore.getSessionWithCsrf(sessionHash,hash(csrf),clock()):await authStore.getSession(sessionHash,clock());
+    // A different tab can replace the cookie. When the client sent its
+    // session proof, also match it on reads before returning private data.
+    const bindSession=write||csrf!==undefined;
+    if(bindSession&&!(typeof csrf==='string'&&/^[-_a-zA-Z0-9]{43}$/.test(csrf)))return null;
+    const identity=bindSession?await authStore.getSessionWithCsrf(sessionHash,hash(csrf),clock()):await authStore.getSession(sessionHash,clock());
     if(write&&identity?.wallet?.toLowerCase()===chain.target.claimAuthority.toLowerCase()&&!/^\/v1\/product\/(?:claim-reviews|claim-intents|vouchers\/[\w-]+\/[\w-]+|(?:intents|approvals|catalog-operations|merchant\/operations)\/[\w-]+\/(?:hash|reconcile|cancel|cancel-invalidated)|operation-cancellations\/(?:intents|approvals|publications|redemptions)\/[\w-]+|atomic-funding\/[\w-]+\/(?:batch|cancel-expired))$/.test(new URL(req.url,origin).pathname))throw Object.assign(Error('PLATFORM_WALLET_RESERVED'),{code:'PLATFORM_WALLET_RESERVED',status:403});
     return identity?{wallet:identity.wallet,csrfVerified:write,sessionScope:sessionHash}:null;
   };

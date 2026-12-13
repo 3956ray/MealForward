@@ -11,6 +11,8 @@ import {tmpdir} from 'node:os';
 import {randomUUID,randomBytes} from 'node:crypto';
 import pg from 'pg';
 import {Wallet,JsonRpcProvider,ContractFactory,keccak256} from 'ethers';
+import {makeImpactHandler,makeImpactService} from './impact.mjs';
+import {targetIdOf} from './target-registry.mjs';
 import {makeProductHost} from './host.mjs';
 import {productStore} from './store.mjs';
 import {makeAcceptanceWallet} from './acceptance-wallet.mjs';
@@ -75,7 +77,13 @@ export async function startAcceptanceStack(options={}){
   const chain=await makeProductChain({provider,manifest:chainManifest,store,claimSigner:wallets.platform,redemptionSigner:wallets.verifier,profile:'local-acceptance'});
   const origin=`http://127.0.0.1:${httpPort}`;
   const localWallet=options.localWallet===false?null:makeAcceptanceWallet({origin,provider,wallets,target});
-  guard();phase='HTTP_START';host=await makeProductHost({localWallet,profile:'local-acceptance',pool,chain,origin,pepper:randomBytes(32).toString('hex'),policySeconds:7200,defaultImageDigest:'0x'+'47'.repeat(32),enabled:true});
+  // The isolated host has one target. Refresh only on a validated impact read.
+  const id=targetIdOf(target);
+  const impact=makeImpactService({store,chains:new Map([[id,chain]]),registry:{ids:()=>[id]}});
+  const localImpact=makeImpactHandler(origin,{
+   async read(days){await impact.refresh();return impact.read(days);}
+  });
+  guard();phase='HTTP_START';host=await makeProductHost({localWallet,localImpact,profile:'local-acceptance',pool,chain,origin,pepper:randomBytes(32).toString('hex'),policySeconds:7200,defaultImageDigest:'0x'+'47'.repeat(32),enabled:true});
   await new Promise((resolve,reject)=>{host.server.once('error',reject);host.server.listen(httpPort,'127.0.0.1',resolve);});
   const tick=()=>{if(worker||stopping)return;worker=host.tickClaims().catch(error=>{workerError=/^[A-Z_]{3,64}$/.test(error.code||'')?error.code:'CLAIM_WORKER_UNAVAILABLE';}).finally(()=>worker=null);};
   guard();timer=setInterval(tick,config.workerMs);tick();

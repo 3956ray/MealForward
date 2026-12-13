@@ -1,6 +1,6 @@
 # MealForward Feature Map
 
-Five initial features, prioritized for user discovery and money/fulfilment safety. Expectations reference [source decisions](../references/sources.md); execution instructions are not acceptance evidence. Read the latest run report in `docs/verification/` for what actually passed.
+Core features, prioritized for user discovery and money/fulfilment safety. Expectations reference [source decisions](../references/sources.md); execution instructions are not acceptance evidence. Read the latest run report in `docs/verification/` for what actually passed.
 
 | ID | Feature / entry | Preconditions | Evidence required |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Five initial features, prioritized for user discovery and money/fulfilment safet
 | F03 | [Claim and private voucher](claim.md) — `#stores`, `#mine/coupons` | Funded portion, eligible recipient | Platform-paid chain operation, private access checks |
 | F04 | [Handover and settlement](fulfillment.md) — `#merchant/verify`, `#merchant/payouts` | Valid voucher, merchant session | Chain handover/time/recipient balance; V3 worker separately |
 | F05 | [Closure and refunds](closure.md) — `#merchant/settings` | Own kitchen with unused + handed-over portions | Cancellation, eligibility release, original payer balance |
+| F06 | [Wallet login](wallet-login.md) — 钱包登录 / 我的 | Local synthetic wallet | Cancel, sign, inspect verified account, switch, sign out and check private access |
 
 Coverage is assertion-level. A positive HTTP path passing does not mark all sub-features verified. Dashboard aggregation, responsive matrix, accessibility, external/mobile wallets, failures/restarts and cross-version migration are outside this initial map; add separate maps when working on them.
 

@@ -18,6 +18,7 @@ export async function makeProductHost(options){
       const url=new URL(req.url,options.origin);
       if(req.headers.host!==new URL(options.origin).host||url.origin!==options.origin){res.writeHead(403,security);res.end();return;}
       if(localWallet&&await localWallet.handler(req,res))return;
+      if(localWallet&&options.localImpact&&await options.localImpact(req,res))return;
       if(await runtime.handler(req,res))return;
       const targetQuery=url.pathname==='/product-v2/index.html'&&[...url.searchParams].length===1&&url.searchParams.has('target')&&runtime.targetIds?.includes(url.searchParams.get('target'));
       if(!['GET','HEAD'].includes(req.method)||(url.search&&!targetQuery)){res.writeHead(404,security);res.end();return;}

@@ -73,3 +73,11 @@ test('nonce cancellation HTTP requires original wallet and CSRF before final pro
  const txHash='0x'+'ef'.repeat(32);f.chain.verifyOperationCancellation=async op=>({verified:true,finalized:true,invalidated:true,wallet:op.wallet,txHash,originalNonce:Number(BigInt(op.transaction.nonce)),chainId:10143,blockNumber:20,blockHash:'0x'+'cb'.repeat(32),chainTime:now});
  assert.equal((await f.request(path,{method:'POST',body:{txHash},auth:{...auth,csrf:'x'.repeat(43)}})).status,401);const done=await post(path,{txHash});assert.equal(done.status,200);assert.equal(done.body.state,'CANCELLED');assert.equal((await f.request('/catalog-operations/'+id,{auth})).body.state,'CANCELLED');
 });
+
+test('authenticated reads reject a stale tab proof after another wallet replaces the cookie',async t=>{
+ const f=await fixture(t),first=await f.login(),second=await f.login(stranger);
+ const stale={cookie:second.cookie,csrf:first.csrf};
+ for(const path of ['/me','/orders','/vouchers'])assert.equal((await f.request(path,{auth:stale})).status,401);
+ assert.equal((await f.request('/me',{auth:second})).body.wallet,stranger.address.toLowerCase());
+ assert.equal((await f.request('/me',{headers:{cookie:first.cookie}})).status,200);
+});

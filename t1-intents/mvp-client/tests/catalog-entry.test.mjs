@@ -100,3 +100,66 @@ test('header and footer show only the verified target network',async()=>{
   }
  }finally{dom.reconfigure({url});}
 });
+
+function walletFixture(overrides,options){
+ const f=fixture(options),factory=f.walletFactory;
+ f.walletFactory=opts=>({...factory(opts),...overrides});
+ return f;
+}
+test('a verified wallet is visible only until account change, with old session revocation',async()=>{
+ const revoked=[];
+ const f=fixture({extra:(path,o)=>{if(path==='/auth/logout')revoked.push(o.headers);}});
+ await mount(f);
+ try{
+  await login();
+  assert.match(document.querySelector('.signed-wallet').textContent,/0x1111…1111/);
+  await act(async()=>{f.change();await tick();});
+  assert.equal(document.querySelector('.signed-wallet'),null);
+  assert.match(document.body.textContent,/钱包已变化/);
+  assert.equal(revoked.length,1);
+  assert.equal(revoked[0]['x-c1-preserve-session-cookie'],'1');
+  await login();
+  assert.match(document.querySelector('.signed-wallet').textContent,/0x2222…2222/);
+  await click('退出登录');
+  assert.equal(document.querySelector('.signed-wallet'),null);
+  assert.equal(f.sends,0);
+ }finally{await clean();}
+});
+test('closing the dialog discards a late signature without submitting login or touching a later attempt',async()=>{
+ let release,posts=0,signs=0;
+ const f=walletFixture({signMessage:async()=>++signs===1?new Promise(resolve=>{release=resolve;}):'synthetic'},
+  {extra:path=>{if(path==='/identity/wallet/login')posts++;}});
+ await mount(f);
+ try{
+  await login();assert.match(document.body.textContent,/连接成功/);
+  await click('关闭');await login();
+  await act(async()=>{release('late');await tick();});
+  assert.equal(posts,1);assert.ok(document.querySelector('.signed-wallet'));
+ }finally{await clean();}
+});
+test('a silent wallet change before or after SIWE submission cannot bind the returned account',async()=>{
+ for(const mismatch of [1,2]){
+  let reads=0,posts=0;
+  const f=walletFixture({inspect:async()=>({account:'0x'+(++reads===mismatch?'22':'11').repeat(20),chainId:10143})},
+   {extra:path=>{if(path==='/identity/wallet/login')posts++;}});
+  await mount(f);
+  try{await login();assert.equal(posts,mismatch-1);assert.equal(document.querySelector('.signed-wallet'),null);assert.match(document.body.textContent,/钱包已变化/);}
+  finally{await clean();}
+ }
+});
+test('signature rejection is safe to retry and does not reveal provider details',async()=>{
+ let first=true;
+ const f=walletFixture({signMessage:async()=>{if(first){first=false;throw Object.assign(Error('provider details'),{code:4001});}return 'synthetic';}});
+ await mount(f);
+ try{
+  await login();assert.match(document.body.textContent,/已取消钱包/);assert.doesNotMatch(document.body.textContent,/provider details/);
+  await click('测试钱包');assert.ok(document.querySelector('.signed-wallet'));assert.equal(f.sends,0);
+ }finally{await clean();}
+});
+test('refresh refuses an unexpected replacement identity',async()=>{
+ let reads=0;
+ const f=fixture({extra:path=>path==='/me'&&++reads===2?response({wallet:'0x'+'22'.repeat(20),stores:[]}):undefined});
+ await mount(f);
+ try{await login();await click('刷新目录');assert.equal(document.querySelector('.signed-wallet'),null);assert.match(document.body.textContent,/登录身份不匹配/);}
+ finally{await clean();}
+});

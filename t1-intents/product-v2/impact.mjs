@@ -46,3 +46,19 @@ export function makeImpactService({store,chains,registry,clock=()=>Math.floor(Da
   }
  };
 }
+
+/** Keep origin, method and range checks identical for preview and the multi-target host. */
+export function makeImpactHandler(origin,impact){
+ return async function handleImpact(req,res){
+   const url=new URL(req.url,origin);
+   if(url.pathname==='/v1/product/impact'){
+    const send=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
+    if(req.method!=='GET') {send(405,{error:'METHOD_NOT_ALLOWED'});return true;}
+    if(req.headers.host!==new URL(origin).host||url.origin!==origin||req.headers.origin&&req.headers.origin!==origin||req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin'){send(403,{error:'ORIGIN_DENIED'});return true;}
+    const query=[...url.searchParams],days=url.searchParams.get('days')||'30';
+    if(query.length>1||query.some(([k])=>k!=='days')||!['7','30','90','all'].includes(days)){send(422,{error:'IMPACT_RANGE_INVALID'});return true;}
+    try{send(200,await impact.read(days==='all'?'all':Number(days)));}catch{send(503,{error:'IMPACT_UNAVAILABLE'});}return true;
+   }
+   return false;
+ };
+}
