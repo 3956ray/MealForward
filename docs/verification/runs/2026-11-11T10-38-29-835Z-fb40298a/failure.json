@@ -1,0 +1,9 @@
+{
+  "code": "V4_PARTIAL_REFUND_MISMATCH",
+  "errorType": "Error",
+  "frames": [
+    "    at safeError (file:///Users/mili/Documents/Developer/mealforward-phase6-release/t1-intents/product-v2/acceptance-stack.mjs:19:39)",
+    "    at runAcceptanceScenario (file:///Users/mili/Documents/Developer/mealforward-phase6-release/t1-intents/product-v2/acceptance-stack.mjs:115:75)"
+  ],
+  "note": "No raw error dump, credentials, signatures or response bodies persisted."
+}

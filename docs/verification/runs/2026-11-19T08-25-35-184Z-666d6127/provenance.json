@@ -1,0 +1,16 @@
+{
+  "mode": "preview-v4",
+  "startedAt": "2026-11-19T08:25:35.187Z",
+  "head": "4285f31fae93e6dbc35d0a44f47e174c48cbcb6e",
+  "node": "v24.21.0",
+  "hashes": {
+    "t1-intents/product-v2/acceptance-stack.mjs": "eb72390b4d76a9e3c5132817524e37596be0627301a8306b573fbf4a84222213",
+    "t1-intents/public/product-v2/catalog.mjs": "d129c024a521bf060daed9a84bd76fb172019916840c0b2b091d835e54fb25b2",
+    "t1-intents/public/product-v2/catalog.css": "0eba48b530dc65c782961e005b6deba39778b09eb455c9b232b901274708f382",
+    "t1-intents/product-v2/chain-adapter.mjs": "8c9cca0182d4caa0558a22a3d8f701f5acc1aaf0cee467b3720556ca1c61601e",
+    "t1-intents/product-v2/auto-refund.mjs": "913a81ffadce24162fe4f80985409b6044a3fc6cedad0dca28220374f2bf8dd5",
+    "t1-intents/product-v2/refund-wire.mjs": "5eb5b237887c0e2f3b728d0cb0705afa789b728f531cfb0a2badaf898e1ce72f",
+    "mvp-contracts/contracts/ProductEscrowV4.sol": "0935195eab26901b9f58bb72abf5398732bc1344ecca320b0e7394a4614bee61"
+  },
+  "scope": "V4 local PostgreSQL 17 + Anvil 31337, synthetic identities, persistent runtime worker; NOT real-wallet/public network acceptance"
+}

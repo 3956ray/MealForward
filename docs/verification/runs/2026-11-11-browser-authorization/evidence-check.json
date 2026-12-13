@@ -1,0 +1,6 @@
+{
+  "file": "browser-connection.json",
+  "sha256": "54cc80f154fc1e1d5f73ea9078348798ce6e1b88c62ee810eaa90f458af74f9b",
+  "existsAfterAttempts": true,
+  "cleanup": "No local business processes created by this run. Browser tab creation outcome unknown because the tool timed out."
+}

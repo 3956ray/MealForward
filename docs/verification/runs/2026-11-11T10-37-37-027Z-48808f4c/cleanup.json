@@ -1,0 +1,13 @@
+{
+  "stoppedAt": "2026-11-11T10:38:02.999Z",
+  "status": "STOPPED",
+  "httpClosed": true,
+  "rpcClosed": true,
+  "pgStopped": true,
+  "scratchRemoved": true,
+  "evidenceSurvived": true,
+  "hashes": {
+    "provenance.json": "b4ed651693b0d834b63bbdb8ad967a5023917bcf1e8277c8907c8fa807a3b321",
+    "doctor.json": "c4b1f7457907d020a357e509821d8bb9bff8c76f425564b5e6e64b980aba39e5"
+  }
+}

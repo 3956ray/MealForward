@@ -1,0 +1,23 @@
+✔ partial refund displays amount and protects valid voucher without promising arrival (17.0235ms)
+✔ English state and RPC failure are not displayed as zero or paid (0.826042ms)
+✔ pending and delayed state overrides partial label; full refund requires all portions (0.729542ms)
+✔ disabled default returns unavailable without touching database or chain (1.323084ms)
+✔ dedicated role and exact verified target required (1.134917ms)
+✔ real SIWE isolated session; old cookie, forged headers, duplicate cookie and CSRF denied (55.927625ms)
+✔ publication routes bind owner and preserve original requests; merchant permissions enforced (30.587083ms)
+✔ Claim only queues on user confirmation; worker signs once and unknown only queries (16.532125ms)
+✔ real SIWE rejects a signature from a different wallet and old bootstrap namespace (6.235208ms)
+✔ verified on-chain claim policy must match selected backend policy (0.259334ms)
+✔ explicit local HTTP login works on 31337; public origin cannot enable it (6.338917ms)
+✔ indexed original funding recovers a lost hash without preparing or sending again (1.193125ms)
+✔ one failed funding index page does not prevent independent claim progress (9.947625ms)
+✔ nonce cancellation HTTP requires original wallet and CSRF before final proof unlocks (10.910459ms)
+✔ real V4 durable automatic refund worker, restart and lost broadcast response (6960.05775ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7081.117084

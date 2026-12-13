@@ -1,0 +1,8 @@
+{
+  "code": "RUN_FAILED",
+  "errorType": "TypeError",
+  "frames": [
+    "    at runAcceptanceScenario (file:///Users/mili/Documents/Developer/mealforward-phase6-release/t1-intents/product-v2/acceptance-stack.mjs:109:24)"
+  ],
+  "note": "No raw error dump, credentials, signatures or response bodies persisted."
+}

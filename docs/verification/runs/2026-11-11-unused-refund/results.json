@@ -1,0 +1,28 @@
+{
+  "scope": "Local Foundry, backend unit and isolated real Anvil; not persistent worker/browser/public-network verification",
+  "checks": [
+    {
+      "name": "contracts",
+      "command": [
+        "forge",
+        "test",
+        "--match-contract",
+        "ProductEscrowV[34]Test",
+        "-vv"
+      ],
+      "exitCode": 0,
+      "sha256": "1a2a0e792b9d4f98ad68a71a7001b5d3d7525eb8bd6ea580e25c4ad69d73ab86"
+    },
+    {
+      "name": "backend",
+      "command": [
+        "node",
+        "--test",
+        "t1-intents/product-v2/unused-refund-policy.test.mjs",
+        "t1-intents/product-v2/unused-refund-chain.test.mjs"
+      ],
+      "exitCode": 0,
+      "sha256": "43fff39280636f40c2bba45b16e0a1455fa8fd44f1bfe17858c92ccbba799148"
+    }
+  ]
+}

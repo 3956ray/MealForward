@@ -1,0 +1,12 @@
+{
+  "evidencePresentAfterCleanup": true,
+  "hashes": {
+    "final-ax.txt": "39e92a39c6359a4096d8e8331481550c7854c144688fe51968bce0af3b54d1da",
+    "provenance.json": "33244aa906b07b1174291021a9108c7be4465b6da49d35693c28182eb1a46eae",
+    "doctor.json": "d2b2fa8c81580b5b676beb19efc751f53d6e1eff75bce026ac605c532918d12c",
+    "cleanup.json": "06dac421bf69e012dd781a23d18aa23b66bd2675cf8b71c5d74c624b516c4b93",
+    "actions.json": "2db5568c5ef45816f30611e4acc7ae0d04df76b8a47edab170948730f4a7835a",
+    "navigation.png": "4d5bcaff9a0f81a8e51223e74f7d9a22aa03353da49a8ad73b938c31a89dc5e2",
+    "seed.json": "c21afa09ae5a87b474701bc9f460e076f8e456063a649145446f41509680d761"
+  }
+}

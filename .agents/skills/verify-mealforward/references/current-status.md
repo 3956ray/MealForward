@@ -1,0 +1,27 @@
+Latest review: [2026-12-13 repository baseline](../../../../docs/verification/2026-12-13-repo-baseline.md). The November snapshot below is historical.
+
+# Current handoff snapshot — 2026-11-17
+
+Main checkout: `/Users/mili/Documents/Developer/mealforward-phase6-release`.
+Repository: https://github.com/3956ray/MealForward
+Branch: `codex/mealforward-product-mvp-20261031`; HEAD: `4285f31fae93e6dbc35d0a44f47e174c48cbcb6e` plus existing uncommitted V4 changes. HEAD alone does not identify the tested code; use run provenance hashes. Never overwrite those changes during verification.
+
+This snapshot reconciles HANDOFF and retained evidence, not a fresh execution. Later HANDOFF entries supersede it. Production/CI status has not been queried.
+
+| Feature | Latest retained evidence | Still needed |
+|---|---|---|
+| F01 Navigation/language | Nov 17 browser: language switch, public routes, back/reload persistence, menu | Private-route authorization, responsive and keyboard matrix |
+| F02 Publish/fund | Nov 17 V4 HTTP/PG/Anvil: SIWE, publish/catalog, exact approval/funding | Real browser form/payment journey, atomic wallet batch |
+| F03 Claim/voucher | Nov 17 V4 HTTP: platform gas, original-wallet lookup | Browser journey, negative private-access cases |
+| F04 Handover/settlement | Nov 17 V4 HTTP: automatic settlement | Browser handover, exact time boundaries; do not call this V3 acceptance |
+| F05 Closure/refund | Nov 17 V4 HTTP: 180-day partial refund, protected voucher, expiry refund | Permanent closure not rerun Nov 17; financial UI and recovery branches |
+
+Evidence root `docs/verification/runs/`: V4 `2026-11-17T08-32-59-838Z-3b25ebda`; browser `2026-11-17T08-33-18-206Z-e8b9a79f`. Report: `docs/verification/2026-11-17-refresh.md`. Both cleanup records show stopped owned services and retained evidence. Source/component/HTTP/browser/real-wallet/public-production remain distinct evidence classes.
+
+## Next verification work
+
+1. Start `preview-v4`, wait for PREVIEW_READY, confirm doctor and seeded catalog. Investigate the observed impact-page unavailable-data warning with fresh instance checks and sanitized observations; root cause is unknown. Navigation success does not prove aggregation correctness.
+2. Drive F02/F03/F04 with synthetic local identities and capture actions plus visible outcomes. Check financial side effects against confirmed chain evidence. Do not substitute old screenshots for new runs.
+3. Drive V4 F05 closure and refund UI separately from the compatibility `verify` scenario. Confirm requirement uncertainties before assertions; no product fixes or deployment implied by verification.
+
+CUA connectivity is no longer a known blocker. Real-wallet/public acceptance, independent review and production V4 readiness remain unproven. Fixed 180 days starts at each funding confirmation; valid vouchers retain original expiry and platform pays refund gas. These recorded user decisions override earlier historical undecided notes.

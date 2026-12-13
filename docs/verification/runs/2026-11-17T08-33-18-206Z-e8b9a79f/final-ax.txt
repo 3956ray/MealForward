@@ -1,0 +1,80 @@
+Browser tab: 1880979907, Title: "留膳 · MealForward", URL: "http://127.0.0.1:64385/product-v2/index.html#stores".
+1 AXWebArea 留膳 · MealForward, URL: 127.0.0.1:64385/product-v2/index.html#stores
+	2 container root
+		3 text Monad Testnet · 测试资产无货币价值
+		4 container
+			5 link Description: 留膳首页, Value: 127.0.0.1:64385/product-v2/index.html#home
+			6 container 主要导航
+				7 button 厨房与餐品
+				8 link Description: 如何参与, Value: 127.0.0.1:64385/product-v2/index.html#how
+				9 button 善意足迹
+			10 button (expanded) Description: 我的, Secondary Actions: Collapse
+				11 text 我的
+			76 container
+				77 button
+				78 button
+			12 container 选择语言
+				13 pop up button (collapsed, settable) Description: Language / 语言, Value: 中文, Secondary Actions: Expand
+					14 menu
+						15 (selected) 中文
+						16 English
+			17 button 钱包登录
+		18 container main-content
+			36 container stores
+				37 text THE NEIGHBORHOOD TABLE
+				38 heading 为下一位留一餐。, Value: 2
+					39 text 为下一位留一餐。
+				40 text 选择厨房，支持一份或多份热餐。
+				41 button 刷新目录
+			42 container
+				43 text 寻找厨房或餐品
+				44 search text field (settable) 寻找厨房或餐品
+			45 container 餐品筛选
+				46 checkbox 全部餐品, Value: 1
+				47 checkbox 可资助, Value: 0
+				48 checkbox 可领取, Value: 0
+			49 container
+				50 link Description: 餐食示意图，以商家餐品说明为准 餐食示意, Value: 127.0.0.1:64385/product-v2/index.html#store/95357410-01b9-4a0f-96cd-2c3ab83f9e05
+				51 link Description: 留膳验收厨房, Value: 127.0.0.1:64385/product-v2/index.html#store/95357410-01b9-4a0f-96cd-2c3ab83f9e05
+				52 text 营业时间（北京时间）：00:00–24:00 商家公告： 本机验收厨房，使用 TEST 测试资产。餐券可全天核销。
+				53 heading 暖心家常饭, Value: 2
+					54 text 暖心家常饭
+				55 text 仅供本机完整流程验收，TEST 资产不是真实餐款。 7 TEST / 份 用餐时段（北京时间）： 00:00–24:00 可资助 17 份 · 截止 2026-11-18 16:33 （UTC+8）
+				56 button 支持餐食
+				57 button 领取餐食
+			58 container
+				59 link Description: 餐食示意图，以商家餐品说明为准 餐食示意, Value: 127.0.0.1:64385/product-v2/index.html#store/95357410-01b9-4a0f-96cd-2c3ab83f9e05
+				60 link Description: 留膳验收厨房, Value: 127.0.0.1:64385/product-v2/index.html#store/95357410-01b9-4a0f-96cd-2c3ab83f9e05
+				61 text 营业时间（北京时间）：00:00–24:00 商家公告： 本机验收厨房，使用 TEST 测试资产。餐券可全天核销。
+				62 heading 当日双拼餐, Value: 2
+					63 text 当日双拼餐
+				64 text 仅供本机完整流程验收，TEST 资产不是真实餐款。 9 TEST / 份 用餐时段（北京时间）： 00:00–24:00 可资助 18 份 · 截止 2026-11-18 16:33 （UTC+8）
+				65 button 支持餐食
+				66 button 领取餐食
+			67 container
+				68 link Description: 餐食示意图，以商家餐品说明为准 餐食示意, Value: 127.0.0.1:64385/product-v2/index.html#store/95357410-01b9-4a0f-96cd-2c3ab83f9e05
+				69 link Description: 留膳验收厨房, Value: 127.0.0.1:64385/product-v2/index.html#store/95357410-01b9-4a0f-96cd-2c3ab83f9e05
+				70 text 营业时间（北京时间）：00:00–24:00 商家公告： 本机验收厨房，使用 TEST 测试资产。餐券可全天核销。
+				71 heading 丰盛营养套餐, Value: 2
+					72 text 丰盛营养套餐
+				73 text 仅供本机完整流程验收，TEST 资产不是真实餐款。 12 TEST / 份 用餐时段（北京时间）： 00:00–24:00 可资助 18 份 · 截止 2026-11-18 16:33 （UTC+8）
+				74 button 支持餐食
+				75 button 领取餐食
+		20 container
+			21 link Description: 留膳 · MealForward, Value: 127.0.0.1:64385/product-v2/index.html#home
+			22 text 留一膳，待一人。
+			23 link Description: 关于留膳, Value: 127.0.0.1:64385/product-v2/index.html#about
+			24 link Description: 商家工作台, Value: 127.0.0.1:64385/product-v2/index.html#merchant/overview
+			25 link Description: 开设厨房, Value: 127.0.0.1:64385/product-v2/index.html#register
+			26 text Monad Testnet · 测试资产无货币价值
+	27 container 本地测试钱包
+		28 container
+			29 text 本地测试身份（非MetaMask） 
+			30 pop up button (collapsed, settable) Description: 选择本地测试身份, Value: 请选择身份, Secondary Actions: Expand
+				31 menu
+					32 (selected) 请选择身份
+					33 商家
+					34 支持者
+					35 领取者
+
+The focused UI element is 10 button (expanded) Description: 我的, Secondary Actions: Collapse

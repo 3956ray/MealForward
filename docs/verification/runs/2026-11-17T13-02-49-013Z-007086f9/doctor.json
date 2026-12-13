@@ -1,0 +1,25 @@
+{
+  "url": "http://127.0.0.1:55711/product-v2/index.html",
+  "rpcUrl": "http://127.0.0.1:55712",
+  "workdir": "/Users/mili/Documents/Developer/mealforward-phase6-release/.local-product-acceptance/2026-11-17T13-02-49-013Z-007086f9",
+  "accounts": {
+    "merchant": "0x5697c9686DAD85eF982445C067ae7811ccFA0F65",
+    "donor": "0x1Cbc2A1B33dAEf443Cc0dAF6fFe39A72Ea8A3E70",
+    "recipient": "0x2916F8421A3ca484baf97D4907A67C07D8A875F7",
+    "platform": "0xe39b57573E83ae4343F40c1C8ABBFD5F8b9181F3",
+    "verifier": "0xa96f4A063A547087f59FaC9192aa8832F3c4d059"
+  },
+  "contractVersion": 4,
+  "contracts": {
+    "asset": "0x4F831467325B3c14Fdc7FfB21211D499f7ec896C",
+    "escrow": "0xf3c870e76289B7Bf8C6aDCd7807342c7C19D60de"
+  },
+  "uiStatus": 200,
+  "catalogStatus": 200,
+  "chainId": 31337,
+  "servedBundleHash": "d129c024a521bf060daed9a84bd76fb172019916840c0b2b091d835e54fb25b2",
+  "status": {
+    "phase": "READY",
+    "workerError": null
+  }
+}

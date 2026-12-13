@@ -1,0 +1,15 @@
+✔ real V4 platform-funded partial refund preserves valid voucher then refunds expiry once (1265.432625ms)
+✔ 180 days per confirmed funding with exact boundary (0.491584ms)
+✔ mixed batch protects valid/delivered meals and original payer (0.624542ms)
+✔ expiry boundary releases expired unit only (0.129667ms)
+✔ closure remains immediate and excludes fulfilled (0.407834ms)
+✔ reject legacy, unfinalized and wrong chain (0.240667ms)
+✔ reject invalid state, indices and timestamps (0.145ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1394.389334

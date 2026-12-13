@@ -1,0 +1,12 @@
+{
+  "mode": "verify",
+  "startedAt": "2026-11-11T09:04:04.196Z",
+  "head": "4285f31fae93e6dbc35d0a44f47e174c48cbcb6e",
+  "node": "v24.21.0",
+  "hashes": {
+    "t1-intents/product-v2/acceptance-stack.mjs": "95da9ffb20ba0791871a7227e0cf603f96b0b8beeb8fb023761b1f8378fe4478",
+    "t1-intents/public/product-v2/catalog.mjs": "518e6e4684ec7e554f8bae64e42cd242ef2f365e21fdfcd8f370ae1e82067d62",
+    "t1-intents/public/product-v2/catalog.css": "0eba48b530dc65c782961e005b6deba39778b09eb455c9b232b901274708f382"
+  },
+  "scope": "Local PostgreSQL 17 + Anvil 31337, synthetic identities, ProductEscrow compatibility contract; NOT V3 auto-settlement or real-wallet acceptance"
+}

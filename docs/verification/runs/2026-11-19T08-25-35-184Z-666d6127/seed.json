@@ -1,0 +1,38 @@
+{
+  "result": "SEEDED",
+  "scope": "real HTTP + PostgreSQL + Anvil 31337; synthetic test identities only",
+  "store": {
+    "id": "66eff1da-0252-48b1-a5ba-03c0f228eb83",
+    "name": "留膳验收厨房"
+  },
+  "meals": [
+    {
+      "id": "seed-meal-2b2a60f6-a00b-422f-8f1d-025f1c17ae56",
+      "name": "暖心家常饭",
+      "unitPrice": "7000000",
+      "offered": "20",
+      "funded": "3",
+      "supportId": "a416c272-2654-47f6-9064-c27224a8c16d"
+    },
+    {
+      "id": "seed-meal-472dad2b-79ae-4682-9684-c7d9ad720a88",
+      "name": "当日双拼餐",
+      "unitPrice": "9000000",
+      "offered": "20",
+      "funded": "2",
+      "supportId": "6867a8d2-000e-4cd7-b3c8-53f7c8ad7022"
+    },
+    {
+      "id": "seed-meal-9b9e193f-b472-4dc4-987c-d90b9d97b7d4",
+      "name": "丰盛营养套餐",
+      "unitPrice": "12000000",
+      "offered": "20",
+      "funded": "2",
+      "supportId": "b7d6c0a5-6383-4ce9-a701-15b8bb3b93b8"
+    }
+  ],
+  "asset": "TEST",
+  "fundedQuantity": "7",
+  "fundedAmount": "63000000",
+  "recipientReady": true
+}

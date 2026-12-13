@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-11",
+  "head": "4285f31fae93e6dbc35d0a44f47e174c48cbcb6e",
+  "workingTreeCandidate": true,
+  "tests": {
+    "contracts": {
+      "passed": 127,
+      "skipped": 0
+    },
+    "backend": {
+      "passed": 311,
+      "skipped": 3
+    },
+    "frontend": {
+      "passed": 185,
+      "skipped": 1
+    }
+  },
+  "pgHttpRun": "2026-11-11T10-44-58-595Z-314042b6",
+  "cleanupAndEvidenceRechecked": true,
+  "browser": "BLOCKED_CUA_CONNECTION_TIMEOUT",
+  "publicDeployment": false,
+  "sourceHashes": {
+    "mvp-contracts/contracts/ProductEscrowV4.sol": "0935195eab26901b9f58bb72abf5398732bc1344ecca320b0e7394a4614bee61",
+    "mvp-contracts/test/ProductEscrowV4.t.sol": "cdbffc4fc7ea573a708fbef324d3e36da8681418280b3e016628107d7e369185",
+    "t1-intents/mvp-client/catalog-product.jsx": "a973e0239d3de4e5d7c03e29a541d71c667de70557da2891d4fb1315c37cf4ac",
+    "t1-intents/mvp-client/closure-product.jsx": "0ca2904b43a2f163b5516195af0d606e9c8fa95810af32cfb23a51bd470aae54",
+    "t1-intents/mvp-client/messages-en.json": "af1caf8b88cfb94b7936fc591e14687e8710877a3e53b8a1f407e716de3beec4",
+    "t1-intents/mvp-client/refund-status.jsx": "18feac82f3b877c53d70a75d5791620eb421f23a46aeeefc1d61c2609cba1519",
+    "t1-intents/mvp-client/tests/refund-status.test.mjs": "9b450165286efa25587df6226f6ff155ca6d31a641dfbd4fc09f26834e5b3a58",
+    "t1-intents/mvp-client/ux-state.mjs": "83702f577a14f3dedd70f9f70484d2e2deef49cec4ea984d9b2d045c4fe4d144",
+    "t1-intents/product-v2/acceptance-stack.mjs": "eb72390b4d76a9e3c5132817524e37596be0627301a8306b573fbf4a84222213",
+    "t1-intents/product-v2/acceptance.README.md": "1259605444d73af014162902804cdc873850a609a05744e199b6e49da260b661",
+    "t1-intents/product-v2/auto-refund.mjs": "913a81ffadce24162fe4f80985409b6044a3fc6cedad0dca28220374f2bf8dd5",
+    "t1-intents/product-v2/auto-refund.test.mjs": "aa90afb81a58d1de80b184892ffe3afc634271aeac7909d11b76fb08a23929b9",
+    "t1-intents/product-v2/chain-adapter.mjs": "8c9cca0182d4caa0558a22a3d8f701f5acc1aaf0cee467b3720556ca1c61601e",
+    "t1-intents/product-v2/claims.mjs": "6759d723192ae48261c676802b6479e909db2f197f20f7c3fab77e01fe99efaa",
+    "t1-intents/product-v2/multi-target-runtime.mjs": "a52cfb6fd398ddb42ec000cd924c4bff0dd03e7d758098f1b74b567807cbf831",
+    "t1-intents/product-v2/platform-outbox.mjs": "be2b2beb4c0e93eb9d1497dc4789a7817fd5127e1b422f309617a17b52507207",
+    "t1-intents/product-v2/publication.mjs": "5f9daf9e07fe4474370429079160a28ec2201ebf3904cc987206bf892bd06f59",
+    "t1-intents/product-v2/refund-wire.mjs": "5eb5b237887c0e2f3b728d0cb0705afa789b728f531cfb0a2badaf898e1ce72f",
+    "t1-intents/product-v2/runtime.mjs": "741100ecb246ead4121660247ae44518866cd97d5815f9b11c0026fd2c77213a",
+    "t1-intents/product-v2/service.mjs": "f22622ae2afe6ee6a17ec863d28b36f6fd2221e30791b33ccf3f272f88832966",
+    "t1-intents/product-v2/target-store.mjs": "f3a1ba15e26b1ae25a4525c5b0cfa116d840ca0dd93e1af6d979516ea7f1749c",
+    "t1-intents/product-v2/target-store.test.mjs": "0a23480eb3601c436d8b70c7bc2ca3df6baf678ae7cf3836b9f0e4093b8732de",
+    "t1-intents/product-v2/unused-refund-chain.test.mjs": "a03a8ac29cf86bd7a1af456c4f94352f5cb3b94b69692b0a31820865e9f0137f",
+    "t1-intents/product-v2/unused-refund-policy.mjs": "3421ecf7da675e8e125500a60cedce3ec74a2512e55a40a580a5a8009a2a839d",
+    "t1-intents/product-v2/unused-refund-policy.test.mjs": "cbe3229a36920929fdb2cea7dd5bde7ee1c8c9716a0d16a8c4e0e3b5dd775601",
+    "t1-intents/product-v2/worker-monitor.mjs": "10fd37b254a997ec82854a0630e53ead6e5955b8040ad78bba74346d8d2f7879"
+  },
+  "logHashes": {
+    "backend-final.log": "2b7a0790a9e77d10ea4ac1881da36dff86b84f94e58e40319d3ca63d99aa2572",
+    "backend.log": "b9d77022eb605561abfd1197eef8fff1a74ff01f359240f698915a7729d02b1b",
+    "contracts.log": "0eb18ca25081b07071b39a1e86fcbd76c2f4315e29f128e9349f25091048d296",
+    "final-targeted.log": "2524c11207748076cce2771b3991f6f3f04df40e327f8ee1bf6bc9b6bfb2089a",
+    "frontend-final.log": "910c67b9c0a69024d2e911c92361aa80e6f8036fd59bc0970bd1687a31bf902e",
+    "frontend.log": "be9039940429ab266cba786769a02567090ebbe3328c5c63a35e08599c1494b8",
+    "refund-safety-final.log": "93fddd80f5248e3dded922edc0f12864f76e88fd865b9196b8495585c30d6339"
+  }
+}

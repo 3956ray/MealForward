@@ -1,3 +1,117 @@
+# 2026-12-13 · V4 与 Pstack 独立保存分支
+
+- [GitHub 保存分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213) 为 codex/mealforward-v4-pstack-20261213。起点 4285f31，V4 源码、规格和测试提交 ae216a7050383356be9e91ec926a1fb095e47579。后续提交收录 .agents/skills/verify-mealforward、验证记录和本交接。使用 git rev-parse HEAD 获取包含文档的完整版本。
+- [原草稿 PR #48](https://github.com/3956ray/MealForward/pull/48) 仍指向 codex/mealforward-product-mvp-20261031。保存范围仅为新分支，不合并、部署或更改云资源。Render 原服务自动部署关闭，线上版本、数据库与合约边界见下节及[仓库基线](docs/verification/2026-12-13-repo-baseline.md)。恢复旧代码可另行检出原分支，不回退线上数据或款项。
+- 本次保存复核已通过的本地 V4 记录中列出的七份源码和构建产物 SHA-256、历史 cleanup 摘要、技能链接和脚本语法。归档中的失败尝试和工作树基线保留原日期。此前 644 项为本地结果，独立分支不匹配产品工作流触发条件。未新增真人签名、实库读写或新 CI 通过声明。
+- 后续从保存分支接续，使用项目技能的显式 Foundry 映射复现，优先处理本地统计和角色 UI 验收。LangChain 仍为规划项。
+
+# 2026-12-13 · 仓库复核及 LangChain / Pstack 接续
+
+- [接手基线](docs/verification/2026-12-13-repo-baseline.md) 含路径、环境、版本、测试、证据与下一步。3956ray/MealForward，codex/mealforward-product-mvp-20261031，草稿 PR48 与工作树 HEAD 4285f31 一致。V4 与项目验证技能仍包含未跟踪文件。
+- Render srv-dbjv7lnf3r2c73d7ri50，e5aa6e0 live，原 CI 成功。公开 V3 配置、目录和汇总本轮均 200。无真实钱包操作或实库检查。
+- Forge 1.9 自动映射导致 V2/V3 产物校验失败，禁用自动映射后原校验通过，技能已记录。当前产品测试含四项补测去重 644 通过，V4 隔离验证与清理通过，两轮摘要复核成功。未验全角色浏览器和历史全仓。
+- 后续先保全未提交候选，处理 CI 复现、本地统计和浏览器覆盖。LangChain 尚未接入，只读开发辅助为建议。未修改产品源文件、推送、部署或迁移。回退仅撤本轮文档，保留原工作区和证据。
+
+# 2026-11-19 · 提供可使用的本机V4演示入口
+
+- 用户请求可使用网址；公网原Render入口curl 45秒超时（HTTP000），不能据此判断永久下线。
+- 已启动preview-v4，PREVIEW_READY，入口 http://127.0.0.1:53329/product-v2/index.html 。自有进程session80230，证据 docs/verification/runs/2026-11-19T08-25-35-184Z-666d6127/，doctor通过，种子准备完成；为用户操作暂保留运行，不声明已清理。
+- 本机合成钱包/测试资产，仅此电脑可访问，非公网MetaMask验收。用户结束后对本轮启动器SIGINT并检查cleanup.json；不停止其它实例。无部署/产品修改。
+
+# 2026-11-17 · 支付标准与核销数据结构澄清
+
+- 当前普通approve本身是标准ERC20路径。Permit2需先授权其合约并核验目标链部署；3009依赖实际资产实现。两者不能仅替换前端：当前fund将msg.sender作为payer，代提交需新入口绑定原付款人及餐品条款/份数/截止/requestId，配套更新恢复与转账验证。未确认当前测试资产3009能力，未执行迁移。
+- Voucher为Escrow struct记录，非NFT；batchId为某付款人某次资助请求，unitIndex为该批份额，generation为份额重新发券代次，非业务status。
+- QR仅展示后端随机六位短码，数据库关联voucher；上链redeem携RedemptionPermit(voucherId,generation,owner,issuedAt,deadline)+平台签名，owner此处为商家，recipient与batch从链上原券读取。redeem不转餐款，settle才转ERC20；180秒从redeem区块时间起。
+- 平台nonce通道按chainId+平台发送账户，不是全用户共用nonce，也不能未经确认等同Orderly的业务globalNonce。数据库根锁覆盖面比通道更广；本轮只读解释，无产品修改或测试执行。
+
+# 2026-11-17 · 授权、Claim、核销与nonce概念核对
+
+- 只读源码核对：当前资助是ERC20 approve(escrow, amount)+fund内部safeTransferFrom；不是Permit2或EIP-3009。批处理候选仍组合approve/fund。
+- Claim为后台与链上双检查；单次一份，policy冷却非终身每钱包一份，链上权限仅claimAuthority；跨版本限制由共享后台补足，不是自然人身份防女巫证明。
+- 当前voucher-product二维码仅编码六位短码，非chainId拼接；voucherId哈希及EIP712域绑定链/合约。后端短码/处理锁与链上redeem是不同阶段；180秒从链上交餐时间算。
+- 未找到180秒可单独防共谋的依据；历史记录提及共谋信任边界和旧Issue17未强制冷却。现V4强制时间门槛但无据此认定抗共谋机制。
+- 平台nonce通过PG根行FOR UPDATE、跨target lane/outbox、先持久签名/Hash与SEND_UNKNOWN再广播协调；未知只查原Hash，可能阻塞后续，不承诺自动消除所有卡单。未改产品/部署，未新增运行测试。
+
+# 2026-11-17 · 架构与演示可运行性核验
+
+- 本轮新鲜verify-v4完成PASS：HTTP/PG17/Anvil31337，证据 docs/verification/runs/2026-11-17T13-02-49-013Z-007086f9；清理完成证据保留。使用已有构建并核对served bundle hash，非新全量测试/CI/浏览器验收。
+- 架构、合约机制、历史链上问题及演示步骤：docs/verification/2026-11-17-architecture-demo.md。本地可运行并可分层技术演示；完整角色UI尚待彩排，impact提示未定位，不能认证生产就绪。
+- MIRROR在检查范围未找到独立架构命名，暂按MealForward解释。未改产品/部署/合并，未查公网实况；下一步preview-v4完整角色浏览器彩排。
+
+# 2026-11-17 · Pstack 文档状态同步
+
+- 已按最新交接更新项目专属 Codex verification skill；新增 `.agents/skills/verify-mealforward/references/current-status.md`，记录主库/分支/HEAD、五项功能证据层级、待验证分支及下一步。
+- 修正退款地图“未实现”和“CUA仍阻塞”的过时说明；V4本地集成与HTTP证据不代表资金UI或生产验收。impact数据提示根因仍未知。
+- 本轮仅文档同步，非完整Pstack live maintenance；未重跑业务。复核11月17日两轮cleanup及记录的文件hash、Markdown相对链接通过。未修改产品代码、合并、部署或查询生产/CI；既有未提交修改保留。上一节运行结果保持原证据日期。
+- 下一步按current-status启动preview-v4核验impact提示及F02–F05浏览器流程。若撤回本轮，只撤文档同步，不动产品与历史证据。
+
+# 2026-11-17 · Verification 基础设施复核
+
+- 聊天已更名 Main | Mealforward。复用现有 .agents/skills/verify-mealforward 和五项 Feature Map，更新浏览器操作说明与覆盖记录。无产品代码修改、合并、推送或部署；既有未提交 V4 工作保留。
+- 新鲜 V4 HTTP/PG/Anvil PASS，以及 F01 真实浏览器语言切换、导航返回、刷新记忆和个人菜单验证。浏览器连接已恢复。两轮自有实例清理完成，证据存续/hash复核完成。
+- 报告 docs/verification/2026-11-17-refresh.md，含两轮证据路径与复现说明。善意足迹出现数据不可用提示，未验统计正确性；真实钱包、手机、资金 UI 与全部失败恢复未验证。视频本轮读取受限，不冒称完整阅读。
+- 生产、实库、CI、部署资料沿用历史记录，本轮未查询。下一步定位本地 impact 数据提示并补各角色浏览器流程；本轮无需部署/回退产品。
+
+# 2026-11-11 · 用户批准浏览器测试，但连接仍阻塞
+
+- 用户明确允许直接使用其浏览器测试，授权持续有效，不需要再次询问。拟测试本地V4及合成钱包/资产，不因此执行真实钱包签名、线上餐款或发布操作。
+- 本轮三种CUA入口（getState、按原站URL找浏览器、直接Chrome about:blank测试标签页）均约30秒超时并重置kernel；无DOM/截图/交互结果。只读宿主检查显示Chrome与桌面应用进程存在。空白页连接亦失败，不能把问题仅归因于网站停服；具体原因未确认。
+- 未启动新的PG/Anvil业务实例；未重启用户应用、关闭用户标签页或读浏览器私密存储。Chrome创建标签页结果未知。没有将已有组件/HTTP测试改称浏览器验收。
+- 证据 docs/verification/runs/2026-11-11-browser-authorization/ ，文件保留及摘要已核验。建议用户重新打开当前ChatGPT/Codex桌面应用，保持Chrome开启、电脑解锁；连接恢复后使用preview-v4继续UI验收，沿用已批准权限。
+- 本轮仅新增诊断记录与交接，无产品代码/合约/部署变更；之前V4本地623项通过、4项跳过及PG全流程结果保持原证据范围。
+
+# 2026-11-11 · V4退款已完成本地接入与全流程验证（未上线）
+
+- 用户批准本地Foundry部署及全部合约测试。当前基线4285f31及未提交候选；无公网部署/合并/资金迁移，无新增付费资源，旧V2/V3代码和允许列表不变。
+- 已接通 chain-adapter 的V4代码/角色/180天能力与事件/转账证据，auto-refund持久化扫描/逐份退款任务，refund-wire参数及费用校验，runtime后台执行循环、共享platform-outbox与跨target pending阻断；worker-monitor统计退款延迟和积压。原交易UNKNOWN只核验原hash，最终失败才有限重试。
+- service /orders原钱包返回退款日期、部分退款金额和已核验交易；前端资助前180天说明、双语退款状态、刷新支持记录；V4商家停业走平台自动退款，旧手动入口保留。到期资金排除Claim并转入统计待退款分类，保护原有效餐券。没有缩短已领取券或改变180秒结算。
+- 复现：mvp-contracts内forge build；npm run build:catalog --prefix t1-intents/mvp-client；仓库根 node .agents/skills/verify-mealforward/scripts/run.mjs verify-v4。可视本机入口用preview-v4，保持隔离synthetic桥，不是MetaMask；默认verify/preview仍为旧兼容合约。
+- 完整本地测试：合约127通过，后台311通过/3跳过，前端185通过/1跳过；合计623通过、4跳过、0失败。独立V4真实Anvil+落盘状态验证重建worker/双worker/真实广播响应丢失，无重复退款。真实PG17+HTTP+V4常驻执行循环也通过，覆盖180天部分退款、有效券保留、过期补退、自动结算、支持记录及目录过滤。
+- 最终PG证据 docs/verification/runs/2026-11-11T10-44-58-595Z-314042b6/；全部回归日志及源码hash docs/verification/runs/2026-11-11-v4-integration/summary.json；读者入口 docs/verification/2026-11-11-v4-integration.md。清理后HTTP/RPC不可用、PG已停、scratch已移除，证据hash复核一致。前期失败run保留且已清理，脚本字段/轮询问题和修复写入报告。
+- 浏览器CUA getState仍30秒超时，未完成视觉/真实点击、实际MetaMask、手机钱包或公网验收；无独立安全审计/新CI通过声明。V4生产入口尚未审批，当前线上沿用下文历史V3记录，本轮未查询Render实况。
+- 已同步verification skill/Feature Map、验收README、退款规格和产品演进MD/HTML（HTML仅增文字节，未通过shell浏览器重渲染）。下一步恢复CUA做UI验收与独立审查，再单独准备V4测试网部署。不能以本地通过直接开放线上新资助。UI回退须保留能恢复V4任务的后台；当前线上尚无V4资金。
+
+# 2026-11-11 · 180天退款设计与核心候选开发（未集成上线）
+
+- 用户进一步确认：有效券先允许用完，到期未用才退款；平台自动提交并承担Gas。已交餐款继续180秒结算。新规则满180天后不再从该批资助发新券；不提前取消原有效券，也不提前清除其领取间隔。永久停业即时撤券另按原规则。
+- 设计入口 `docs/superpowers/2026-11-11-unused-funding-refund.md`，包含前后端/新合约流程、状态、持久化任务及验收清单。新合约 `mvp-contracts/contracts/ProductEscrowV4.sol` 独立候选：逐份资格、最多50个升序索引、固定原payer退款、重复/竞争不双付、有效券宽限、到期阻断新Claim；保留原180秒商家结算。旧V2/V3和共享基础合约未改。
+- 新后台只读规划模块 `t1-intents/product-v2/unused-refund-policy.mjs` 计算逐份到期与可退款页，拒绝旧目标/错误或未最终确认的证据。**尚未接入生产chain adapter、nonce outbox、持久化worker、HTTP和前端，不能称自动退款功能已完整交付。** 原adapter有整批/停业退款假定，必须先改成V4显式能力，不能只放宽版本号检查。
+- 本地验证：V4新增7项Foundry通过，V3原49项回归通过；后台policy6项与真实隔离Anvil1项通过，共63项。真实链核验平台支付Gas、部分退款至原payer、有效券保留、到期补退、竞争请求无重复退款及负债清零。这是脚本驱动本机测试身份，不是常驻worker/实际MetaMask/公网验收。
+- 证据 `docs/verification/runs/2026-11-11-unused-refund/{contracts.log,backend.log,results.json}`；合约runtime22547字节低于EIP170限制；未独立安全审计。构建首次误用根目录失败后已纠正至mvp-contracts；stack-too-deep拆分辅助函数后通过。新链测试退出时关闭自有Anvil并删除临时目录，证据另存仓库。
+- 后续必做：V4固定目标/部分退款链证据适配→持久化扫描和共享nonce退款worker→Claim可领取过滤/统计投影/双语支持记录→重启与广播丢失/并发/余额与Gas预算测试→浏览器及真实钱包验收。未达到开放新V4资助条件；不自动部署或迁移旧资金。浏览器CUA连接故障尚未解除。
+- 本轮无合并/部署，保留先前未提交技能/证据/文档；当前HEAD仍4285f31。此前Render生产记录未重新检查。撤回候选只移除新增V4及policy/test文件，不改旧资金和服务。
+
+# 2026-11-11 · 长期未用退款起算时间确认
+
+- 用户明确确认：从 **每笔资助的链上确认时间** 开始计算固定180天（15,552,000秒），逐笔独立计时。到期时间 = 该笔资助链上确认时间 + 15,552,000秒；不使用前端提交时间或整店统一日期。覆盖历史“起算时间待定”的记录。
+- 已同步当前 verification skill 的 sources 和退款 Feature Map；新增应验证的不同资助独立到期、到期前/到期时边界要求。尚未实现或执行这些新测试，不代表已上线或到期必然即时到账。
+- 退款触发机制、到期时仍有效/锁定券的处理仍待具体规格；当前停业退款规则不自动扩展到长期未用退款。本轮仅文档更新，无产品代码、资金、合并或部署操作。
+
+# 2026-11-11 · 长期未用退款最终期限：固定180天
+
+- 用户最终决定固定 **180天（15,552,000秒）**，不是六个自然月；覆盖此前“半年”中计算方式待定的表述。验证技能 sources 和退款 Feature Map 已同步。计时起点（例如资助链上确认时刻）尚未被用户明确指定；不得把固定时长误写成已确认起点。触发方式和边界上的有效/锁定券处理仍需规格。
+- 固定时长便于链上时间比较和边界测试；不能承诺显著降低Gas或托管费用，尚无费用实测。本轮未实现/部署退款逻辑。
+- 用户提出网站可能关闭或托管平台记忆不清。历史交接记录为 Render Free 服务 srv-dbjv7lnf3r2c73d7ri50，原站 https://mealforward-product-v2-laodao.onrender.com/product-v2/index.html ，不是Vercel；此为已有部署记录，非本轮在线状态核验。此前CUA getState也超时，不能把工具连接故障直接判为站点下线；后续分开核验。
+
+# 2026-11-11 · 半年退款规则确认与验证续接
+
+- 用户明确确认：长期无人使用餐款退款期限为 **半年**，覆盖下文及历史文档“期限未定”的说法。已同步当前验证技能的 sources 与停业/退款 Feature Map。起算事件、日历六个月或固定天数、触发方式及届时有效/锁定券处理尚未明确；不得默认为180天。规则确认不代表已实现或上线。
+- 已复查 ProductEscrowV3.sol 的 refundBatch：要求 storeClosed，退款调用者为原付款人或商家；当前这一路径不能直接用来证明正常营业厨房的半年退款。自动结算模块处理已交餐到期任务，不能冒称已覆盖长期退款。本轮未改合约或资金逻辑。
+- 用户授权排查浏览器及继续了解完整前后端/合约。已定位现有前端 catalog-product/site-layout、后台 host/service/chain-adapter、auto-settlement 及 ProductEscrowV3；后续依 HANDOFF 与源码核对，不以实现代替需求。
+- 本轮 CUA getState 在30秒后再次超时，尚未到页面操作；说明工具连接仍不可用，不是已证明的网站故障。未启动新业务实例、未执行钱包操作、未触碰线上服务。浏览器连接仍是待解决阻塞，原证据保持。
+- 后续沿用 PStack 的需求/Feature Map→实施→实例核对→真实操作→证据/清理→交接流程。优先修复浏览器连通性及补齐V3自动结算隔离验证；涉及半年退款实现时先明确上述边界。本轮仅文档更新，无合并、部署或产品代码修改。
+
+# 2026-11-11 · 项目验证技能与 Feature Map（未提交、未部署）
+
+- 用户授权仅建立验证基础设施；本轮不修改产品代码、不合并、不部署，不读取云凭据或真实钱包密钥。调查基线 HEAD `4285f31fae93e6dbc35d0a44f47e174c48cbcb6e`，repo/分支/PR48及历史生产信息沿用下方，未重新查询线上实况。
+- 新入口 `.agents/skills/verify-mealforward/SKILL.md`；五项 Feature Map 在其 `features/README.md`：导航语言、发布资助、领取私密券、交餐结算、停业退款。调查/引用/预期规则见 `references/`；Pstack 创建与维护文档已读，演讲取得英文自动字幕并阅读相关前24分钟，未冒称完整观看。
+- 复现：先 `(cd mvp-contracts && forge build)` 与 `npm run build:catalog --prefix t1-intents/mvp-client`，再 `node .agents/skills/verify-mealforward/scripts/run.mjs verify`；可视预览用 `preview`，只操作输出的本轮随机 loopback 地址，结束 SIGINT。详见 `docs/verification/2026-11-11-foundation.md`。
+- 本轮真实 HTTP + PG17 + Anvil31337 隔离链路 PASS：SIWE、登记发布、精确授权/三份资助、平台付费领取、原会话读券、交餐、永久停业撤券/解除间隔、原资助者退款且重复请求不二次退款、跨店再次领取、旧版手动结算及余额/债务守恒。证据 `docs/verification/runs/2026-11-11T09-04-04-194Z-1b0f7a5e/`。
+- **不等于 V3 验收**：启动器部署 ProductEscrow 兼容合约；未测自动结算worker、179秒边界、原子批次、真实MetaMask、公网、移动钱包或全部失败恢复。浏览器新建tab与getState两次30秒超时，导航/语言未验证；独立preview证据 `docs/verification/runs/2026-11-11T09-07-09-729Z-220c8628/`，无截图，不以HTTP冒充UI。两轮均STOPPED，HTTP/RPC关闭、PG停止、自有scratch移除，证据独立保留并重新验hash，见 `docs/verification/evidence-audit.json`。
+- 构建通过（Foundry既有lint提示）；skill结构、相对链接、脚本语法与证据清理后存续检查通过。stock quick_validate 因系统Python缺PyYAML未运行成功；未宣称全量测试/新CI通过。
+- BLOCKERS/下一步：恢复CUA连接后重跑F01；为V3另建隔离worker验证，不用兼容手动结算替代需求。长期无人使用退款期限仍未定，涉及该断言前问用户。本轮无产品变更，回退仅移除新增验证资产/撤销本节，不动历史与资金。
+
 # 2026-11-06 · 公开 Logo 资源
 
 - 依据网站现有碗和蒸汽图案制作 512×512 PNG，奶油白背景和森林绿图案，用于 MonadVision 项目登记。文件 assets/mealforward-logo.png，公开链接指向 GitHub 公共仓库原始文件。

@@ -1,0 +1,27 @@
+✔ concurrent workers and restart keep one unknown packet and release only on final proof (8.365208ms)
+✔ lost broadcast response cannot release lane or create a new nonce (4.384792ms)
+✔ wrong payer/finality/amount evidence never marks paid (10.411208ms)
+✔ balance and budget checks defer without signing or sending (0.287375ms)
+✔ claim or settlement nonce lane prevents refund signing (0.144583ms)
+✔ final reverted transaction may retry but unknown never does (5.807583ms)
+✔ legacy targets do not scan, sign or submit refunds (0.430875ms)
+✔ zero-amount successful race is not reported as a paid refund (3.112959ms)
+✔ temporarily ineligible evidence delays rather than loses the original task (0.190333ms)
+✔ registry routes untagged history only to legacy and refuses unknown targets (0.878917ms)
+✔ same record IDs remain isolated and existing untagged legacy is unchanged (1.021709ms)
+✔ shared outbox replacement and mutation persist globally, scope hooks never persist (0.306292ms)
+✔ concurrent cross-target claims admit only one and rollback rejected target (0.436458ms)
+✔ cooldown uses voucher origin policy; settlement does not release it, cancellation does (0.682625ms)
+✔ ordinary wallet pending operations exclude other targets and platform scan sees all lanes (0.378709ms)
+✔ auto settlement pending exclusion is visible before transaction commit (0.179959ms)
+✔ target mutation, reserved namespace injection and thrown changes rollback (0.627417ms)
+✔ V4 refund pending work blocks other target platform lanes and retains target identity (0.272875ms)
+✔ real V4 durable automatic refund worker, restart and lost broadcast response (7772.835458ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7906.959667

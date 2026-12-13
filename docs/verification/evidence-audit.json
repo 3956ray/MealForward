@@ -1,0 +1,28 @@
+{
+  "skillStructure": "PASS",
+  "relativeLinks": "PASS",
+  "scriptSyntax": "PASS",
+  "postCleanupRuns": [
+    {
+      "run": "2026-11-11T09-07-09-729Z-220c8628",
+      "retainedFiles": {
+        "browser-attempt.json": "65ce892dcf6f05d94a04317661f8a3a0cb584fb29d187a1902052f328b73884f",
+        "cleanup.json": "efd0703d28ec50df14c152c772a4e65a10abcb62094683850b8760073e3e3bbe",
+        "doctor.json": "ff6391dd01e9bbdea9e91f6f1ed6b0a5f036656e28551374b3429723510868f6",
+        "provenance.json": "e9ff6c6b7967ef2d17d5a8e10b2edc8f4edea66ef535f4161cdda8ccad6d03b1",
+        "seed.json": "6892395359accc9f207970823089ca6d216dc6a4782ca2aeddff6bc1822e80d4"
+      },
+      "scratchAbsent": true
+    },
+    {
+      "run": "2026-11-11T09-04-04-194Z-1b0f7a5e",
+      "retainedFiles": {
+        "cleanup.json": "f46605582ac5cbf9cdeaadbdd9239f0dbf1f8417ccf97e0c1485434ecd14eccb",
+        "doctor.json": "436b23d183b736f998256f3e8da21645dff4afd247ace4e0e562604e8ec10a58",
+        "provenance.json": "a6760f7121177607295f10e3b59b7e002a3850ef5a8eb9ea15219de767c3c6b4",
+        "result.json": "17889f144709ea3333ff9baa3f302754b27baffe0d6ab1e9ede0c164f01f82f9"
+      },
+      "scratchAbsent": true
+    }
+  ]
+}

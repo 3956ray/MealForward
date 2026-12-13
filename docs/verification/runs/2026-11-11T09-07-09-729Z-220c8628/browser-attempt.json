@@ -1,0 +1,17 @@
+{
+  "result": "BLOCKED",
+  "actions": [
+    {
+      "tool": "cua.createBrowserTab",
+      "url": "http://127.0.0.1:61158/product-v2/index.html",
+      "observed": "30s timeout, kernel reset"
+    },
+    {
+      "tool": "cua.getState",
+      "observed": "30s timeout, kernel reset"
+    }
+  ],
+  "assertionsPassed": [],
+  "screenshot": null,
+  "note": "No UI rendered state available. Did not substitute HTTP for browser acceptance."
+}

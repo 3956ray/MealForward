@@ -1,0 +1,35 @@
+{
+  "recordedAtUtc": "2026-11-11T11:05:42.993170+00:00",
+  "userAuthorization": "Use the user browser for testing; local V4 synthetic accounts/assets selected; no public-chain signing or live business mutations authorized by this run.",
+  "result": "BLOCKED",
+  "attempts": [
+    {
+      "operation": "cua.getState",
+      "elapsedSeconds": 30.0416,
+      "result": "tool timeout; kernel reset"
+    },
+    {
+      "operation": "cua.getBrowser by existing MealForward URL",
+      "elapsedSeconds": 30.0502,
+      "result": "tool timeout; kernel reset"
+    },
+    {
+      "operation": "cua.createBrowserTab chrome about:blank",
+      "elapsedSeconds": 30.0472,
+      "result": "tool timeout; kernel reset; tab creation outcome unobserved"
+    }
+  ],
+  "diagnostics": {
+    "chromeProcessPresent": true,
+    "desktopHostProcessPresent": true,
+    "browserUiObserved": false,
+    "failureIndependentOfMealForwardNavigation": true,
+    "rootCauseConfirmed": false
+  },
+  "verifiedFeatures": [],
+  "screenshots": [],
+  "newLocalStackStarted": false,
+  "productionWrites": false,
+  "realWalletOperations": false,
+  "nextAction": "User may restart the current ChatGPT/Codex desktop application while keeping Chrome open and the computer unlocked, then retry the existing browser authorization. No change to wallet keys or site deployment is needed."
+}

@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "scope": "real HTTP + PostgreSQL 17 + Anvil 31337; synthetic wallets and local test assets only",
+  "checks": [
+    "real SIWE / private PG sessions for three synthetic identities",
+    "merchant registration, immutable publication and real catalog projection",
+    "exact token approval and three-portion funding over real HTTP/PG/chain",
+    "platform-gas Claim during today-rest and original-wallet voucher lookup",
+    "permanent closure cancels unused voucher, refunds original payer exactly once, preserves handed-over liability",
+    "cancelled recipient immediately claims a meal at another kitchen through normal HTTP eligibility",
+    "exclusive handler, real handover, chain 180-second wait, one settlement and liability conservation"
+  ],
+  "storeId": "2e8d6c0d-3fe9-4b1c-98f3-4ef5080e09cf",
+  "mealId": "acceptance-meal-520682c3-7ae3-4c58-9a1f-d24e0de84afb"
+}

@@ -1,0 +1,10 @@
+[
+  "Opened isolated preview; initial Chinese home rendered (catalog initially loading).",
+  "Selected English through language control; header/content translated, URL unchanged.",
+  "Clicked Kitchens & meals; URL #stores.",
+  "Clicked Kindness in Action; URL #impact; observed data unavailable warning, aggregation NOT verified.",
+  "Browser back then reload; #stores and English retained.",
+  "Selected 中文; Chinese catalog rendered with three seeded meals.",
+  "Role locator for 我的 failed (no matches); refreshed AX and clicked observed native index; menu opened, screenshot shows 我的餐券 and 我的支持.",
+  "Saved screenshot and AX; closed only created tab; SIGINT owned preview, COMPLETE."
+]

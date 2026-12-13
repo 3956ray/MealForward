@@ -1,0 +1,12 @@
+{
+  "mode": "verify-v4",
+  "startedAt": "2026-11-11T10:40:30.335Z",
+  "head": "4285f31fae93e6dbc35d0a44f47e174c48cbcb6e",
+  "node": "v24.21.0",
+  "hashes": {
+    "t1-intents/product-v2/acceptance-stack.mjs": "eb72390b4d76a9e3c5132817524e37596be0627301a8306b573fbf4a84222213",
+    "t1-intents/public/product-v2/catalog.mjs": "e21947820a97e179e1befb221f53fccdd0896e1b726783ffe691cb47c87c263e",
+    "t1-intents/public/product-v2/catalog.css": "0eba48b530dc65c782961e005b6deba39778b09eb455c9b232b901274708f382"
+  },
+  "scope": "V4 local PostgreSQL 17 + Anvil 31337, synthetic identities, persistent runtime worker; NOT real-wallet/public network acceptance"
+}

@@ -1,0 +1,234 @@
+
+> test
+> node --test tests/*.test.mjs
+
+✔ unsupported account clearly offers pre-payment two-confirmation path without any send (129.006458ms)
+✔ verified prepare still requires explicit wallet action; decline cannot expose fallback (22.166875ms)
+✔ a restored unknown prepare cannot expose legacy payment when capability is unavailable (113.78575ms)
+✔ expired unknown payment is released only by an explicit server verification action (36.491583ms)
+✔ lost send response queries server-provided durable batch ID; never sends or falls back again (2.876417ms)
+✔ claimed capabilities cannot override backend implementation pin or changed account (0.465958ms)
+✔ wrong atomic calls and partial wallet receipts cannot create success (0.682541ms)
+✔ non-true capability prevents wallet connection and signature (827.006208ms)
+✔ current 401 removes authenticated UI (109.589459ms)
+✔ late 401 from old wallet cannot revoke a newer login (137.159ms)
+✔ GET recovery records only the original journal hash and reconciles without resending (68.850709ms)
+✔ GET is the authoritative reconciliation for already recorded candidate or bound hashes (175.599ms)
+✔ public origin cannot configure local acceptance or a changed production token before wallet action (107.772916ms)
+✔ discovery renders no wallet action; invalid SIWE is rejected before signature (34.9875ms)
+✔ business switch keeps same-wallet authentication, discards old pending UI, and performs no signing or payment (189.791667ms)
+✔ unqualified old voucher links select legacy while explicitly targeted links keep their version (139.831709ms)
+✔ switching business ignores a late old-target private voucher response (33.676792ms)
+✔ business switch immediately clears an existing private voucher and short display code (40.146042ms)
+✔ exact integer amounts and UTC+8 times independent of machine timezone (1.184042ms)
+✔ closed funding permits review but never creates payment intent or says success (401.95075ms)
+✔ drafts are private and never added to public catalog (46.018417ms)
+✔ identity change discards late private response (40.438542ms)
+✔ login returns to previously selected meal without creating request (358.336959ms)
+✔ saving original draft retains public menu and sends expected revision (133.875875ms)
+✔ prepared intent is recoverable and never presented as paid (203.228792ms)
+✔ closed review dialog stays closed after a late success and never confirms (156.671042ms)
+✔ a successful review ends its key but a failed retry keeps the same key (108.241125ms)
+✔ identity change discards an in-flight confirmation without implying payment (122.788208ms)
+✔ Escape closes review even after the focused review button was removed (75.699375ms)
+✔ required approval prepares authorization alone; confirmed authorization still requires explicit support confirmation (128.717583ms)
+✔ approval preparation response cannot reopen a closed dialog or leak across wallets (71.073666ms)
+✔ direct merchant route cannot offer draft writes to a wallet without a kitchen (13.538208ms)
+✔ date-only funding cutoff includes Beijing day and rejects invalid dates or time input (0.238208ms)
+✔ wallet preflight failure restores authoritative PREPARED state instead of offering nonce cancellation (37.898292ms)
+✔ initial refunds load exposes closure only after explicit acknowledgement; prepare never signs (75.62175ms)
+✔ refund review shows exact original amount and payer, wallet action runs once (18.949333ms)
+✔ unknown preparation plus 404 recovery cannot create replacement; reopen uses original GET only (23.874541ms)
+✔ account switch hides late original operation and does not restore another wallet journal (39.220167ms)
+✔ same-wallet store change discards old pending refunds response (10.8815ms)
+✔ definitive preparation rejection permits correction; pre-send cancellation remains explicit (27.91075ms)
+✔ closure/refund coordinator accepts only matching explicit calldata, wallet and acknowledgement (17.782ms)
+✔ closure/refund lost hash response recovers original hash without repeating wallet transaction (1.243584ms)
+✔ fully delivered batch shows no refund obligation and has no refund action (15.905708ms)
+✔ merchant can request final invalidation check across sessions immediately; unknown never offers cancellation (61.012125ms)
+✔ synthetic DOM login immediately refreshes setup; confirmed phase enables next step (237.922167ms)
+✔ synthetic DOM reload PREPARED recovers transaction summary; UNKNOWN never offers resend (118.774542ms)
+✔ synthetic merchant handover waits for server eligibility before settle (73.323125ms)
+✔ recipient scrubs fragment, exchanges only on click, expired QR remains hidden (89.015083ms)
+✔ transaction and quote reject wrong recipient, network, amounts (3.258042ms)
+✔ lost attempt response blocks resend and never invokes provider (46.5985ms)
+✔ recipient unauthenticated landing is neutral and has no administrative navigation (15.386833ms)
+✔ camera preserves first-frame and busy-refresh scans; context changes discard queued checks (152.2795ms)
+✔ silent background polling preserves buttons, entered recovery hash and explicit errors on failure (153.431667ms)
+✔ stale background response cannot overwrite an explicit refresh or changed wallet context; hidden polls suspend (140.333917ms)
+✔ wallet change during pending background read discards prior session response (57.0335ms)
+✔ standalone late wallet discovery refreshes choices without clearing verified session (35.339291ms)
+✔ ranking ties use competition ranks and exact integers (8.450583ms)
+✔ syncing never presents unknown counts as zero (304.733916ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+✔ failed refresh retains verified snapshot and exposes recovery status (127.34025ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+✔ range switching reads only and keeps cumulative totals; stale range is not shown (70.114ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+✔ chart modes use exact cumulative values without another request (85.96825ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+✔ visible polling is read-only, pauses hidden, avoids overlap and unsubscribes (35.349458ms)
+✔ registration review precedes explicit preparation; no automatic wallet (312.024625ms)
+✔ listing exact version; wallet send only once (50.010083ms)
+✔ unknown POST and 404 recovery keep original request (87.809167ms)
+✔ definitive validation error allows correction (20.982708ms)
+✔ supplement preserves integer quantity and UTC+8 (114.785208ms)
+✔ identity switch discards late private operation (75.32975ms)
+✔ unset business hours stay blank; save hours/announcement and rest toggles are separate from chain (92.4865ms)
+✔ uncertain settings save blocks a second write until actual settings re-read (57.172083ms)
+✔ settings plain text is escaped; late store response cannot overwrite selected kitchen (26.127833ms)
+✔ public ledger renders only public counts and exact amounts, never incidental private fields (113.114917ms)
+✔ local acceptance transaction is labelled local and has no public explorer link (27.09075ms)
+✔ failed refresh retains previous block with an explicit stale-result explanation (109.565916ms)
+✔ late previous API result cannot overwrite the replacement source (45.941875ms)
+✔ switch changes the full navigation and metadata, persists preference and preserves route and merchant content (213.001084ms)
+✔ locale updates retain open support dialog, entered quantity and original review without replaying writes (414.715708ms)
+✔ cross-tab language update rerenders without login or write requests (93.329333ms)
+✔ storage failure and unsupported preferences do not prevent switching; errors stay translatable (0.344417ms)
+✔ account disclosure supports Escape, outside dismissal and original navigation without writes (48.477875ms)
+✔ check is non-consuming and handover requires an explicit physical delivery acknowledgement (120.438917ms)
+✔ host callback only runs on explicit wallet button and never repeats after unknown (244.055083ms)
+✔ unknown handover upgrade queries its existing lock operation without re-locking (254.299ms)
+✔ 179/180 countdown is advisory and never prepares or sends automatically (564.550375ms)
+✔ changed session discards late check and clears short code (15.887041ms)
+✔ expired check cannot prepare handover (575.007583ms)
+✔ expired PREPARED handover has an explicit cancellation; backend remains authoritative (614.478541ms)
+✔ expired UNKNOWN handover never offers cancellation or wallet resend (24.546458ms)
+✔ lost lock response recovers only its request and never confirms delivery automatically (22.330542ms)
+✔ refresh restores original lock by GET without storing handle or repeating writes (54.773334ms)
+✔ reserved voucher remains confirmable after original check expires and only unchecked delivery can cancel (581.953333ms)
+✔ only one terminal obtains the voucher lock; another cannot confirm or unlock (34.145792ms)
+✔ history recovery transfers the original awaiting lock only after explicit prior-device acknowledgement (12.820666ms)
+✔ lost transfer response permits only original GET recovery, never an automatic transfer or delivery (14.425583ms)
+✔ an unknown operation in history cannot be transferred or cancelled (4.606083ms)
+✔ definitive lock rejection clears only that uncreated request so a new voucher can be checked (16.437125ms)
+✔ new session explicitly cancels expired awaiting voucher only after backend expiry verification (565.466208ms)
+✔ replacement handover preserves delivered meal and only explicitly prepares renewed wallet confirmation (9.29225ms)
+✔ previously delivered continuation only ends after explicit invalidation verifier accepts (10.99175ms)
+✔ settled meals move out of the payable list while kitchen names preserve the store identity (9.759375ms)
+✔ automatic settlement explains destination and platform fees before physical handover (10.686917ms)
+✔ automatic settlement waiting, pending, delayed and paid states stay read-only; manual fallback is collapsed (31.107583ms)
+✔ only pending original operations bound to an explicit wallet are shown (98.999708ms)
+✔ invalid transaction identifiers cannot invoke the API (52.182916ms)
+✔ candidate is recorded then original operation queried; no attempt, prepare or wallet call (13.897167ms)
+✔ unverified wrong candidate can be corrected; the original operation ID stays fixed (16.34575ms)
+✔ verified bound hash cannot be changed and only GET is needed (6.333542ms)
+✔ duplicate clicks share one in-flight original hash record (18.214708ms)
+✔ wallet switch discards late hash response before follow-up GET or callback (15.465709ms)
+✔ operation switch discards late GET response and private status (20.342166ms)
+✔ wrong-wallet returned operation is rejected; merchant receiver is accepted as owner evidence (31.967666ms)
+✔ unmount discards a late response without querying or notifying a new screen (9.22225ms)
+✔ explicit decline preserves original; explicit zero-self cancellation can then release it (76.873042ms)
+✔ malicious cancellation packet never reaches wallet (218.888583ms)
+✔ wallet switch while prompt is open stores returned hash only under old wallet (18.936458ms)
+✔ identity epoch change after configuration query prevents cancellation send (16.776166ms)
+✔ lost hash-record response survives remount without another wallet request (18.765167ms)
+✔ manual cancellation hash only posts evidence and reads original operation (10.183292ms)
+✔ original completed before cancel packet: read original without self transfer (15.877542ms)
+✔ operation groups map consistently; GET/read never sends automatically (43.684667ms)
+✔ handover cancellation follows replacement while preserving physical-delivery responsibility (13.024875ms)
+✔ replacement cannot redirect to another wallet or erase handed-over acknowledgement (47.15575ms)
+✔ actual backend SIWE builder is accepted for pinned Monad and explicit local profiles (4.233875ms)
+✔ challenge address, domain, URI, chain, request id, statement, nonce and time remain strict (0.470166ms)
+✔ local SIWE cannot cross into a default profile or public origin (0.176875ms)
+✔ synthetic policy: production is Monad and fixed USDC; local profile is explicit loopback only (9.776666ms)
+✔ synthetic provider: discovery and inspect are passive; unconfigured actions are denied (2.454125ms)
+✔ synthetic provider: local explicit sign/send match configured account, network and targets (1.68375ms)
+✔ synthetic provider: changed configuration or identity blocks preparation but returned hash survives prompt changes (1.126292ms)
+✔ synthetic provider: changing origin never keeps local signing enabled (0.165875ms)
+﹣ real local provider: isolated Anvil explicit connect/sign/send produces a canonical receipt (0.041959ms) # SKIP
+✔ explicit cancellation method only sends empty zero-value self transfer at original nonce (0.432959ms)
+✔ external UI provider registration is passive and forwards identity invalidation (0.15875ms)
+✔ explicit admission sends one exact multi-portion transaction, records hash first and reconciles (3.069375ms)
+✔ rejects changed recipient, calldata, amount, nonce, value, chain and unverified config before admission (7.117166ms)
+✔ missing allowance admission and wallet rejection never cause retry or approval (1.138375ms)
+✔ lost attempt response remains unknown and never invokes the wallet (6.289125ms)
+✔ hash recording failure recovers by original saved hash without another send (0.551792ms)
+✔ account changes after send preserve original hash but never submit using the new session (3.620333ms)
+✔ account changes after admission prevent the wallet prompt (0.541834ms)
+✔ storage failure before admission prevents all wallet activity (0.403125ms)
+✔ registration/publication/supplement/listing strict encodings are accepted without signing or token approve (2.50575ms)
+✔ handover calldata must contain authority permit bound to owner, voucher, generation and deadline (9.453875ms)
+✔ duplicate concurrent clicks admit/send exactly once (0.590875ms)
+✔ approval is separate explicit exact-amount asset transaction; no hidden approval in support (1.266625ms)
+✔ approval lost hash response and identity change retain original hash without repeated authorization (0.656375ms)
+✔ local coordinator accepts only explicit loopback configuration and inspects its actual chain (0.745083ms)
+✔ scopes merchant and operations, keeps authentication global, removes recipient secret (11.877042ms)
+✔ explicit login persists across routes and wallet change clears it (247.243291ms)
+✔ anonymous role route does not access protected business (36.5695ms)
+✔ business switch discards late response from prior scope (146.471459ms)
+✔ rejected signature can retry; wrong network blocks signing (177.699375ms)
+✔ late login response cannot restore changed wallet identity (71.909333ms)
+✔ wrong role route cannot access work and owner creates eligible business (158.395833ms)
+✔ server unknown role is rejected (86.373625ms)
+✔ logout holds login lock until response settles even after wallet change (167.629667ms)
+✔ product countdown updates with time (1246.055625ms)
+✔ exit is visibly disabled during re-login and wallet change cancels it (182.9075ms)
+✔ original stylesheet is reused verbatim and recipient build has no wallet dependency (3.075667ms)
+✔ passive restore match (81.145584ms)
+✔ passive restore mismatch (63.20375ms)
+✔ passive restore expired (56.623583ms)
+✔ passive restore missing (56.260875ms)
+✔ passive restore late (93.788917ms)
+✔ passive restore changed (55.307042ms)
+✔ wallet modal traps focus, closes with Escape and returns focus (59.097375ms)
+✔ partial refund displays amount and protects valid voucher without promising arrival (18.588417ms)
+✔ English state and RPC failure are not displayed as zero or paid (0.967459ms)
+✔ pending and delayed state overrides partial label; full refund requires all portions (0.752083ms)
+✔ claim filter keeps funded unlisted meals; support excludes closed or expired meals (0.688541ms)
+✔ unlisted expired sale remains claimable; platform flow calls no wallet provider (56.502583ms)
+✔ unknown confirmation persists request reference; recovery only GET and no re-Claim (33.462083ms)
+✔ long link waits for original-wallet login and never bypasses rejected access (19.800083ms)
+✔ short code is removed on expiry and identity change, while saved link has only voucher id (1134.522458ms)
+✔ non-service time disables display but not claim (12.877125ms)
+✔ late voucher after identity change cannot reveal private contents (19.056458ms)
+✔ refresh restores only original request references and never auto reclaims (39.660375ms)
+✔ cancelled claim review cannot return after navigating away (20.108625ms)
+✔ definitive claim rejection permits a fresh review and a new explicit claim request (21.081ms)
+✔ saved voucher link outranks stale meal selection across identity changes; explicit catalog intent clears link (35.860916ms)
+✔ saved voucher links preserve the business target without carrying a credential or display code (20.508916ms)
+✔ discovery/inspection never requests permissions or signatures; wrong network blocks send (1.388167ms)
+✔ account context changing during final preparation prevents wallet prompt (7.347166ms)
+✔ returned original hash survives account change while wallet prompt is open; no retry (0.371917ms)
+✔ nonzero value and mismatched sender never reach provider (0.13ms)
+✔ late announcements deduplicate fallback provider without identity invalidation (28.517208ms)
+ℹ tests 186
+ℹ suites 0
+ℹ pass 185
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 7417.658667
