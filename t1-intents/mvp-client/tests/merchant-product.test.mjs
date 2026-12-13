@@ -22,7 +22,7 @@ async function enterCode(){await act(async()=>{const input=document.querySelecto
 async function acknowledge(){if(button('开始处理此餐券'))await click('开始处理此餐券');await act(async()=>{document.querySelector('input[type=checkbox]').click();await tick();});}
 async function clean(){await act(async()=>root.unmount());}
 test('check is non-consuming and handover requires an explicit physical delivery acknowledgement',async()=>{
- const writes=[];await mount(fixture((p,o)=>{if(o?.body)writes.push([p,o.body]);}));try{await enterCode();await click('检查餐券');assert.ok(!button('确认已交餐'));assert.equal(document.querySelector('input[type=checkbox]'),null);assert.equal(writes.length,1);await click('开始处理此餐券');assert.equal(button('确认已交餐').disabled,true);assert.equal(writes[1][0],'/merchant/locks');await acknowledge();await click('确认已交餐');assert.equal(writes[2][0],'/merchant/handovers');assert.equal(writes[2][1].handedOver,true);assert.equal(button('商家钱包确认').disabled,true);assert.ok(document.body.textContent.includes('等待本人钱包接入'));assert.ok(!document.body.textContent.includes('已交餐，待结算'));}finally{await clean();}
+ const writes=[];await mount(fixture((p,o)=>{if(o?.body)writes.push([p,o.body]);}));try{await enterCode();await click('检查餐券');assert.ok(!button('确认已交餐'));assert.equal(document.querySelector('input[type=checkbox]'),null);assert.equal(writes.length,1);await click('开始处理此餐券');assert.equal(button('确认已交餐').disabled,true);assert.equal(writes[1][0],'/merchant/locks');await acknowledge();await click('确认已交餐');assert.equal(writes[2][0],'/merchant/handovers');assert.equal(writes[2][1].handedOver,true);assert.equal(button('商家钱包确认').disabled,true);assert.ok(document.body.textContent.includes('等待本人钱包接入'));assert.ok(!document.body.textContent.includes('交餐已确认'));}finally{await clean();}
 });
 test('host callback only runs on explicit wallet button and never repeats after unknown',async()=>{
  let sends=0;await mount(fixture(),{onWalletOperation:async operation=>{sends++;assert.equal(operation.state,'PREPARED');}});try{await enterCode();await click('检查餐券');await acknowledge();await click('确认已交餐');assert.equal(sends,0);await click('商家钱包确认');assert.equal(sends,1);assert.ok(!button('商家钱包确认'));await click('查询原操作');assert.equal(sends,1);}finally{await clean();}
@@ -119,4 +119,24 @@ test('automatic settlement waiting, pending, delayed and paid states stay read-o
  const states=[['WAITING','等待平台自动结算'],['SIGNED','正在结算'],['SEND_UNKNOWN','正在结算'],['HASH_BOUND','正在结算'],['DELAYED','结算延迟'],['REVERTED','结算延迟']];
  for(const [state,label] of states){const calls=[];const payout={voucherId:'v',name:'自动餐款',unitPrice:'7000000',state:'HANDED_OVER',settlementAvailableAt:1180,receiver:'original-merchant',chainTime:state==='WAITING'?1179:1180,automaticSettlement:true,settlementTask:{state}};await mount(fixture((p,o)=>{calls.push([p,o]);if(p.startsWith('/merchant/payouts?'))return {items:[payout]};}),{onWalletOperation:()=>assert.fail('must never send automatically')});try{assert.match(document.body.textContent,new RegExp(label));const details=document.querySelector('details');assert.ok(details);assert.equal(details.open,false);assert.equal(button('审核结算').closest('details'),details);assert.match(details.textContent,/手续费由本钱包承担/);assert.equal(button('审核结算').disabled,state==='WAITING');assert.equal(calls.filter(([,o])=>o?.method==='POST').length,0);}finally{await clean();}}
  await mount(fixture(p=>p.startsWith('/merchant/payouts?')?{items:[{voucherId:'paid',name:'到账餐款',unitPrice:'7000000',state:'SETTLED',receiver:'original-merchant',automaticSettlement:true}]}:undefined));try{const paid=document.querySelector('[aria-label="已结算记录"]');assert.match(paid.textContent,/到账餐款/);assert.match(paid.textContent,/已结算/);assert.match(paid.textContent,/结算已经完成/);assert.equal(button('审核结算'),undefined);}finally{await clean();}
+});
+
+test('handover history stays factual while payouts change from pending to settled',async()=>{
+ const confirmed={...reserved,state:'CONFIRMED'};
+ let state='HANDED_OVER';
+ await mount(fixture(path=>{
+  if(path==='/merchant/operations')return {items:[confirmed]};
+  if(path==='/merchant/operations/op')return confirmed;
+  if(path.startsWith('/merchant/payouts?'))return {items:[{...check,voucherId:'v',state,automaticSettlement:true,chainTime:1000,settlementAvailableAt:1180}]};
+ }));
+ try{
+  await click('查看原处理');
+  assert.match(document.body.textContent,/已交餐，待结算/);
+  state='SETTLED';props.viewMode='payouts';await render();
+  assert.match(document.body.textContent,/7 USDC · 已结算/);
+  await click('刷新处理记录');await click('查询原操作');
+  assert.doesNotMatch(document.body.textContent,/已交餐，待结算/);
+  assert.match(document.body.textContent,/原餐 · 交餐已确认/);
+  assert.equal(document.querySelector('[role=status]').textContent,'交餐已确认');
+ }finally{await clean();}
 });

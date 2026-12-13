@@ -16,6 +16,7 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
  useLanguage();
   const [session,setSession]=useState(null),[providers,setProviders]=useState([]),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [targetId,setTargetId]=useState(()=>new URLSearchParams(globalThis.location?.search||'').get('target')||''),[targets,setTargets]=useState([]);
+  const [chainId,setChainId]=useState(null);
   const targetRef=useRef(targetId);targetRef.current=targetId;
   const walletRef=useRef(null),epoch=useRef(0),csrf=useRef(null),loginLock=useRef(false),sessionRef=useRef(null),journalRef=useRef(null);
   sessionRef.current=session;
@@ -49,11 +50,13 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
     setProviders(walletRef.current.providers());
     return()=>{invalidate();walletRef.current?.dispose();};
   },[walletFactory]);
-  useEffect(()=>{let live=true;api('/configuration').then(c=>{if(!live)return;setTargets(c.targets||[]);if(!targetRef.current&&c.targetId){const oldLink=globalThis.location?.hash?.startsWith('#voucher=');const selected=oldLink?c.targets?.find(t=>t.automaticSettlement!==true)?.id:c.targetId;if(selected){targetRef.current=selected;setTargetId(selected);}}}).catch(()=>{});return()=>{live=false;};},[api]);
+  useEffect(()=>{let live=true;api('/configuration').then(c=>{if(!live)return;
+    try{setChainId(validateProductConfiguration(c,location.origin).chainId);}catch{setChainId(null);}
+    setTargets(c.targets||[]);if(!targetRef.current&&c.targetId){const oldLink=globalThis.location?.hash?.startsWith('#voucher=');const selected=oldLink?c.targets?.find(t=>t.automaticSettlement!==true)?.id:c.targetId;if(selected){targetRef.current=selected;setTargetId(selected);}}}).catch(()=>{});return()=>{live=false;};},[api]);
   async function switchTarget(id){
-    if(!targets.some(t=>t.id===id)||busy)return;const previous=sessionRef.current,previousCsrf=csrf.current;epoch.current++;sessionRef.current=null;setSession(null);setBusy(true);setError('');targetRef.current=id;setTargetId(id);
+    if(!targets.some(t=>t.id===id)||busy)return;const previous=sessionRef.current,previousCsrf=csrf.current;epoch.current++;sessionRef.current=null;setSession(null);setBusy(true);setError('');setChainId(null);targetRef.current=id;setTargetId(id);
     const url=new URL(location.href);url.searchParams.set('target',id);url.hash='';window.history.replaceState(null,'',url);
-    try{const config=await api('/configuration');validateProductConfiguration(config,location.origin);walletRef.current.configure(config);const ticket=epoch.current;
+    try{const config=await api('/configuration');setChainId(validateProductConfiguration(config,location.origin).chainId);walletRef.current.configure(config);const ticket=epoch.current;
       if(previous){const inspected=await walletRef.current.inspect();if(ticket!==epoch.current||inspected.account?.toLowerCase()!==previous.wallet.toLowerCase()||inspected.chainId!==config.chainId)throw Error('钱包已变化，请重新登录。');const me=await api('/me');if(ticket!==epoch.current||me.wallet?.toLowerCase()!==previous.wallet.toLowerCase())throw Error('登录身份不匹配。');csrf.current=previousCsrf;setSession(me);}
     }catch(e){csrf.current=null;setSession(null);setError(e.message);}finally{setBusy(false);}
   }
@@ -63,7 +66,7 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
       // Check server capability before asking a wallet to connect or sign.
       const setup=await api('/identity/setup');
       const configuration=await api('/configuration');
-      validateProductConfiguration(configuration,location.origin);
+      setChainId(validateProductConfiguration(configuration,location.origin).chainId);
       if(setup.walletLoginEnabled!==true || setup.walletLoginChainId!==configuration.chainId || setup.walletLoginOrigin!==location.origin)throw Error('新产品登录尚未接通。');
       walletRef.current.configure(configuration);
       walletRef.current.select(providerId);
@@ -90,6 +93,6 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
   }
   async function logout(){epoch.current++;sessionRef.current=null;setSession(null);try{await api('/auth/logout',{method:'POST',body:{}});}catch(e){setError(e.message);}finally{csrf.current=null;}}
   const cancellationEpoch=epoch.current;
-  return <><CatalogProduct key={targetId} walletClient={walletRef.current} configuration={()=>api('/configuration')} isCurrent={()=>epoch.current===cancellationEpoch&&sessionRef.current?.wallet===session?.wallet} api={api} session={session} onLogin={()=>{setError('');setOpen(true);}} onLogout={logout} onRefresh={refresh} onWalletOperation={sendOperation}/>{targets.length>1&&<details className="container history-target"><summary>{tr("查看历史订单与餐券")}</summary><label>{tr("订单范围")}<select aria-label={tr("业务版本")} disabled={busy} value={targetId} onChange={e=>switchTarget(e.target.value)}>{targets.map(t=><option key={t.id} value={t.id}>{tr(t.label)}</option>)}</select></label>{targets.find(t=>t.id===targetId)?.acceptingFunding===false&&<p>{tr("这里保留历史餐券与订单，已资助餐食仍可领取；新增资助请切换新版业务。")}</p>}</details>}{open&&<Dialog title={tr("钱包登录")} onClose={()=>{if(!busy)setOpen(false);}}><p className="wallet-intro">{tr("连接钱包，找回你的餐券与支持记录。")}</p><p className="notice">{tr("验证身份的签名不会付款，也不收取 Gas。")}</p>{thirdwebEnabled?<Suspense fallback={<p role="status">{tr("正在加载钱包列表…")}</p>}><ThirdwebLogin clientId={thirdwebClientId} busy={busy} onVerify={provider=>login(walletRef.current.registerExternal(provider),true)}/></Suspense>:<><h3>{tr("选择钱包")}</h3>{providers.map(p=><button className="button" key={p.id} disabled={busy} onClick={()=>login(p.id)}>{tr(p.name)}</button>)}{!providers.length&&<p>{tr("未发现钱包扩展。请在钱包内置浏览器打开此页面，或安装钱包后刷新。")}</p>}</>}{busy&&<p role="status">{tr("请在钱包中完成身份验证，随后返回这里。")}</p>}<p role="alert">{translateError(error)}</p></Dialog>}{error&&!open&&<p className="container" role="alert">{translateError(error)}</p>}</>;
+  return <><CatalogProduct key={targetId} chainId={chainId} walletClient={walletRef.current} configuration={()=>api('/configuration')} isCurrent={()=>epoch.current===cancellationEpoch&&sessionRef.current?.wallet===session?.wallet} api={api} session={session} onLogin={()=>{setError('');setOpen(true);}} onLogout={logout} onRefresh={refresh} onWalletOperation={sendOperation}/>{targets.length>1&&<details className="container history-target"><summary>{tr("查看历史订单与餐券")}</summary><label>{tr("订单范围")}<select aria-label={tr("业务版本")} disabled={busy} value={targetId} onChange={e=>switchTarget(e.target.value)}>{targets.map(t=><option key={t.id} value={t.id}>{tr(t.label)}</option>)}</select></label>{targets.find(t=>t.id===targetId)?.acceptingFunding===false&&<p>{tr("这里保留历史餐券与订单，已资助餐食仍可领取；新增资助请切换新版业务。")}</p>}</details>}{open&&<Dialog title={tr("钱包登录")} onClose={()=>{if(!busy)setOpen(false);}}><p className="wallet-intro">{tr("连接钱包，找回你的餐券与支持记录。")}</p><p className="notice">{tr("验证身份的签名不会付款，也不收取 Gas。")}</p>{thirdwebEnabled?<Suspense fallback={<p role="status">{tr("正在加载钱包列表…")}</p>}><ThirdwebLogin clientId={thirdwebClientId} busy={busy} onVerify={provider=>login(walletRef.current.registerExternal(provider),true)}/></Suspense>:<><h3>{tr("选择钱包")}</h3>{providers.map(p=><button className="button" key={p.id} disabled={busy} onClick={()=>login(p.id)}>{tr(p.name)}</button>)}{!providers.length&&<p>{tr("未发现钱包扩展。请在钱包内置浏览器打开此页面，或安装钱包后刷新。")}</p>}</>}{busy&&<p role="status">{tr("请在钱包中完成身份验证，随后返回这里。")}</p>}<p role="alert">{translateError(error)}</p></Dialog>}{error&&!open&&<p className="container" role="alert">{translateError(error)}</p>}</>;
 }
 if(document.getElementById('root'))createRoot(document.getElementById('root')).render(<CatalogEntry/>);

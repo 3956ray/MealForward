@@ -83,3 +83,20 @@ test('switching business ignores a late old-target private voucher response',asy
 test('business switch immediately clears an existing private voucher and short display code',async()=>{
  window.history.replaceState(null,'','/product-v2/index.html?target=legacy#voucher=saved');const f=fixture({configuration:targetConfiguration,extra:(p,o)=>{if(p==='/me')return response({wallet:'0x1111111111111111111111111111111111111111',stores:[],targetId:o.headers['x-mf-product-target']});if(p==='/vouchers')return response({items:[]});if(p==='/vouchers/saved')return response({id:'saved',name:'旧业务私密餐券',version:1,state:'ISSUED',expiresAt:Date.now()/1000+7200,windows:[[0,1440]]});if(p==='/vouchers/saved/display')return response({code:'654321',expiresAt:Date.now()/1000+120});}});await mount(f);try{await click('登录查看餐券');await click('测试钱包');await click('生成短时取餐码');assert.ok(document.querySelector('[aria-label="短时取餐码"]').textContent.includes('654321'));await changeTarget('v3');assert.equal(document.querySelector('[aria-label="短时取餐码"]'),null);assert.equal(document.querySelector('[aria-label="原餐券"]'),null);assert.ok(!document.body.textContent.includes('654321'));assert.ok(document.body.textContent.includes('退出登录'));assert.equal(f.signatures,1);assert.equal(f.sends,0);}finally{await clean();window.history.replaceState(null,'','/');}
 });
+
+test('header and footer show only the verified target network',async()=>{
+ const local={profile:'local-acceptance',verified:true,chainId:31337,asset:'0x'+'11'.repeat(20),escrow:'0x'+'22'.repeat(20)};
+ const url=location.href;
+ try{
+  for(const [origin,configuration,expected] of [
+   [url,undefined,'Monad Testnet'],[url,local,'网络未确认'],
+   ['http://127.0.0.1:4567/',local,'本地验收网络 · 31337'],
+   ['http://127.0.0.1:4567/',{...local,verified:false},'网络未确认']
+  ]){
+   dom.reconfigure({url:origin});await mount(fixture({configuration}));
+   try{for(const selector of ['.demo-bar','footer small']){
+    assert.equal(document.querySelector(selector).textContent,expected+' · 测试资产无货币价值');
+   }}finally{await clean();}
+  }
+ }finally{dom.reconfigure({url});}
+});

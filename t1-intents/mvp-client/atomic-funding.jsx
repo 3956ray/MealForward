@@ -2,11 +2,12 @@ import {t as tr,translateError} from './locale.mjs';
 import {useLanguage} from './locale-react.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {atomicCapability,createAtomicCoordinator} from './atomic-wallet.mjs';
-export function AtomicFundingChoice({api,walletClient,session,configuration,isCurrent,review,operation,children}){
+export function AtomicFundingChoice({api,walletClient,session,configuration,isCurrent,review,operation,onConfirmed,children}){
  useLanguage();
  const recoveryKey=review&&session?'mf-atomic-prepare:'+session.wallet.toLowerCase()+':'+review.id:null;
  const restore=()=>{try{const r=JSON.parse(globalThis.localStorage?.getItem(recoveryKey)||'null');return r?.wallet===session?.wallet.toLowerCase()&&r.reviewId===review?.id?{requestId:r.requestId,state:'PREPARING_UNKNOWN'}:null;}catch{return null;}};
  const [enabled,setEnabled]=useState(null),[op,setOp]=useState(()=>operation||restore()),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{if(op?.state==='CONFIRMED')void onConfirmed?.();},[op?.state,op?.id]);
  const request=useRef(crypto.randomUUID()),active=useRef(true),lock=useRef(false);
  useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
  const current=()=>active.current&&isCurrent?.()===true;

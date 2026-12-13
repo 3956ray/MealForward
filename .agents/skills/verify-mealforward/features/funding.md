@@ -12,3 +12,7 @@ For UI use a separate preview and local bridge merchant/donor; observe fixed-col
 
 ## Gotchas
 Today-rest does not block new claims. Stopping new funding must leave already funded portions claimable. Unsupported wallets must explain two confirmations in advance; this local runner uses that compatible two-transaction path. Atomic batch, refusal, expired PREPARED cancellation, WALLET_OPERATION_PENDING and UNKNOWN recovery need distinct evidence. Never retry unknown funding or use a zero-value cancellation merely to clear a test. Terms/content changes must create a new version; runner's check label does not prove all immutability branches.
+
+## Inventory regression
+
+In preview-v4 check the local network (31337) in both header and footer. Publish three portions of a new meal. Before funding, verify the offer shows three with claim disabled. Fund two, check that the catalog shows one remaining for funding without reloading, then repeat after visiting support history and switching to the recipient in the same tab. Check the claim button is enabled. Remaining funding capacity and claimable portions have different meanings. Never infer payment from the catalog alone.

@@ -95,3 +95,33 @@ test('wallet preflight failure restores authoritative PREPARED state instead of 
  await mount(async(path,o)=>{if(path==='/catalog')return {...catalog,fundingEnabled:true};if(path==='/support-reviews')return {...o.body,id:'review',amount:'7000001',expiresAt:now+300};if(path==='/support-intents'||path==='/intents/expired-local')return operation;throw Error(path);});
  try{await render({onWalletOperation:async()=>{throw Object.assign(Error('OPERATION_EXPIRED'),{code:'OPERATION_EXPIRED'});}});await click('支持餐食');await click('审核资助');await click('确认原资助请求');await click('钱包确认');assert.ok([...document.querySelectorAll('button')].some(b=>b.textContent==='取消未发送操作'));assert.ok(!document.body.textContent.includes('付款结果待核对'));assert.ok(!document.body.textContent.includes('在钱包确认作废交易'));}finally{await clean();}
 });
+
+test('confirmed support refreshes the offer in place and on return without a duplicate payment',async()=>{
+ let remaining='3',payments=0;
+ await mount(async(path,o)=>{
+  if(path==='/catalog')return {...catalog,fundingEnabled:true,meals:[{...catalog.meals[0],remaining}]};
+  if(path==='/support-reviews')return {...o.body,id:'review',amount:'7000001',expiresAt:now+300};
+  if(path==='/support-intents'){payments++;return {kind:'support',id:'pay',state:'HASH_BOUND'};}
+  if(path==='/intents/pay'){remaining='2';return {kind:'support',id:'pay',state:'CONFIRMED'};}
+  return {items:[]};
+ });
+ try{
+  await click('支持餐食');await click('审核资助');await click('确认原资助请求');await click('查询原请求');
+  assert.match(document.body.textContent,/可资助 2 份/);
+  await click('查看我的支持');remaining='1';await click('厨房与餐品');
+  assert.match(document.body.textContent,/可资助 1 份/);assert.equal(payments,1);
+ }finally{await clean();}
+});
+test('late catalog replies cannot replace a newer quantity or leak stale stock on wallet switch',async()=>{
+ let resolve,calls=0;
+ await mount(async()=>++calls===1?new Promise(r=>{resolve=r;}):catalog);
+ try{
+  await click('厨房与餐品');
+  await act(async()=>{resolve({...catalog,meals:[]});await tick();});
+  assert.match(document.body.textContent,/可资助 30 份/);
+  let offline=true;api=async()=>{if(offline)throw Error('offline');return catalog;};session={wallet:'0x222',stores:[]};await render();
+  assert.doesNotMatch(document.body.textContent,/可资助 30 份/);
+  offline=false;await click('刷新目录');
+  assert.match(document.body.textContent,/可资助 30 份/);
+ }finally{await clean();}
+});

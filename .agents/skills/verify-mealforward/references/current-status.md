@@ -1,4 +1,4 @@
-Latest V4 work on `codex/mealforward-v4-pstack-20261213` is recorded in the [P1 browser and CI report](../../../../docs/verification/2026-12-13-p1.md). Use `preview-v4` for three roles. The default `preview` runs the compatibility contract. Check doctor for chain 31337 and contractVersion 4 even if the page banner says Monad Testnet. Historical work below predates this run.
+Latest V4 work on `codex/mealforward-v4-pstack-20261213` is recorded in the [P1 browser and CI report](../../../../docs/verification/2026-12-13-p1.md). Use `preview-v4` for three roles. The default `preview` runs the compatibility contract. For the UI regression after 7710ffd require both network labels to agree with doctor (31337 and contractVersion 4). Check the latest HANDOFF for run evidence. Historical work below predates this run.
 
 Latest review: [2026-12-13 repository baseline](../../../../docs/verification/2026-12-13-repo-baseline.md). The November snapshot below is historical.
 
