@@ -1,3 +1,11 @@
+# 2026-12-14 · V4 钱包绑定、扫码和统计回归
+
+- [独立分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213) 的产品版本 25a46fe2f4605401530b009ef66d4ee4834ce14d，测试、技能与证据版本 3d860aa5b41724809731958344dd5069c5a46440。后续交接提交只改本文。[报告、复现命令、操作和截图](docs/verification/2026-12-14-wallet-regression.md) · [GitHub Actions](https://github.com/3956ray/MealForward/actions/runs/49140198879) 产品与旧版登录任务均成功，六项合约摘要与本地一致。未合并、未部署。
+- 登录使用签名账户，支持拒签重试、关闭弹窗后丢弃迟到结果、换号清空旧身份、会话读取校验。「我的」显示脱敏钱包。商家扫码只填入短码，仍需手动检查。接通本地 V4 善意足迹。未变更链上合约或交易规则。
+- Pstack F02–F04、F06，Chrome、合成钱包、隔离 PG17 和 Anvil 31337。发布 3 份、资助 2 份、领取并交餐 1 份，关页后 184 链上秒平台结算 6 TEST。看板 9 份累计、8 可领、1 已结算。独立 HTTP 验证含 180 天退款。清理后 16 + 3 份证据摘要一致。随后本地前端 198、服务端 332、Foundry 127 项全过，无跳过。
+- 线上 [Render](https://mealforward-product-v2-laodao.onrender.com/product-v2/index.html) srv-dbjv7lnf3r2c73d7ri50，dep-dbmj0kmk1f9s73b5g3qg，e5aa6e0 live。匿名配置 200，Monad Testnet 10143，原 V3 目标 0x8718838C4B21519AEA83733DD9dC559B4cef7cae。公开汇总 200，首次读取 stale=true，刷新后 complete、stale=false，5 份累计、4 可领、1 已结算。 未直连生产数据库、执行迁移或更改角色权限。mf_product_v2_runtime、schema 与历史数据见[基线](docs/verification/2026-12-13-repo-baseline.md)，未重新核实云端授权和积压。
+- 后续单独验真实钱包、实体摄像头、移动端、多标签并发及 F05 停业页面。本次只使用合成图像测试扫码，浏览器实际手输。错误钱包会看到通用 VOUCHER_NOT_FOUND。未做真人签名、公网交易或云端写入。回看本轮前代码可单独检出 2b7eac2，勿回退账务或重发未知交易。
+
 # 2026-12-13 · 三项界面修复与 V4 三角色回归
 
 - [GitHub 独立分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213)，产品提交 2dd2aca9968f79f2221a5489ab957775d9069dd3，后续提交仅报告、交接与证据。git rev-parse HEAD 获取归档版本。[原 PR 48](https://github.com/3956ray/MealForward/pull/48) 未变更。未合并、部署或更改链上合约。
