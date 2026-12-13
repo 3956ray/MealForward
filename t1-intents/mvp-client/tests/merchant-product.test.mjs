@@ -5,10 +5,10 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {JSDOM} from 'jsdom';
 const dir=await mkdtemp(tmpdir()+'/mf-merchant-'),base=new URL('../',import.meta.url);
-await build({entryPoints:[new URL('merchant-product.jsx',base).pathname],outfile:dir+'/component.mjs',bundle:true,format:'esm',platform:'node',jsx:'transform',tsconfigRaw:{compilerOptions:{jsx:'react'}},plugins:[{name:'react',setup(b){b.onResolve({filter:/^react$/},()=>({path:new URL('node_modules/react/index.js',base).pathname,external:true}));}}]});
+await build({stdin:{contents:"export * from './merchant-product.jsx';export {PickupScanner} from './pickup-scanner.jsx';",resolveDir:base.pathname},outfile:dir+'/component.mjs',bundle:true,format:'esm',platform:'node',jsx:'transform',tsconfigRaw:{compilerOptions:{jsx:'react'}},plugins:[{name:'react',setup(b){b.onResolve({filter:/^react$/},()=>({path:new URL('node_modules/react/index.js',base).pathname,external:true}));}}]});
 const dom=new JSDOM('',{url:'https://example.test/product-v2/index.html'});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,sessionStorage:dom.window.sessionStorage,IS_REACT_ACT_ENVIRONMENT:true});
-const React=await import('react'),{act}=React,{createRoot}=await import('react-dom/client'),{MerchantProduct,settlementWait}=await import(dir+'/component.mjs');
+const React=await import('react'),{act}=React,{createRoot}=await import('react-dom/client'),{MerchantProduct,settlementWait,PickupScanner}=await import(dir+'/component.mjs');
 let root,props,now;const owner={wallet:'0x111',stores:['s']},tick=()=>new Promise(r=>setTimeout(r,0));
 const check={handle:'h',name:'原餐',version:1,unitPrice:'7000000',windows:[[0,1440]],expiresAt:1e10,state:'ISSUED'};
 const reserved={id:'op',requestId:'lock-original',storeId:'s',kind:'handover',state:'AWAITING_HANDOVER',handle:'h',canConfirmHandover:true,name:'原餐',version:1,unitPrice:'7000000',windows:[[0,1440]],expiresAt:10000};
@@ -40,6 +40,95 @@ test('changed session discards late check and clears short code',async()=>{
 });
 test('expired check cannot prepare handover',async()=>{
  let prepared=0;await mount(fixture(p=>p==='/merchant/check'?{...check,expiresAt:1001}:p==='/merchant/handovers'?(prepared++,op):undefined));try{await enterCode();await click('检查餐券');now=1002;await act(async()=>{await new Promise(r=>setTimeout(r,550));});assert.ok(!button('开始处理此餐券'));assert.ok(!button('确认已交餐'));assert.equal(prepared,0);}finally{await clean();}
+});
+// Rasterize the same QR encoder used by the voucher into a synthetic camera frame.
+async function qrFrame(code,size){
+ const {QRCodeCanvas}=await import('qrcode.react');
+ const data=new Uint8ClampedArray(size*size*4);
+ const canvas=dom.window.HTMLCanvasElement.prototype,original=canvas.getContext;
+ const encoder=createRoot(document.createElement('div'));
+ canvas.getContext=()=>({
+  scale(n){this.unit=n;},
+  fillRect(x,y,w,h){
+   const px=v=>Math.round(v*this.unit);
+   for(let j=px(y);j<px(y+h);j++){
+    for(let i=px(x);i<px(x+w);i++){
+     const offset=(j*size+i)*4;
+     data.fill(this.fillStyle==='#000000'?0:255,offset,offset+3);
+     data[offset+3]=255;
+    }
+   }
+  }
+ });
+ try{
+  await act(async()=>encoder.render(React.createElement(QRCodeCanvas,{
+   value:code,size,marginSize:4,fgColor:'#000000',bgColor:'#ffffff'
+  })));
+  return data;
+ }finally{
+  canvas.getContext=original;
+  await act(async()=>encoder.unmount());
+ }
+}
+async function scanner(t,read,decoded,frame){
+ const received=[];
+ const {HTMLVideoElement,HTMLCanvasElement}=dom.window;
+ const replace=(obj,key,value)=>{
+  const old=Object.getOwnPropertyDescriptor(obj,key);
+  Object.defineProperty(obj,key,{value,configurable:true});
+  t.after(()=>old?Object.defineProperty(obj,key,old):delete obj[key]);
+ };
+ replace(navigator,'mediaDevices',{getUserMedia:read});
+ replace(HTMLVideoElement.prototype,'readyState',2);
+ const size=frame?Math.sqrt(frame.length/4):2;
+ for(const key of ['videoWidth','videoHeight'])replace(HTMLVideoElement.prototype,key,size);
+ replace(HTMLVideoElement.prototype,'play',async()=>{});
+ replace(HTMLCanvasElement.prototype,'getContext',()=>({drawImage(){},getImageData:()=>({data:frame??new Uint8ClampedArray(16)})}));
+ const host=document.createElement('div');
+ document.body.replaceChildren(host);
+ const camera=createRoot(host);
+ await act(async()=>camera.render(React.createElement(PickupScanner,{
+  decode:frame?undefined:()=>decoded,onCode:code=>received.push(code)
+ })));
+ t.after(async()=>act(async()=>camera.unmount()));
+ return received;
+}
+test('scan requests video only on click, preserves leading zero and stops after one result',async t=>{
+ let opened=0,stopped=0,audio;
+ const code='0'.repeat(6);
+ const received=await scanner(t,async opts=>{
+  opened++;audio=opts.audio;
+  return {getTracks:()=>[{stop(){stopped++;}}]};
+ },null,await qrFrame(code,232));
+ assert.equal(opened,0);
+ await click('开启相机扫码');
+ assert.equal(audio,false);
+ assert.equal(opened,1);
+ assert.equal(stopped,1);
+ assert.deepEqual(received,[code]);
+ assert.equal(document.querySelector('video'),null);
+});
+test('unrelated QR is rejected and permission denial keeps manual fallback',async t=>{
+ let calls=0;
+ const received=await scanner(t,async()=>{
+  if(calls++)throw Error('denied');
+  return {getTracks:()=>[]};
+ },{data:'https://example.invalid/'});
+ await click('开启相机扫码');
+ assert.match(document.querySelector('[role=alert]').textContent,/不是六位/);
+ await click('开启相机扫码');
+ assert.match(document.querySelector('[role=alert]').textContent,/手动输入/);
+ assert.deepEqual(received,[]);
+ assert.equal(document.querySelector('video'),null);
+});
+test('closing before permission resolves releases the late stream without filling',async t=>{
+ let resolve,stopped=0;
+ const received=await scanner(t,()=>new Promise(r=>resolve=r),{data:'1'.repeat(6)});
+ await click('开启相机扫码');
+ await click('关闭相机');
+ await act(async()=>{resolve({getTracks:()=>[{stop(){stopped++;}}]});await tick();});
+ assert.equal(stopped,1);
+ assert.deepEqual(received,[]);
 });
 after(async()=>{dom.window.close();await rm(dir,{recursive:true,force:true});});
 

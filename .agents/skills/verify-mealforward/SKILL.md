@@ -72,4 +72,4 @@ Record verified assertions and untested branches separately. Update root HANDOFF
 
 ## Browser harness observations (2026-11-17)
 
-CUA connection now works. Wait for PREVIEW_READY before feature assertions (doctor READY precedes seeding). Native AX and DOM roles may differ for the personal details menu: on a no-match, refresh AX and use the observed control; never repeatedly guess selectors. Retain screenshots and action logs outside scratch and hash them after cleanup as well as the runner JSON. Latest run: `docs/verification/2026-11-17-refresh.md`.
+CUA connection now works. Wait for PREVIEW_READY before feature assertions (doctor READY precedes seeding). Native AX and DOM roles may differ for the personal details menu: on a no-match, refresh AX and use the observed control; never repeatedly guess selectors. Retain screenshots and action logs outside scratch and hash them after cleanup as well as the runner JSON. See [current verification results](references/current-status.md) for newer runs.

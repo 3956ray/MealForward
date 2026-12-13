@@ -1,0 +1,35 @@
+{
+  "sameBatchAndVoucher": true,
+  "handoverTransfer": false,
+  "delay": 180,
+  "transactions": [
+    {
+      "event": "Approval",
+      "hash": "0x3b9c4cd3bdbfbb2c7764005da3fda3316df62b28db2666434bba1726eb6e1406",
+      "role": "donor",
+      "timestamp": 1797181999
+    },
+    {
+      "event": "Funded",
+      "hash": "0xa041b3c12c0639121522a7d2144470e2cec5af4d49ddd1512732cc0dc296252b",
+      "role": "donor",
+      "timestamp": 1797182012
+    },
+    {
+      "event": "Claimed",
+      "hash": "0xd1d83ada3ca2173b28971993ee50fec7fae4cabaf2a25284e74408a6faed734c",
+      "role": "platform",
+      "timestamp": 1797182045
+    },
+    {
+      "event": "HandedOver",
+      "hash": "0x5eee18a3db997ecd345eede3b6622920c0479b0375e0e3704ec735aafe2d02eb",
+      "role": "merchant",
+      "timestamp": 1797182116
+    }
+  ],
+  "merchantDeltaTEST": 0,
+  "escrowLiabilityAndBalanceTEST": 75,
+  "secondsFromHandover": 57,
+  "settledAfter": null
+}

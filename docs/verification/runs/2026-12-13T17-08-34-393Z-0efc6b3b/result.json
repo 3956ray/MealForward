@@ -1,0 +1,18 @@
+{
+  "scope": "Chrome + synthetic EIP-1193 / local PG17 and V4 Anvil 31337",
+  "result": "PASS",
+  "checks": [
+    "reject login, retry, masked account and direct role switches",
+    "publish 3, approve 12 TEST and fund 2, remaining 1",
+    "claim 1, generate QR, enter manually and check, require handoff checkbox",
+    "closed tab, platform settlement after 184 chain seconds, original operation and receipt agree",
+    "impact funded 9, available 8, settled 1",
+    "signed out and donor have no voucher access, owner sees used voucher and disabled code control"
+  ],
+  "excluded": [
+    "physical camera",
+    "external wallet",
+    "live network",
+    "permanent closure UI"
+  ]
+}

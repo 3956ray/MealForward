@@ -1,0 +1,18 @@
+{
+  "01-rejection.jpg": "eb4b8a976b9efa0d952b7950e1cb66f7b88c67d7777a3835cd05b4baa7cef564",
+  "02-wallet.jpg": "b896955f7111056f01044a9c9e75eaf351de90cc96e56cb4fafe7b330b5f58fb",
+  "03-published.jpg": "47f1dc72875097f990b547371a7fb1e4b37367ddfccbef3a25ebba3a698a08a5",
+  "04-switched.jpg": "9e77be5bfa21cd17787589bde42f0ba804ada55bd41aab3a5f55f5930a2ef9e7",
+  "05-funded.jpg": "962b601d4e323d9c09947e2458147c698eae95acdfca1dbded3d97f553ed68ec",
+  "06-scanner.jpg": "6f554cb60578d6987ea17f1ba3f9d54b4869373a66a560d4099ae18c04e10d4c",
+  "07-pending.jpg": "95974e4d517306ebe8ff5b5f9cd90a76cff84d7c1190f3cbb7fa170deacd17ed",
+  "08-impact.jpg": "e037bf5bc77448db79b2647c82e4261de8b2f785bf30c7762f309b59f568d2a2",
+  "09-settled.jpg": "7781bf23924ee8edd7c62b77e0eaf62a57b51b0ae4d15ba1a8cdc2f7d1a6ba97",
+  "actions.json": "808a1efa53a89816ea476ce2ee548d10aca49ba77de1c28ddc52a5574a866bee",
+  "doctor.json": "cc6608d40f08f92bb65374704f0b80ada4f953c0ebdce314b0659c7c85dfeaef",
+  "provenance.json": "e7a12603fcbe978f8bad69fa5d3a28441b303e5654f8d704a1b4585801f2fea2",
+  "result.json": "f8af90b1e8e94c578512acf47d831fae24c10b009061aed68949f47fced0bfc8",
+  "seed.json": "72aae43ac6fb58ba0a7230f039ad81b9445b0f62ff91f5c531128e2b34841e3f",
+  "settled.json": "8dc0952db7b0325c384ded3a8f53d2d568bba558686d26496719c016d4f1ed1d",
+  "waiting.json": "11f0aa4ab85b6ae57299709b9d296b64879d69324d760075f9ea655dfb2eac7f"
+}
