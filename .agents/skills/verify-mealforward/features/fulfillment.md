@@ -12,3 +12,7 @@ Expected V3 user requirement: after confirmed handover and >=180 chain seconds p
 
 ## Gotchas
 +181 success does not prove 179 rejection, exact 180 boundary, exclusive concurrency, retry safety or arbitrary caller restrictions. Need explicit negative/race tests. A countdown or “已到账” label is not transfer evidence. Free host sleeping can delay execution; do not promise arrival at exactly second 180.
+
+## V4 browser check
+
+Run `preview-v4` and wait for PREVIEW_READY. Use a new meal distinct from the seeded ones. In the original wallet generate the short code only when ready to switch identities. Never save a code, QR, private link or signing prompt. In the merchant session check the code, confirm the meal, start processing, verify the disabled confirmation before acknowledging the simulated handover, then confirm once with the local merchant wallet. Query only the original request until confirmed. Refresh settlement records separately. Close the test tab while pending and leave the worker running. Compare the Funded batch and Claimed, HandedOver and Settled voucher IDs in memory, the immutable payee, block timestamps and ERC-20 balance delta. Reopen the local URL, sign in again if needed and inspect 收款记录. Keep time and gas evidence distinct from browser labels.

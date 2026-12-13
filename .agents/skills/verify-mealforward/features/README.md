@@ -14,6 +14,6 @@ Coverage is assertion-level. A positive HTTP path passing does not mark all sub-
 
 See [dated coverage and next verification work](../references/current-status.md).
 
-December 13: [current local tests, V4 HTTP proof and public V3 status](../../../../docs/verification/2026-12-13-repo-baseline.md). Browser coverage below remains historical.
+December 13: [current local tests, V4 HTTP proof and public V3 status](../../../../docs/verification/2026-12-13-repo-baseline.md). See the [V4 three-role browser run](../../../../docs/verification/2026-12-13-p1.md) for F02–F04 and the remaining negative cases.
 
 Earlier run: `docs/verification/2026-11-17-refresh.md` (2026-11-17): F01 browser navigation/language covered; V4 HTTP assertions covered separately; impact aggregation warning remains unverified.
