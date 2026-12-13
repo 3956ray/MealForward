@@ -20,6 +20,9 @@
     "recharts": "3.10.1",
     "viem": "2.57.1"
   },
+  "overrides": {
+    "ws": "8.23.2"
+  },
   "devDependencies": {
     "esbuild": "0.25.12",
     "jsdom": "27.0.1"
