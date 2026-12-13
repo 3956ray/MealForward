@@ -1,0 +1,23 @@
+{
+  "verified": 17,
+  "identical": true,
+  "sha256": {
+    "01-offer.jpg": "cfd485ac92355d7a3b10b226203cee1aafc0d040ce2ddee8e19518492485c31f",
+    "02-approval.jpg": "de1524eea93b74e84fe6a4c43e687e8a6ff8eaa3f18013dae50f9fd160fe22d9",
+    "03-funded.jpg": "4a4c5a1ec8518d1a824a5ccc8d8d0ff9d2a699de39c51046d71247c74699b4d6",
+    "04-donor-return.jpg": "399da9434fa1b367fc6844f0919c2e168071068659fde399132908dc886c84df",
+    "05-recipient.jpg": "0fcc30c411cfb90520083cbbe2ab5868ce9499c7060509e6dbe5ca8ecc882a55",
+    "06-claim.jpg": "8a7889a3fb87c3cbf35d3dff27f26a6f89be7e3bbfa75f503eea3195a107b830",
+    "07-locked.jpg": "4a195b5b4e56bdd6c6f4dc06132533c19cc04fafa59b36c47f52f903d69d7105",
+    "08-pending.jpg": "8a77d1b9dd33f68e568c1b4ccca36ab5a13fdcaae7ae9882929552434a3e7620",
+    "09-settled.jpg": "53cc19af1171e69d2e3a9ef6cc6ae24146b40ce5cf4da905557bc72c98e37b18",
+    "10-used.jpg": "213a950a01fb50a6bf38bb4a7957591bc81d5650718726efdf25696d31cc4b90",
+    "actions.json": "94db04197d70e3482a55c98b7f441d229d0db9b24b43854c31d1b019df2f01fe",
+    "ci-49077130148.json": "86b3fb0a3ae89daa9cb67f0941a85a56de162b6d237b9284feef04ec6f97bcc0",
+    "doctor.json": "9501f970a1b3ab594fa097dbb554ff9708a4b7ab7d2b689b7ac8d94b84c5336b",
+    "provenance.json": "8dcf0f924bbcc302114a336c27cdbf560c9cc71655a375bba7c2738c453a45f3",
+    "seed.json": "4a92f950a421e2947b4792c43e04610bbaff3b21700d3ac03731794516281ec9",
+    "settled.json": "c8530bfd5597fdd8b0aea56fd86cb5d756aeb94861563ea8c36b396c22ef6ca6",
+    "waiting.json": "1fc4dffbaf9bdbc7e43ccf50ae52368b724ec103eae1fce8666c9f5301ed5f1a"
+  }
+}

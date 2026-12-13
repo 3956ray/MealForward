@@ -1,0 +1,53 @@
+{
+  "remainingForFunding": "1",
+  "chainId": 31337,
+  "observed": "2026-12-13T06:36:36.434Z",
+  "trace": {
+    "publish": {
+      "sender": "merchant",
+      "block": 123,
+      "ts": 1797143635,
+      "tx": "0x7e6762069ef96a61339bcd259a209542f0e734eceb5e42c3bc7c820d794265c8"
+    },
+    "approve": {
+      "sender": "donor",
+      "block": 155,
+      "ts": 1797143667,
+      "tx": "0x107cf6378d7eea816cda5b209cfcb00b6fc79d954145f3f2ccc547a5e6fe570c"
+    },
+    "fund": {
+      "sender": "donor",
+      "block": 172,
+      "ts": 1797143684,
+      "tx": "0x5b965a2a7091b55cf41c64d112d3db57f9d52e2d0c564066c72dfed9cb1ec86d"
+    },
+    "claim": {
+      "sender": "platform",
+      "block": 205,
+      "ts": 1797143717,
+      "tx": "0xb68a68bc65eb6518bf90b13ab189675595b556f295fb86b68a2720858127b42a"
+    },
+    "handover": {
+      "sender": "merchant",
+      "block": 264,
+      "ts": 1797143776,
+      "tx": "0xfe625a4c20f41101cfb4652bc295fedab137c5624f85792abdd6d47f3d482487"
+    }
+  },
+  "approved": "12000000",
+  "funded": "12000000",
+  "quantity": "2",
+  "unitPrice": "6000000",
+  "unitIndex": "0",
+  "generation": "1",
+  "sameBatchAndVoucher": true,
+  "ttl": "7200",
+  "recipientGasBalanceUnchanged": true,
+  "handoverTransfer": false,
+  "availableAt": "1797143956",
+  "settled": false,
+  "elapsed": null,
+  "merchantDelta": "0",
+  "escrowEqualsLiability": "75000000",
+  "latest": 1797143798
+}

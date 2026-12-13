@@ -1,3 +1,10 @@
+# 2026-12-13 · 三项界面修复与 V4 三角色回归
+
+- [GitHub 独立分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213)，产品提交 2dd2aca9968f79f2221a5489ab957775d9069dd3，后续提交仅报告、交接与证据。git rev-parse HEAD 获取归档版本。[原 PR 48](https://github.com/3956ray/MealForward/pull/48) 未变更。未合并、部署或更改链上合约。
+- [报告与复现步骤](docs/verification/2026-12-13-ui-regression.md) · [GitHub CI](https://github.com/3956ray/MealForward/actions/runs/49077130148) 双任务成功。前端启用本地钱包测试 190/190，合约 127/127，六项产物摘要一致。改动集中在 t1-intents/mvp-client 和 .agents/skills/verify-mealforward。
+- Chrome、PG17、Anvil 31337、V4 合成钱包。F02–F04 三角色主流程和原券访问对照通过。中英文网络标签正确，3 份资助 2 份后原页、返回与切换身份均显示可资助 1 份。原交餐操作显示交餐已确认，关页后第 183 链上秒平台结算 6 TEST。刷新原操作和结算列表一致。17 份证据清理前后哈希一致。
+- 线上仍为 Render srv-dbjv7lnf3r2c73d7ri50，e5aa6e0 live。V3 URL、目标与数据库权限见[基线](docs/verification/2026-12-13-repo-baseline.md)。本轮不涉及实库访问、真实签名或云数据变更。后续另验统计、F05 停业退款、并发及外部钱包。回看修复前版本检出 7710ffd，勿回退真实账务。
+
 # 2026-12-13 · P1 构建一致性和三角色浏览器验收
 
 - [独立保存分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213)，浏览器版本 3944e424ff6294b063b057444d59959e5a96de65，最终构建门禁 d25224308b9d99c0612ce7222837e2ff0e340ac5。两者差异仅技能、CI、摘要基准。后续文档提交用 git rev-parse HEAD 定位。原草稿 [PR 48](https://github.com/3956ray/MealForward/pull/48) 未改动。本轮没有合并、部署、真实钱包签名或云数据库操作。
