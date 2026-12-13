@@ -8,7 +8,7 @@ export function laneAvailable(state,target){
  for(const group of ['intents','approvals','publications','redemptions']){const operations=state[TARGET_SCOPE]?.globalRecords(group)||Object.values(state[group]||{});if(operations.some(o=>o.wallet?.toLowerCase()===target.claimAuthority.toLowerCase()&&o.transaction&&['PREPARED','SEND_UNKNOWN','HASH_BOUND'].includes(o.state)))return false;}
  const lane=state.platformOutbox?.[platformLane(target)];
  if(lane&&platformPending(lane.state))return false;
- return !Object.values(state.claims||{}).some(c=>platformPending(c.state))&&!Object.values(state.autoSettlements||{}).some(c=>platformPending(c.state));
+ return !Object.values(state.claims||{}).some(c=>platformPending(c.state))&&!Object.values(state.autoSettlements||{}).some(c=>platformPending(c.state))&&!Object.values(state.autoRefunds||{}).some(c=>platformPending(c.state));
 }
 export function reservePacket(state,target,operation,kind,packet){
  if(!laneAvailable(state,target))throw Error('PLATFORM_NONCE_BUSY');

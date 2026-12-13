@@ -573,5 +573,20 @@
   "钱包账户已改变，请使用当前钱包重新登录。": "Your wallet account changed. Sign in again with the current wallet.",
   "登录已过期，请使用原钱包重新登录。": "Your session expired. Sign in again with the original wallet.",
   "网络连接中断，请重试查询原记录。": "Connection lost. Try checking the original record again.",
-  "暂时无法完成，请查看原操作状态。": "Unable to complete. Check the original operation status."
+  "暂时无法完成，请查看原操作状态。": "Unable to complete. Check the original operation status.",
+  "退款状态暂时无法核验，请稍后刷新。": "Refund status could not be verified. Please refresh later.",
+  "退款进度": "Refund progress",
+  "退款延迟": "Refund delayed",
+  "部分已退款": "Partially refunded",
+  "已到退款期限": "Refund deadline reached",
+  "等待退款期限": "Waiting for refund deadline",
+  "未使用餐款退款日期：": "Unused meal refund date: ",
+  "（北京时间）": " (Beijing time)",
+  "已退回原资助钱包：": "Returned to the original funding wallet: ",
+  "仍有效的餐券可继续使用，到期未用部分再退款。": "Valid vouchers can still be used. Unused portions are refunded after voucher expiry.",
+  "平台承担退款手续费；到期不代表已经到账，已交餐部分正常结算。": "The platform pays refund fees. Reaching the deadline does not mean payment has arrived. Delivered meals settle normally.",
+  "查看退款交易": "View refund transactions",
+  "平台自动处理退款，无需商家再次签名。": "The platform processes refunds automatically. No additional merchant signature is needed.",
+  "本次资助链上确认后180天，未使用餐款将自动退回原钱包，手续费由平台承担。仍有效的餐券可用至原到期时间。": "Unused funds are automatically returned to the original wallet 180 days after on-chain funding confirmation. The platform pays fees. Valid vouchers remain usable until their original expiry.",
+  "刷新支持记录": "Refresh support history"
 }

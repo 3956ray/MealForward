@@ -1,0 +1,13 @@
+import test,{after} from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+const dir=await mkdtemp(tmpdir()+'/mf-refund-ui-'),client=new URL('../',import.meta.url).pathname;
+await build({stdin:{contents:"import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {RefundStatus} from './refund-status.jsx';export {setLanguage} from './locale.mjs';export const render=(p)=>renderToStaticMarkup(React.createElement(RefundStatus,p));",resolveDir:client},outfile:dir+'/component.mjs',bundle:true,platform:'node',format:'esm',packages:'bundle',banner:{js:"import {createRequire} from 'node:module';const require=createRequire(import.meta.url);"}});
+const {render,setLanguage}=await import(dir+'/component.mjs');
+const refund={verified:true,availableAt:1800000000,chainTime:1800000001,refundedQuantity:'1',refundedAmount:'7000000',protectedQuantity:'1',transactions:[]};
+test('partial refund displays amount and protects valid voucher without promising arrival',()=>{setLanguage('zh');const html=render({refund,quantity:'3'});assert.match(html,/部分已退款/);assert.match(html,/7/);assert.match(html,/仍有效的餐券/);assert.match(html,/到期不代表已经到账/);assert.doesNotMatch(html,/<strong>已退款/);});
+test('English state and RPC failure are not displayed as zero or paid',()=>{setLanguage('en');assert.match(render({refund,quantity:'3'}),/Partially refunded/);const html=render({refund:{verified:false},quantity:'3'});assert.match(html,/could not be verified/);assert.doesNotMatch(html,/0 USDC|Partially refunded/);});
+test('pending and delayed state overrides partial label; full refund requires all portions',()=>{setLanguage('zh');assert.match(render({refund:{...refund,pending:true},quantity:'3'}),/退款处理中/);assert.match(render({refund:{...refund,delayed:true},quantity:'3'}),/退款延迟/);assert.match(render({refund:{...refund,refundedQuantity:'3'},quantity:'3'}),/<strong>已退款/);assert.equal(render({quantity:'3'}),'');});
+after(async()=>{await rm(dir,{recursive:true,force:true});});

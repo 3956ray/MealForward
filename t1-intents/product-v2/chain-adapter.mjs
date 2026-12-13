@@ -2,6 +2,7 @@
  * The only broadcast is an already persisted SEND_UNKNOWN platform outbox packet.
  * Catalog projection is bounded by stored records, never by a uint256 quantity.
  */
+import {refundInterface,refundData,validateRefundPacket} from './refund-wire.mjs';
 import {validateSettlementPacket} from './settlement-wire.mjs';
 import {makeFundingIndex} from './funding-index.mjs';
 import {makeNonceCancellationVerifier} from './nonce-cancellation.mjs';
@@ -14,7 +15,7 @@ import {redemptionInterface,redemptionTransaction,validateRedemptionTransaction,
 
 const TERMS='tuple(uint256 unitPrice,bytes32 bodyDigest,bytes32 imageDigest,uint8 windowCount,uint16 startMinute0,uint16 endMinute0,uint16 startMinute1,uint16 endMinute1)';
 export const productChainInterface=new Interface([
-  ...fundingInterface.fragments,...publicationInterface.fragments,...redemptionInterface.fragments,...claimInterface.fragments,
+  ...refundInterface.fragments,...fundingInterface.fragments,...publicationInterface.fragments,...redemptionInterface.fragments,...claimInterface.fragments,
   'function asset() view returns(address)','function claimAuthority() view returns(address)','function redemptionAuthority() view returns(address)',
   'function contractVersion() view returns(uint256)','function batchReceiver(bytes32) view returns(address)',
   'function policySeconds() view returns(uint256)','function storeOwner(bytes32) view returns(address)',
@@ -62,6 +63,7 @@ const windowEnd=(t,now)=>{const local=now+28800,minute=Math.floor(local%86400/60
 
 export function makeProductChain({provider,manifest,store,claimSigner,redemptionSigner,profile='monad-testnet',maxRecords=4096}){
   const m=structuredClone(manifest);
+  check(m?.contractVersion===undefined||[2,3,4].includes(m.contractVersion),'CHAIN_VERSION_UNSUPPORTED');
   check(m&&provider&&store?.read&&store?.transact,'CHAIN_CONFIGURATION_REQUIRED');
   check(['monad-testnet','local-acceptance'].includes(profile),'CHAIN_PROFILE_REQUIRED');
   check(m.chainId===(profile==='local-acceptance'?31337:10143),'CHAIN_PROFILE_MISMATCH');
@@ -70,7 +72,7 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
   check(hash(m.escrowCodeHash)&&hash(m.assetCodeHash)&&m.assetDecimals===6&&[7200,259200].includes(m.policySeconds)&&Number.isSafeInteger(m.deploymentBlock)&&m.deploymentBlock>=0,'CHAIN_MANIFEST_REQUIRED');
   check(Number.isSafeInteger(maxRecords)&&maxRecords>0&&maxRecords<=10000,'CHAIN_RECORD_LIMIT_REQUIRED');
   check(uint(m.maxFeePerGas)>0n&&uint(m.maxTransactionFee)>0n&&uint(m.claimGasLimit)>0n&&uint(m.claimGasLimit)<=5000000n,'CHAIN_BUDGET_REQUIRED');
-  const target=Object.freeze({chainId:m.chainId,escrow:lower(m.escrow),asset:lower(m.asset),claimAuthority:lower(m.claimAuthority),redemptionAuthority:lower(m.redemptionAuthority),maxFeePerGas:m.maxFeePerGas,maxTransactionFee:m.maxTransactionFee,...(m.contractVersion===3?{contractVersion:3,automaticSettlement:true}:{} )});
+  const target=Object.freeze({chainId:m.chainId,escrow:lower(m.escrow),asset:lower(m.asset),claimAuthority:lower(m.claimAuthority),redemptionAuthority:lower(m.redemptionAuthority),maxFeePerGas:m.maxFeePerGas,maxTransactionFee:m.maxTransactionFee,...([3,4].includes(m.contractVersion)?{contractVersion:m.contractVersion,automaticSettlement:true,...(m.contractVersion===4?{automaticRefund:true,unusedRefundSeconds:15552000}:{})}:{} )});
   const escrow=new Contract(target.escrow,productChainInterface,provider),asset=new Contract(target.asset,productAssetInterface,provider);
   const enabled=!!claimSigner&&!!redemptionSigner;
   const records=value=>{const result=Object.values(value||{});check(result.length<=maxRecords,'CHAIN_PROJECTION_LIMIT');return result;};
@@ -86,7 +88,8 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
     check(same(token,target.asset)&&same(issuer,target.claimAuthority)&&same(verifier,target.redemptionAuthority)&&policy===BigInt(m.policySeconds)&&decimals===BigInt(m.assetDecimals),'CHAIN_TARGET_MISMATCH');
     if(claimSigner)check(await signerAddress(claimSigner)===target.claimAuthority,'CHAIN_SIGNER_MISMATCH');
     if(redemptionSigner)check(await signerAddress(redemptionSigner)===target.redemptionAuthority,'CHAIN_SIGNER_MISMATCH');
-    if(m.contractVersion===3)check(await escrow.contractVersion(o)===3n,'CHAIN_VERSION_MISMATCH');
+    if([3,4].includes(m.contractVersion))check(await escrow.contractVersion(o)===BigInt(m.contractVersion),'CHAIN_VERSION_MISMATCH');
+    if(m.contractVersion===4)check(await escrow.UNUSED_REFUND_DELAY(o)===15552000n,'REFUND_POLICY_MISMATCH');
     await canonical(block);return ctx;
   }
   async function finish(ctx,result){await canonical(ctx.block);return result;}
@@ -139,7 +142,7 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
     for(const storeValue of stores){const totals=Object.fromEntries(fields.map(f=>[f,0n]));
       for(const item of (await knownBatches(ctx,s,storeValue.id)).values()){
         const b=item.b,meal=meals.find(v=>v.storeId===storeValue.id&&chainReference(v.id)===b.mealId&&BigInt(v.version)===b.version&&v.termsHash===b.termsHash),account=await escrow.getBatchAccounting(item.id,options(ctx)),refunded=await escrow.batchRefunded(item.id,options(ctx));
-        check(b.amount===b.quantity*b.unitPrice&&(!refunded||storeValue.closed),'CHAIN_BATCH_MISMATCH');const available=b.quantity-account.claimedQuantity-account.handedOverQuantity-account.settledQuantity-account.refundPendingQuantity-account.refundedQuantity;check(available>=0n,'CHAIN_BATCH_ACCOUNTING_MISMATCH');
+        check(b.amount===b.quantity*b.unitPrice&&(!refunded||storeValue.closed||target.automaticRefund),'CHAIN_BATCH_MISMATCH');const available=b.quantity-account.claimedQuantity-account.handedOverQuantity-account.settledQuantity-account.refundPendingQuantity-account.refundedQuantity;check(available>=0n,'CHAIN_BATCH_ACCOUNTING_MISMATCH');
         for(const prefix of ['claimed','handedOver','settled','refundPending','refunded'])check(account[prefix+'Amount']===account[prefix+'Quantity']*b.unitPrice,'CHAIN_BATCH_ACCOUNTING_MISMATCH');
         totals.fundedQuantity+=b.quantity;totals.fundedAmount+=b.amount;for(const field of fields.slice(2))totals[field]+=account[field];
         batches.set(item.id,{...item,intent:{...item.intent,mealId:meal?.id||b.mealId},meal,closed:storeValue.closed,refunded,account,knownClaimed:0n,knownHandedOver:0n,knownSettled:0n,claimable:storeValue.closed||!meal?0n:available});
@@ -149,21 +152,36 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
     const claims=records(s.claims),vouchers=records(s.vouchers),known=new Map();for(const v of [...claims,...vouchers]){if(!hash(v.batchId))continue;const index=uint(v.unitIndex);known.set(unitKey(v.batchId,index),{batchId:lower(v.batchId),index});}check(known.size<=maxRecords,'CHAIN_PROJECTION_LIMIT');
     for(const [key,k]of known){const entry=batches.get(k.batchId);if(!entry)continue;check(k.index<entry.b.quantity,'CHAIN_UNIT_MISMATCH');const u=await escrow.getUnit(k.batchId,k.index,options(ctx));let v=null;
       if(u.status===1n){v=await escrow.getVoucher(u.voucherId,options(ctx));check(v.batchId===k.batchId&&v.unitIndex===k.index&&v.generation===u.generation&&v.status===1n);entry.knownClaimed++;}if(u.status===2n)entry.knownHandedOver++;if(u.status===3n)entry.knownSettled++;
-      check(entry.closed?[2n,3n,5n].includes(u.status):u.status<=3n);const blocked=claims.some(c=>unitKey(c.batchId,c.unitIndex)===key&&pending(c))||vouchers.some(v=>unitKey(v.batchId,v.unitIndex)===key&&v.pendingRedemptionId),expired=u.status===1n&&v.expiresAt<=BigInt(ctx.block.timestamp),available=!entry.closed&&(u.status===0n||expired)&&!blocked;
+      check(entry.closed?[2n,3n,5n].includes(u.status):(u.status<=3n||target.automaticRefund&&u.status===5n));const blocked=claims.some(c=>unitKey(c.batchId,c.unitIndex)===key&&pending(c))||vouchers.some(v=>unitKey(v.batchId,v.unitIndex)===key&&v.pendingRedemptionId),expired=u.status===1n&&v.expiresAt<=BigInt(ctx.block.timestamp),available=!entry.closed&&(u.status===0n||expired)&&!blocked;
       if(!entry.closed&&entry.meal){if(expired)entry.claimable++;if(blocked&&(u.status===0n||expired))entry.claimable--;}units.set(key,{...k,u,v,available});
     }
-    for(const entry of batches.values()){const storeValue=stores.find(x=>x.id===entry.intent.storeId);if(storeValue.syncPending||!entry.meal||entry.closed||entry.knownClaimed!==entry.account.claimedQuantity||entry.knownHandedOver!==entry.account.handedOverQuantity||entry.knownSettled!==entry.account.settledQuantity)entry.claimable=0n;check(entry.claimable>=0n);if(entry.meal)entry.meal.claimable=String(BigInt(entry.meal.claimable)+entry.claimable);}
+    for(const entry of batches.values()){const storeValue=stores.find(x=>x.id===entry.intent.storeId);if(storeValue.syncPending||!entry.meal||entry.closed||(target.automaticRefund&&BigInt(ctx.block.timestamp)>=entry.b.fundedAt+15552000n)||entry.knownClaimed!==entry.account.claimedQuantity||entry.knownHandedOver!==entry.account.handedOverQuantity||entry.knownSettled!==entry.account.settledQuantity)entry.claimable=0n;check(entry.claimable>=0n);if(entry.meal)entry.meal.claimable=String(BigInt(entry.meal.claimable)+entry.claimable);}
     for(const meal of meals)if(stores.find(x=>x.id===meal.storeId).syncPending){meal.listed=false;meal.remaining='0';meal.claimable='0';meal.syncPending=true;}
     const a=await escrow.accounting(options(ctx));conserved(a);check((await asset.balanceOf(target.escrow,options(ctx)))>=a.liability,'CHAIN_INSOLVENT');
     const accounting={funded:String(a.fundedQuantity),available:String(a.availableQuantity),claimed:String(a.claimedQuantity),handedOver:String(a.handedOverQuantity),settled:String(a.settledQuantity),refundPending:String(a.refundPendingQuantity),refunded:String(a.refundedQuantity),fundedAmount:String(a.fundedAmount),settledAmount:String(a.settledAmount),refundPendingAmount:String(a.refundPendingAmount),refundedAmount:String(a.refundedAmount)};
-    return {s,stores,meals,batches,units,accounting};
+    const refundAdjustments=new Map();
+    if(target.automaticRefund){for(const entry of batches.values()){
+      if(entry.closed||BigInt(ctx.block.timestamp)<entry.b.fundedAt+15552000n)continue;
+      const a=entry.account,available=entry.b.quantity-a.claimedQuantity-a.handedOverQuantity-a.settledQuantity-a.refundPendingQuantity-a.refundedQuantity;
+      const expired=BigInt([...units.values()].filter(u=>u.batchId===entry.id&&u.u.status===1n&&u.v.expiresAt<=BigInt(ctx.block.timestamp)).length);
+      const old=refundAdjustments.get(entry.intent.storeId)||{available:0n,claimed:0n,amount:0n};old.available+=available;old.claimed+=expired;old.amount+=(available+expired)*entry.b.unitPrice;refundAdjustments.set(entry.intent.storeId,old);
+      accounting.available=String(BigInt(accounting.available)-available);accounting.claimed=String(BigInt(accounting.claimed)-expired);accounting.refundPending=String(BigInt(accounting.refundPending)+available+expired);accounting.refundPendingAmount=String(BigInt(accounting.refundPendingAmount)+(available+expired)*entry.b.unitPrice);
+    }}
+    return {s,stores,meals,batches,units,accounting,refundAdjustments};
   }
   async function prepare(op,builder){const ctx=await context();const tx=builder(op,target,await nonce(op.wallet));return finish(ctx,tx);}
+  const platformPendingState=s=>['SIGNED','SEND_UNKNOWN','HASH_BOUND'].includes(s);
+  async function refundUnit(op,ctx){
+    check(target.automaticRefund,'REFUND_TARGET_UNSUPPORTED');check(hash(op.batchId),'CHAIN_INVALID_HASH');const index=uint(op.unitIndex),b=await escrow.getBatch(op.batchId,options(ctx));check(address(b.payer)&&index<b.quantity,'REFUND_UNIT_INVALID');
+    const eligible=await escrow.canRefundUnit(op.batchId,index,options(ctx)),unit=await escrow.getUnit(op.batchId,index,options(ctx)),refunded=await escrow.unitRefunded(keccak256(AbiCoder.defaultAbiCoder().encode(['bytes32','uint256'],[op.batchId,index])),options(ctx));
+    return {verified:true,finalized:true,terminal:refunded||unit.status===2n||unit.status===3n,batchId:op.batchId,unitIndex:op.unitIndex,receiver:lower(b.payer),amount:String(b.unitPrice),eligible,availableAt:number(b.fundedAt)+15552000,blockHash:ctx.block.hash};
+  }
   async function refundInfo(batchId,ctx,state,knownIntent){
     check(hash(batchId),'CHAIN_INVALID_HASH');const s=state||await store.read();let original=knownIntent;
     if(!original){const indexed=s.indexedBatches?.[lower(batchId)];if(indexed&&indexed.confirmedBlock<=ctx.block.number)original=indexed;}
     if(!original)for(const intent of records(s.intents).filter(i=>i.kind==='support'&&i.state==='CONFIRMED'&&i.confirmedBlock<=ctx.block.number)){if(same(await escrow.requestKey(intent.wallet,chainReference(intent.id),options(ctx)),batchId)){original=intent;break;}}
     check(original,'CHAIN_BATCH_NOT_INDEXED');const item=await batchCheck(original,ctx),b=item.b,closed=await escrow.storeClosed(b.storeId,options(ctx)),refunded=await escrow.batchRefunded(batchId,options(ctx)),owner=await escrow.storeOwner(b.storeId,options(ctx)),a=await escrow.getBatchAccounting(batchId,options(ctx));
+    if(target.automaticRefund)return {verified:true,blockNumber:ctx.block.number,blockHash:ctx.block.hash,chainTime:ctx.block.timestamp,storeId:original.storeId,mealId:original.mealId,batchId:lower(batchId),owner:lower(owner),payer:lower(b.payer),closed,refunded,automatic:true,quantity:String(a.refundPendingQuantity),amount:String(a.refundPendingAmount),refundedQuantity:String(a.refundedQuantity),refundedAmount:String(a.refundedAmount),unitPrice:String(b.unitPrice)};
     check(!refunded||closed,'CHAIN_REFUND_STATE_MISMATCH');const quantity=closed?b.quantity-a.handedOverQuantity-a.settledQuantity:0n,amount=quantity*b.unitPrice;check(quantity>=0n,'CHAIN_REFUND_STATE_MISMATCH');
     if(closed)check(a.claimedQuantity===0n&&a.refundPendingQuantity===(refunded?0n:quantity)&&a.refundPendingAmount===(refunded?0n:amount)&&a.refundedQuantity===(refunded?quantity:0n)&&a.refundedAmount===(refunded?amount:0n),'CHAIN_REFUND_STATE_MISMATCH');
     const publication=records(s.publications).find(p=>p.kind==='publication'&&p.state==='CONFIRMED'&&p.confirmedBlock<=ctx.block.number&&p.storeId===original.storeId&&chainReference(p.mealId)===b.mealId&&BigInt(p.version)===b.version&&p.termsHash===b.termsHash);if(publication)await metadata(publication,ctx);
@@ -196,7 +214,7 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
     async catalog(){const ctx=await context(),p=await projection(ctx);return finish(ctx,{verified:true,blockNumber:ctx.block.number,blockHash:ctx.block.hash,chainTime:ctx.block.timestamp,asset:{address:target.asset,symbol:profile==='local-acceptance'?'TEST':'USDC',decimals:m.assetDecimals},stores:p.stores,meals:p.meals,accounting:p.accounting});},
     async impactSnapshot(){
       const ctx=await context(),p=await projection(ctx),fields=['funded','available','claimed','handedOver','settled','refundPending','refunded'],stores=[],funding=[],deliveries=[],seen=new Set();
-      for(const kitchen of p.stores){const a=await escrow.getStoreAccounting(chainReference(kitchen.id),options(ctx));conserved(a);stores.push({id:kitchen.id,name:kitchen.name,closed:kitchen.closed,counts:Object.fromEntries(fields.map(k=>[k,String(a[k+'Quantity'])]))});}
+      for(const kitchen of p.stores){const a=await escrow.getStoreAccounting(chainReference(kitchen.id),options(ctx));conserved(a);const counts=Object.fromEntries(fields.map(k=>[k,String(a[k+'Quantity'])])),adjust=p.refundAdjustments.get(kitchen.id);if(adjust){counts.available=String(BigInt(counts.available)-adjust.available);counts.claimed=String(BigInt(counts.claimed)-adjust.claimed);counts.refundPending=String(BigInt(counts.refundPending)+adjust.available+adjust.claimed);}stores.push({id:kitchen.id,name:kitchen.name,closed:kitchen.closed,counts});}
       const history=p.s.impactHistory;
       if(history){check(history.escrow===target.escrow&&history.chainId===target.chainId,'IMPACT_TARGET_MISMATCH');if(history.cursor){const b=await provider.getBlock(history.cursor.number);check(history.cursor.number<=ctx.block.number&&same(b?.hash,history.cursor.hash),'IMPACT_HISTORY_REORG');}}
       const events=records(history?.events),batches=new Map(p.batches),units=new Map(p.units);
@@ -252,7 +270,7 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
       for(const item of p.batches.values())if(item.intent.storeId===storeId)items.push(await refundInfo(item.id,ctx,s,item.intent));
       return finish(ctx,{verified:true,storeId,closed,items});
     },
-    preparePublicationOperation:op=>prepare(op,publicationTransaction),prepareApproval:op=>prepare(op,approvalTransaction),prepareFunding:op=>prepare(op,fundingTransaction),
+    preparePublicationOperation:op=>{check(!(target.automaticRefund&&op.kind==='refund'),'REFUND_AUTOMATIC_ONLY');return prepare(op,publicationTransaction);},prepareApproval:op=>prepare(op,approvalTransaction),prepareFunding:op=>prepare(op,fundingTransaction),
     prepareHandover:op=>prepare(op,redemptionTransaction),prepareSettlement:op=>prepare(op,redemptionTransaction),
     async verifyPublication(op,txHash){validatePublicationTransaction(op,target,op.transaction);const p=await receipt(txHash,op.transaction);if(!p)return {verified:false};const result={...p.base};
       if(p.base.outcome==='CONFIRMED'){const name={registration:'StoreRegistered',publication:'MealPublished',supplement:'InventorySupplemented',listing:'ListingChanged',closure:'StoreClosed',refund:'BatchRefunded'}[op.kind],e=event(p.receipt,target.escrow,productChainInterface,name,op.kind==='refund'),sref=chainReference(op.storeId);
@@ -290,6 +308,46 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
       }fail('CLAIM_UNAVAILABLE');
     },
     async eligibility(wallet){const ctx=await context();return finish(ctx,{verified:true,nextEligibleAt:number(await escrow.nextEligibleAt(wallet,options(ctx))),policySeconds:m.policySeconds,chainTime:ctx.block.timestamp});},
+    async refundUnitState(op){const ctx=await context();return finish(ctx,await refundUnit(op,ctx));},
+    async refundScanPage(){
+      check(target.automaticRefund,'REFUND_TARGET_UNSUPPORTED');const ctx=await context(),s=await store.read(),batches=new Map();
+      for(const registration of records(s.publications).filter(p=>p.kind==='registration'&&p.state==='CONFIRMED'&&p.confirmedBlock<=ctx.block.number))for(const [id,b] of await knownBatches(ctx,s,registration.storeId))batches.set(id,b);
+      const ids=[...batches.keys()].sort(),cursor=s.refundScanCursor||{},batchId=ids.includes(cursor.batchId)?cursor.batchId:ids[0];
+      if(!batchId)return finish(ctx,{verified:true,finalized:true,units:[]});
+      const b=batches.get(batchId).b,closed=await escrow.storeClosed(b.storeId,options(ctx));let first=cursor.batchId===batchId?BigInt(cursor.index||'0'):0n;if(first>=b.quantity)first=0n;
+      const due=closed||BigInt(ctx.block.timestamp)>=b.fundedAt+15552000n,units=[];
+      const end=due?(first+50n<b.quantity?first+50n:b.quantity):b.quantity;
+      if(due)for(let index=first;index<end;index++)units.push(await refundUnit({batchId,unitIndex:String(index)},ctx));
+      return finish(ctx,{verified:true,finalized:true,units,cursor:end===b.quantity?{batchId:ids[(ids.indexOf(batchId)+1)%ids.length],index:'0'}:{batchId,index:String(end)}});
+    },
+    async signAutoRefund(op){
+      check(target.automaticRefund&&claimSigner,'REFUND_SIGNING_NOT_AUTHORIZED');const ctx=await context(),e=await refundUnit(op,ctx);
+      check(e.eligible&&e.receiver===op.receiver&&e.amount===op.amount,'REFUND_STATE_CHANGED');
+      const fee=await provider.getFeeData(),gasLimit=uint(m.refundGasLimit||m.claimGasLimit),price=fee.maxFeePerGas??fee.gasPrice;
+      check(gasLimit<=5000000n&&price!==null&&price>0n&&price<=uint(m.maxFeePerGas)&&gasLimit*price<=uint(m.maxTransactionFee),'REFUND_GAS_BUDGET_EXCEEDED');
+      check(await provider.getBalance(target.claimAuthority,'pending')>=gasLimit*price,'PLATFORM_BALANCE_LOW');
+      const fees=fee.maxFeePerGas!==null?{type:2,maxFeePerGas:price,maxPriorityFeePerGas:fee.maxPriorityFeePerGas??0n}:{type:0,gasPrice:price};
+      check(fees.maxPriorityFeePerGas===undefined||fees.maxPriorityFeePerGas<=price,'REFUND_FEE_UNVERIFIED');
+      await canonical(ctx.block);const raw=await claimSigner.signTransaction({chainId:m.chainId,to:target.escrow,nonce:await nonce(target.claimAuthority),data:refundData(op),value:0n,gasLimit,...fees});
+      const packet={raw,hash:keccak256(raw)};validateRefundPacket(op,target,packet);return finish(ctx,{verified:true,...packet});
+    },
+    async broadcastAutoRefund(raw){const ctx=await context(),tx=Transaction.from(raw);
+      await store.transact(s=>{const matches=Object.values(s.autoRefunds||{}).filter(t=>t.state==='SEND_UNKNOWN'&&t.packet===raw&&same(t.txHash,tx.hash));check(matches.length===1,'REFUND_OUTBOX_REQUIRED');const op=matches[0];validateRefundPacket(op,target,{raw,hash:tx.hash});check(!op.adapterBroadcastHash,'REFUND_ALREADY_BROADCAST');op.adapterBroadcastHash=tx.hash;});
+      await canonical(ctx.block);const sent=await provider.broadcastTransaction(raw);check(same(sent.hash,tx.hash),'REFUND_BROADCAST_HASH_MISMATCH');return tx.hash;
+    },
+    async verifyAutoRefund(op){const tx=validateRefundPacket(op,target,{raw:op.packet,hash:op.txHash}),p=await receipt(op.txHash,transaction(tx));if(!p)return {verified:false};const result={...p.base,batchId:op.batchId,unitIndex:op.unitIndex};
+      if(p.base.outcome==='CONFIRMED'){
+        const e=event(p.receipt,target.escrow,productChainInterface,'UnusedUnitsRefunded'),b=await escrow.getBatch(op.batchId,p.o);
+        check(e.batchId===op.batchId&&same(e.payer,op.receiver)&&same(b.payer,op.receiver)&&[0n,1n].includes(e.quantity)&&e.amount===e.quantity*b.unitPrice&&b.unitPrice===uint(op.amount),'REFUND_EVENT_MISMATCH');
+        const transfer=event(p.receipt,target.asset,productAssetInterface,'Transfer',e.amount===0n);
+        if(e.amount>0n)check(transfer&&same(transfer.from,target.escrow)&&same(transfer.to,op.receiver)&&transfer.value===e.amount,'REFUND_TRANSFER_MISMATCH');else check(!transfer,'REFUND_TRANSFER_MISMATCH');
+        Object.assign(result,{receiver:op.receiver,amount:String(e.amount)});
+      }return finishReceipt(p,result);
+    },
+    async supportRefundStatus(op){
+      const ctx=await context(),item=await batchCheck(op,ctx),b=item.b,a=await escrow.getBatchAccounting(item.id,options(ctx)),s=await store.read(),tasks=Object.values(s.autoRefunds||{}).filter(t=>same(t.batchId,item.id));
+      return finish(ctx,{verified:true,availableAt:number(b.fundedAt)+15552000,chainTime:ctx.block.timestamp,refundedQuantity:String(a.refundedQuantity),refundedAmount:String(a.refundedAmount),protectedQuantity:String(a.claimedQuantity),fulfilledQuantity:String(a.handedOverQuantity+a.settledQuantity),pending:tasks.some(t=>platformPendingState(t.state)),delayed:tasks.some(t=>['DELAYED','REVERTED'].includes(t.state)),transactions:tasks.filter(t=>t.state==='CONFIRMED'&&BigInt(t.actualAmount||'0')>0n).slice(-50).map(t=>({txHash:t.txHash,amount:t.actualAmount}))});
+    },
     async signAutoSettlement(op){
       check(target.automaticSettlement===true&&claimSigner,'SETTLEMENT_SIGNING_NOT_AUTHORIZED');const ctx=await context(),v=await escrow.getVoucher(op.voucherId,options(ctx)),b=await escrow.getBatch(v.batchId,options(ctx)),owner=await escrow.storeOwner(b.storeId,options(ctx));
       check(v.status===2n&&v.generation===BigInt(op.generation)&&v.settlementAvailableAt<=BigInt(ctx.block.timestamp)&&same(owner,op.receiver)&&b.unitPrice===uint(op.amount)&&b.storeId===chainReference(op.storeId),'SETTLEMENT_STATE_CHANGED');
@@ -327,6 +385,7 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
     async signClaim(intent){check(claimSigner&&intent.state==='QUEUED','CLAIM_SIGNING_NOT_AUTHORIZED');const ctx=await context(),b=await escrow.getBatch(intent.batchId,options(ctx));
       check(b.quantity>uint(intent.unitIndex)&&b.storeId===chainReference(intent.storeId)&&b.mealId===chainReference(intent.mealId)&&b.version===BigInt(intent.version)&&b.termsHash===intent.termsHash,'CLAIM_STATE_CHANGED');
       if(await escrow.storeClosed(b.storeId,options(ctx)))return finish(ctx,{verified:true,finalized:true,unavailable:true,reason:'STORE_CLOSED',blockNumber:ctx.block.number,blockHash:ctx.block.hash,storeId:intent.storeId,batchId:intent.batchId,unitIndex:intent.unitIndex,expectedGeneration:intent.expectedGeneration});
+      if(target.automaticRefund&&BigInt(ctx.block.timestamp)>=b.fundedAt+15552000n)return finish(ctx,{verified:true,finalized:true,unavailable:true,reason:'FUNDING_REFUND_DUE',blockNumber:ctx.block.number,blockHash:ctx.block.hash,storeId:intent.storeId,batchId:intent.batchId,unitIndex:intent.unitIndex,expectedGeneration:intent.expectedGeneration});
       const u=await escrow.getUnit(intent.batchId,uint(intent.unitIndex),options(ctx));check(u.generation+1n===BigInt(intent.expectedGeneration),'CLAIM_STATE_CHANGED');
       const t=await escrow.getTerms(b.storeId,b.mealId,b.version,options(ctx));check(JSON.stringify(windows(t.value))===JSON.stringify(intent.windows),'CLAIM_TERMS_CHANGED');
       const expired=u.status===1n&&(await escrow.getVoucher(u.voucherId,options(ctx))).expiresAt<=BigInt(ctx.block.timestamp);check(u.status===0n||expired,'CLAIM_UNIT_UNAVAILABLE');check((await escrow.nextEligibleAt(intent.wallet,options(ctx)))<=BigInt(ctx.block.timestamp),'CLAIM_COOLDOWN');

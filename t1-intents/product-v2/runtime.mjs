@@ -1,4 +1,5 @@
 import {makeAtomicFundingService} from './atomic-funding.mjs';
+import {makeAutoRefund} from './auto-refund.mjs';
 import {makeAutoSettlement} from './auto-settlement.mjs';
 import {createHash} from 'node:crypto';
 import {makePilotHandler} from '../auth/core.mjs';
@@ -40,9 +41,10 @@ export async function makeProductRuntime({pool,chain,origin,pepper,policySeconds
     const required=['catalog','fundingAllowance','prepareApproval','verifyApproval','prepareFunding','verifyFunding','claimCandidate','eligibility','signClaim','broadcastClaim','verifyClaim','voucherState','signRedemptionPermit','prepareHandover','prepareSettlement','verifyRedemption'];
     if(required.some(k=>typeof chain[k]!=='function'))throw Error('PRODUCT_FULFILLMENT_REQUIRED');
   }
-  const configuration={verified:true,profile,chainId:verified.chainId,escrow:verified.escrow,asset:verified.asset,claimAuthority:verified.claimAuthority,redemptionAuthority:verified.redemptionAuthority,policySeconds,automaticSettlement:verified.automaticSettlement===true,...configurationExtra};
+  const configuration={verified:true,profile,chainId:verified.chainId,escrow:verified.escrow,asset:verified.asset,claimAuthority:verified.claimAuthority,redemptionAuthority:verified.redemptionAuthority,policySeconds,automaticSettlement:verified.automaticSettlement===true,automaticRefund:verified.automaticRefund===true,...(verified.automaticRefund?{unusedRefundSeconds:15552000}:{}),...configurationExtra};
   const store=stateStore||productStore(pool),authStore=productAuthStore(pool);
   if(!await authStore.health())throw Error('PRODUCT_AUTH_NOT_INITIALIZED');
+  const autoRefunds=makeAutoRefund({store,chain,clock});
   const autoSettlements=makeAutoSettlement({store,chain,clock});
   const service=makeProductService({store,chain,clock}),claims=makeClaimService({store,chain,pepper,policySeconds,clock}),publications=makePublicationService({store,chain,clock,defaultImageDigest}),redemptions=makeRedemptionService({store,chain,pepper,clock,autoSettlements});
   const authorize=async(req,{write})=>{
@@ -99,6 +101,7 @@ export async function makeProductRuntime({pool,chain,origin,pepper,policySeconds
           await atomic.status(op.wallet,op.id);
         }catch{}}
         await autoSettlements.tick();
+        await autoRefunds.tick();
         const signed=await claims.signNext();if(signed?.state==='SIGNED')await claims.dispatch(signed.id);
       }finally{workerBusy=false;}
     },

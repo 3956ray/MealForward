@@ -1,13 +1,20 @@
 ---
-updated: 2026-11-06
+updated: 2026-11-11
 verified: 2026-11-02
-status: Product V3 · 测试网
+status: Product V3 · 测试网 / V4 · 本地候选
 newKitchenTx: 7
 publishedMealTx: 5
 settlementDelay: 180
 ---
 
 # 留膳 · MealForward 演进记录
+
+## 2026-11-11：V4 180天退款已接通本地全流程
+
+已设计并开发：每笔资助链上确认后180天，平台承担Gas退还未用部分；原有效券可用至到期，已交餐按180秒结算。逐份退款、持久化任务、共用交易编号调度、恢复原交易、支持记录及双语进度已接入。
+
+已验证：本地新部署V4、真实PostgreSQL/HTTP和常驻执行循环完成部分退款、有效券保护、到期补退和自动结算；落盘重启/并发/响应丢失及完整回归证据见 `../verification/2026-11-11-v4-integration.md`。未部署公网，旧V2/V3资金与线上允许列表不变。浏览器连接仍阻塞；不冒称真实MetaMask或公网验收。
+
 
 ## 2026-11-06：导航栏重新排版
 

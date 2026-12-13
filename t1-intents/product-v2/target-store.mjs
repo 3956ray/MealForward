@@ -5,7 +5,7 @@ const check=(ok,code)=>{if(!ok)throw Object.assign(Error(code),{code,status:409}
 const claimPending=new Set(['QUEUED','SIGNED','SEND_UNKNOWN','HASH_BOUND']);
 const walletPending=new Set(['AWAITING_HANDOVER','PREPARED','SEND_UNKNOWN','HASH_BOUND']);
 const walletCollections=['intents','approvals','publications','redemptions'];
-const entityCollections=['kitchens','publishedMeals','drafts','reviews','intents','requests','approvals','approvalRequests','publications','publicationReviews','publicationRequests','claims','claimReviews','claimRequests','vouchers','displays','verificationHandles','redemptions','redemptionReviews','redemptionRequests','kitchenSettings','kitchenSettingRequests','indexedBatches','autoSettlements'];
+const entityCollections=['kitchens','publishedMeals','drafts','reviews','intents','requests','approvals','approvalRequests','publications','publicationReviews','publicationRequests','claims','claimReviews','claimRequests','vouchers','displays','verificationHandles','redemptions','redemptionReviews','redemptionRequests','kitchenSettings','kitchenSettingRequests','indexedBatches','autoSettlements','autoRefunds'];
 const reserved=new Set(['targetStates','platformOutbox','redemptionRates','impactProjection']);
 export const TARGET_SCOPE=Symbol.for('mealforward.product.targetScope');
 const address=value=>{check(typeof value==='string'&&/^0x[0-9a-f]{40}$/i.test(value),'INVALID_WALLET');return value.toLowerCase();};
@@ -48,7 +48,7 @@ export function makeTargetStore({store,registry,targetId,clock=()=>Math.floor(Da
     Object.defineProperty(view,TARGET_SCOPE,{value:{hasPendingPlatformTransactions:()=>hasPendingPlatformTransactions(view),globalClaimStatus:(wallet,options)=>globalClaimStatus(view,wallet,options),globalRecords:collection=>globalRecords(view,collection)}});
     roots.set(view,root);return {view,bucket};
   }
-  function hasPendingPlatformTransactions(view){return ['claims','autoSettlements'].some(collection=>globalRecords(view,collection).some(o=>['SIGNED','SEND_UNKNOWN','HASH_BOUND'].includes(o.state)));}
+  function hasPendingPlatformTransactions(view){return ['claims','autoSettlements','autoRefunds'].some(collection=>globalRecords(view,collection).some(o=>['SIGNED','SEND_UNKNOWN','HASH_BOUND'].includes(o.state)));}
   function flush(view,bucket){
     for(const key of Object.keys(bucket))if(!reserved.has(key)&&!Object.hasOwn(view,key))delete bucket[key];
     for(const [key,value] of Object.entries(view))if(!reserved.has(key))bucket[key]=value;

@@ -62,6 +62,7 @@ export function makePublicationService({store,chain,clock=()=>Math.floor(Date.no
    w=wallet(w);enabled();exact(body,['storeId','batchId','requestId']);ref(body.storeId);check(/^0x[0-9a-f]{64}$/i.test(body.batchId),'INVALID_BATCH',422);
    const recovered=await replay(w,body,'refund');if(recovered)return recovered;
    const e=await chain.refundState(body.batchId);check(e?.verified===true&&e.storeId===body.storeId&&e.owner?.toLowerCase()===w,'STORE_ACCESS_DENIED',403);
+   check(e.automatic!==true,'REFUND_AUTOMATIC_ONLY');
    check(e.closed===true&&!e.refunded,'REFUND_UNAVAILABLE');uint(e.quantity);uint(e.amount);const payer=wallet(e.payer);
    return store.transact(async s=>{initialize(s);return create(s,w,body,'refund',{storeId:body.storeId,batchId:body.batchId,payer,quantity:e.quantity,amount:e.amount,expiresAt:clock()+120});});
   },

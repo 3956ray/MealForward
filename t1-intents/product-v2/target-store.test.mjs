@@ -58,3 +58,11 @@ test('target mutation, reserved namespace injection and thrown changes rollback'
  await assert.rejects(f.b.transact(s=>{s.platformOutbox={changed:true};throw Error('abort');}),/abort/);
  assert.deepEqual(await f.store.read(),{});
 });
+
+test('V4 refund pending work blocks other target platform lanes and retains target identity',async()=>{
+ const f=fixture();await f.b.transact(s=>{s.autoRefunds={refund:{id:'refund',state:'SEND_UNKNOWN'}};});
+ assert.equal((await f.b.read()).autoRefunds.refund.targetId,B);
+ assert.equal((await f.a.read())[TARGET_SCOPE].hasPendingPlatformTransactions(),true);
+ await f.b.transact(s=>{s.autoRefunds.refund.state='CONFIRMED';});
+ assert.equal((await f.a.read())[TARGET_SCOPE].hasPendingPlatformTransactions(),false);
+});

@@ -76,3 +76,7 @@ MEALFORWARD_RUN_LOCAL_ACCEPTANCE=1 node --test product-v2/acceptance-stack.test.
 本轮实际证据：上述显式全栈测试已运行 **5/5 通过**，包括真实 PG、真实 Anvil、HTTP/SIWE、完整业务与安全停止；钱包桥安全测试 **5/5 通过**。这里的联合验收是 Node 驱动真实 HTTP 的全栈验收；浏览器界面通过本地测试钱包的端到端验收应另行记录，不冒称 MetaMask 或公网验收。
 
 永久停业、退款、逐店账目和浏览器证据的最新范围见 [本轮验收文档](../../docs/superpowers/2026-10-31-mvp-acceptance.md)。
+
+## V4 长期未用退款与自动结算（本机）
+
+仓库根目录执行 `node .agents/skills/verify-mealforward/scripts/run.mjs verify-v4`。它使用新本机V4、真实PG和HTTP完成资助、领取、交餐、180天部分退款、有效券到期补退、自动结算及支持记录核对，并保留证据、清理本轮资源。`preview-v4` 为带种子数据的可视入口，Ctrl+C停止。默认 `verify` 仍为旧兼容合约验收。时间推进只作用于本轮Anvil；本机桥不是MetaMask。不得使用这些命令部署公网或配置真实私钥。

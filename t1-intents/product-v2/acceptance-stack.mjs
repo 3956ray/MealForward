@@ -22,6 +22,7 @@ const freePort=()=>new Promise((resolve,reject)=>{const server=createServer();se
 const run=async(binary,args)=>{try{return await exec(binary,args,{maxBuffer:1024*1024});}catch{throw safeError('LOCAL_DEPENDENCY_COMMAND_FAILED');}};
 export function validateAcceptanceOptions(options={}){
  if(options.profile!==undefined&&options.profile!=='local-acceptance'||options.chainId!==undefined&&options.chainId!==31337||options.host!==undefined&&options.host!=='127.0.0.1')throw safeError('LOCAL_ACCEPTANCE_ONLY');
+ if(options.contractVersion!==undefined&&![2,4].includes(options.contractVersion))throw safeError('INVALID_CONTRACT_VERSION');
  if(options.workerMs!==undefined&&(!Number.isSafeInteger(options.workerMs)||options.workerMs<250||options.workerMs>10000))throw safeError('INVALID_WORKER_INTERVAL');
  const base=join(root,'.local-product-acceptance'),directory=options.workdir?resolve(options.workdir):join(base,'run-'+randomUUID());
  if(dirname(directory)!==base||!/^[-_a-zA-Z0-9]{1,80}$/.test(basename(directory)))throw safeError('ACCEPTANCE_WORKDIR_OUTSIDE_ROOT');
@@ -61,7 +62,7 @@ export async function startAcceptanceStack(options={}){
   provider=new JsonRpcProvider(rpcUrl,31337,{cacheTimeout:-1,pollingInterval:100});
   const wallets=Object.fromEntries(['merchant','donor','recipient','platform','verifier'].map(role=>[role,Wallet.createRandom().connect(provider)]));
   for(const wallet of Object.values(wallets))await provider.send('anvil_setBalance',[wallet.address,'0x56bc75e2d63100000']);
-  guard();phase='LOCAL_DEPLOY';const tokenArtifact=await artifact('AcceptanceTestAsset'),escrowArtifact=await artifact('ProductEscrow');
+  guard();phase='LOCAL_DEPLOY';const tokenArtifact=await artifact('AcceptanceTestAsset'),escrowArtifact=await artifact(options.contractVersion===4?'ProductEscrowV4':'ProductEscrow');
   const token=await new ContractFactory(tokenArtifact.abi,tokenArtifact.bytecode.object,wallets.merchant).deploy();await token.waitForDeployment();guard();
   const escrow=await new ContractFactory(escrowArtifact.abi,escrowArtifact.bytecode.object,wallets.merchant).deploy(await token.getAddress(),wallets.platform.address,wallets.verifier.address,7200);await escrow.waitForDeployment();guard();
   await (await token.mint(wallets.donor.address,1000000000n)).wait();
@@ -69,7 +70,7 @@ export async function startAcceptanceStack(options={}){
   // The shared adapter is real RPC/receipt verification, never a fake API.
   const {makeProductChain}=await import('./chain-adapter.mjs');
   await provider.send('anvil_mine',['0x3','0x1']);const deploymentReceipt=await provider.getTransactionReceipt(escrow.deploymentTransaction().hash);
-  const chainManifest={...target,escrowCodeHash:keccak256(await provider.getCode(target.escrow)),assetCodeHash:keccak256(await provider.getCode(target.asset)),policySeconds:7200,assetDecimals:6,deploymentBlock:deploymentReceipt.blockNumber,claimGasLimit:'1000000'};
+  const chainManifest={...target,...(options.contractVersion===4?{contractVersion:4}:{}),escrowCodeHash:keccak256(await provider.getCode(target.escrow)),assetCodeHash:keccak256(await provider.getCode(target.asset)),policySeconds:7200,assetDecimals:6,deploymentBlock:deploymentReceipt.blockNumber,claimGasLimit:'1000000'};
   const store=productStore(pool);
   const chain=await makeProductChain({provider,manifest:chainManifest,store,claimSigner:wallets.platform,redemptionSigner:wallets.verifier,profile:'local-acceptance'});
   const origin=`http://127.0.0.1:${httpPort}`;
@@ -78,12 +79,12 @@ export async function startAcceptanceStack(options={}){
   await new Promise((resolve,reject)=>{host.server.once('error',reject);host.server.listen(httpPort,'127.0.0.1',resolve);});
   const tick=()=>{if(worker||stopping)return;worker=host.tickClaims().catch(error=>{workerError=/^[A-Z_]{3,64}$/.test(error.code||'')?error.code:'CLAIM_WORKER_UNAVAILABLE';}).finally(()=>worker=null);};
   guard();timer=setInterval(tick,config.workerMs);tick();
-  publicInfo={url:origin+'/product-v2/index.html',rpcUrl,workdir:directory,accounts:Object.fromEntries(Object.entries(wallets).map(([role,w])=>[role,w.address])),contracts:{asset:target.asset,escrow:target.escrow}};phase='READY';await manifest('READY');
-  return {public:publicInfo,stop,seed:()=>seedAcceptance({origin,wallets}),verify:()=>runAcceptanceScenario({origin,provider,wallets,token,escrow,tickClaims:host.tickClaims}),status:()=>({phase,workerError})};
+  publicInfo={url:origin+'/product-v2/index.html',rpcUrl,workdir:directory,accounts:Object.fromEntries(Object.entries(wallets).map(([role,w])=>[role,w.address])),contractVersion:options.contractVersion||2,contracts:{asset:target.asset,escrow:target.escrow}};phase='READY';await manifest('READY');
+  return {public:publicInfo,stop,seed:()=>seedAcceptance({origin,wallets}),verify:()=>runAcceptanceScenario({origin,provider,wallets,token,escrow,contractVersion:options.contractVersion||2,diagnostics:async()=>{const s=await store.read();return Object.fromEntries(['claims','autoSettlements','autoRefunds','platformOutbox'].map(k=>[k,Object.values(s[k]||{}).map(t=>({state:t.state,reason:/^[A-Z_]+$/.test(t.reason||'')?t.reason:undefined}))]));},tickClaims:host.tickClaims}),status:()=>({phase,workerError})};
  }catch(error){phase='FAILED';try{await stop();}catch{}throw safeError(error.code&&/^[A-Z_]{3,64}$/.test(error.code)?error.code:'ACCEPTANCE_START_FAILED');}
 }
 
-async function runAcceptanceScenario({origin,provider,wallets,token,escrow,tickClaims}){
+async function runAcceptanceScenario({origin,provider,wallets,token,escrow,contractVersion=2,diagnostics,tickClaims}){
  let seq=0;const requestId=()=>`acceptance-${++seq}-${randomUUID()}`,checks=[];
  async function request(path,{method='GET',body,session,headers={}}={}){const response=await fetch(origin+'/v1/product'+path,{method,headers:{origin,'content-type':'application/json',...headers,...(session?{cookie:session.cookie,'x-mf-product-v2-csrf':session.csrf}:{})},...(body?{body:JSON.stringify(body)}:{})});let value;try{value=await response.json();}catch{throw safeError('ACCEPTANCE_INVALID_HTTP_RESPONSE');}if(!response.ok)throw safeError(/^[A-Z_]{3,64}$/.test(value.error||'')?value.error:'ACCEPTANCE_HTTP_FAILED');return {value,cookie:response.headers.get('set-cookie')?.split(';')[0]};}
  async function login(wallet){const pre=await request('/auth/pre-session',{method:'POST',body:{},headers:{'x-mf-product-v2-bootstrap':'1'}}),session={cookie:pre.cookie,csrf:pre.value.csrf};const challenge=await request('/identity/wallet/challenge',{method:'POST',body:{address:wallet.address},session});const logged=await request('/identity/wallet/login',{method:'POST',body:{challengeId:challenge.value.challengeId,signature:await wallet.signMessage(challenge.value.message)},session});return {cookie:logged.cookie,csrf:logged.value.csrf};}
@@ -103,6 +104,25 @@ async function runAcceptanceScenario({origin,provider,wallets,token,escrow,tickC
  const voucher=await get(recipient,'/vouchers/'+claimed.voucherId);checks.push('platform-gas Claim during today-rest and original-wallet voucher lookup');
  const display=await call(recipient,'/vouchers/'+voucher.id+'/display',{}),checked=await call(merchant,'/merchant/check',{storeId,code:display.code}),locked=await call(merchant,'/merchant/locks',{handle:checked.handle,requestId:requestId()});if(locked.state!=='AWAITING_HANDOVER'||!locked.canConfirmHandover)throw safeError('ACCEPTANCE_LOCK_FAILED');
  const handover=await call(merchant,'/merchant/handovers',{handle:locked.handle,handedOver:true,requestId:requestId()});await send(merchant,wallets.merchant,'/merchant/operations/'+handover.id,handover);
+ if(contractVersion===4){
+  // The actual HTTP-driven funding batch supplies the immutable chain timestamp.
+  const b=await escrow.getBatch((await escrow.getVoucher(voucher.id)).batchId),deadline=Number(b.fundedAt)+15552000;
+  await provider.send('evm_setNextBlockTimestamp',[deadline-10]);await provider.send('evm_mine',[]);await provider.send('anvil_mine',['0x3','0x0']);
+  const r=await call(donor,'/claim-reviews',{storeId,mealId,requestId:requestId()}),c=await call(donor,'/claim-intents',{reviewId:r.id,requestId:requestId()});await tickClaims();
+  const late=await awaitOperation(donor,'/claims/'+c.id,x=>x.state==='CONFIRMED'),saved=await get(donor,'/vouchers/'+late.voucherId),before=await token.balanceOf(wallets.donor.address);
+  await provider.send('evm_setNextBlockTimestamp',[deadline]);await provider.send('evm_mine',[]);
+  for(let i=0;i<60;i++){await provider.send('anvil_mine',['0x3','0x0']);await tickClaims();if(await token.balanceOf(wallets.donor.address)===before+7000000n)break;await sleep(200);}
+  if(await token.balanceOf(wallets.donor.address)!==before+7000000n)throw Object.assign(safeError('V4_PARTIAL_REFUND_MISMATCH'),{diagnostics:await diagnostics()});
+  if((await get(donor,'/vouchers/'+late.voucherId)).state!=='ISSUED')throw safeError('V4_VALID_VOUCHER_LOST');
+  const orders=await get(donor,'/orders'),order=orders.items.find(x=>x.id===support.id);
+  if(!order?.refund?.verified||order.refund.refundedQuantity!=='1'||order.refund.availableAt!==deadline)throw safeError('V4_ORDER_REFUND_MISMATCH');
+  const cat=await get(donor,'/catalog');if(cat.meals.some(m=>m.storeId===storeId&&m.id===mealId&&BigInt(m.claimable)>0n))throw safeError('V4_EXPIRED_FUNDING_CLAIMABLE');
+  await provider.send('evm_setNextBlockTimestamp',[saved.expiresAt]);await provider.send('evm_mine',[]);
+  for(let i=0;i<60;i++){await provider.send('anvil_mine',['0x3','0x0']);await tickClaims();if(await token.balanceOf(wallets.donor.address)===before+14000000n&&await token.balanceOf(wallets.merchant.address)===7000000n)break;await sleep(200);}
+  if(await token.balanceOf(wallets.donor.address)!==before+14000000n||await token.balanceOf(wallets.merchant.address)!==7000000n||await escrow.liability()!==0n)throw safeError('V4_FINAL_ACCOUNTING_MISMATCH');
+  checks.push('V4 actual PostgreSQL worker: at 180 days partial refund, protected valid voucher, HTTP order proof, no new claim, expiry refund and automatic settlement');
+  return {result:'PASS',scope:'V4 real HTTP + PostgreSQL 17 + Anvil 31337; synthetic wallets, persistent runtime worker, local test assets only',checks,storeId,mealId};
+ }
  // A second wallet holds an unused voucher when the original kitchen closes.
  const unusedReview=await call(donor,'/claim-reviews',{storeId,mealId,requestId:requestId()}),unusedClaim=await call(donor,'/claim-intents',{reviewId:unusedReview.id,requestId:requestId()});await tickClaims();const unused=await awaitOperation(donor,'/claims/'+unusedClaim.id,r=>r.state==='CONFIRMED');
  const closure=await call(merchant,'/merchant/closure',{storeId,acknowledge:true,requestId:requestId()});await send(merchant,wallets.merchant,'/catalog-operations/'+closure.id,closure);

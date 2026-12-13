@@ -6,7 +6,7 @@ import {makeProductRuntime} from './runtime.mjs';
 export async function makeMultiTargetRuntime({registry,store,chains,pool,origin,pepper,defaultImageDigest,profile='monad-testnet',newFundingEnabled=true,clock=()=>Math.floor(Date.now()/1000)}){
  const runtimes=new Map(),scopes=new Map(),ids=registry.ids();
  for(const id of ids){if(!chains.get(id))throw Error('TARGET_ADAPTER_REQUIRED');if(targetIdOf(chains.get(id).target)!==id)throw Error('TARGET_ADAPTER_MISMATCH');const verified=await chains.get(id).verifyTarget();if(targetIdOf(verified)!==id||verified.policySeconds!==registry.get(id).policySeconds||verified.verified!==true)throw Error('TARGET_POLICY_MISMATCH');scopes.set(id,makeTargetStore({store,registry,targetId:id,clock}));}
- const targets=ids.map(id=>({id,chainId:registry.get(id).chainId,escrow:registry.get(id).escrow,automaticSettlement:registry.get(id).contractVersion===3,acceptingFunding:newFundingEnabled&&id===registry.activeTargetId,label:id===registry.activeTargetId?'新版业务':'历史餐券与订单'}));
+ const targets=ids.map(id=>({id,chainId:registry.get(id).chainId,escrow:registry.get(id).escrow,automaticSettlement:[3,4].includes(registry.get(id).contractVersion),acceptingFunding:newFundingEnabled&&id===registry.activeTargetId,label:id===registry.activeTargetId?'新版业务':'历史餐券与订单'}));
  for(const id of ids){const chain=chains.get(id),scope=scopes.get(id);
   const admitting=newFundingEnabled&&id===registry.activeTargetId;
   const wrapped={...chain,approvalEnabled:admitting&&chain.approvalEnabled,atomicFundingEnabled:admitting&&chain.atomicFundingEnabled,async identity(wallet){return {...await chain.identity(wallet),targetId:id,legacyTarget:id===registry.legacyTargetId};},fundingEnabled:newFundingEnabled&&id===registry.activeTargetId&&chain.fundingEnabled,
