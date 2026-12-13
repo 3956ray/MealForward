@@ -3,9 +3,12 @@ on:
   push:
     branches:
       - codex/mealforward-product-mvp-20261031
+      - codex/mealforward-v4-pstack-20261213
     paths:
       - 'mvp-contracts/**'
       - 't1-intents/product-v2/**'
+      - 't1-intents/product-v3/**'
+      - '.agents/skills/verify-mealforward/**'
       - 't1-intents/mvp-client/**'
       - 't1-intents/auth/**'
       - 't1-intents/package*.json'
@@ -31,7 +34,7 @@ jobs:
           node-version: '22'
       - uses: foundry-rs/foundry-toolchain@v1
         with:
-          version: v1.3.1
+          version: v1.9.0
       - name: Install pinned packages without lifecycle scripts
         run: |
           npm ci --prefix mvp-contracts --ignore-scripts --no-audit --no-fund
@@ -43,7 +46,10 @@ jobs:
           npm audit --omit=dev --audit-level=high --prefix t1-intents/mvp-client
       - name: Contract state transitions and independent accounting fuzz
         run: |
-          forge build --root mvp-contracts
+          forge --version
+          forge build --root mvp-contracts --force
+          node mvp-contracts/scripts/escrow-digests.mjs
+          node --check .agents/skills/verify-mealforward/scripts/run.mjs
           forge test --root mvp-contracts -vv
       - name: Service, wallet, UI and legacy compatibility
         run: |

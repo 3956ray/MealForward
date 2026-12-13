@@ -4,11 +4,12 @@
 
 ## 准备
 
-已有项目依赖需要安装完成；需 Node.js、PostgreSQL **17**（默认 `/opt/homebrew/opt/postgresql@17/bin`）和 PATH 中的 `anvil`。合约与独立前端必须先构建：
+已有项目依赖需要安装完成；需 Node.js、PostgreSQL **17**（默认 `/opt/homebrew/opt/postgresql@17/bin`）和 Foundry v1.9.0（forge、anvil）和 Solc 0.8.28（首次下载可用 FOUNDRY_OFFLINE=false）。仅使用 mvp-contracts/foundry.toml 显式映射，构建后与相同提交的产品 CI 比对六条 SHA256。合约与独立前端必须先构建：
 
 ```sh
 cd mvp-contracts
-forge build
+forge build --force
+node scripts/escrow-digests.mjs
 cd ../t1-intents/mvp-client
 npm run build:catalog
 cd ..

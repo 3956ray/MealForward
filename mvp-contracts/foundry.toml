@@ -4,6 +4,8 @@ test = "test"
 out = "out"
 cache_path = "cache"
 libs = ["node_modules"]
+# Inferred aliases change Solidity metadata and the pinned deployment bytecode.
+auto_detect_remappings = false
 remappings = ["@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"]
 solc_version = "0.8.28"
 evm_version = "cancun"
