@@ -20,11 +20,11 @@ Read [current handoff snapshot](references/current-status.md) for dated coverage
 
 Prerequisites: installed locked dependencies in `t1-intents` and `t1-intents/mvp-client`, Node, Foundry (`anvil`, `forge`), PostgreSQL **17**. Inspect package locks before installing; missing dependencies are blockers, not permission to use live credentials.
 
-Use Foundry v1.9.0 and Solc 0.8.28 as in product CI. The project disables automatic remappings. Run with no remapping overrides and compare all six SHA256 lines with the same commit in Actions. See the [December baseline](../../../docs/verification/2026-12-13-repo-baseline.md). Keep the original deployment pins. From repository root:
+Use Foundry v1.9.0 and Solc 0.8.28 as in product CI. The project disables automatic remappings. Run with no remapping overrides and compare all six SHA256 lines with the same commit in Actions. See the [December baseline](../../../docs/verification/2026-12-13-repo-baseline.md). The digest file records the verified build from 3944e42. A mismatch needs investigation. Review intentional bytecode changes before updating this regression baseline. Keep the original deployment pins separate. From repository root:
 
 ```sh
 forge build --root mvp-contracts --force
-node mvp-contracts/scripts/escrow-digests.mjs
+node mvp-contracts/scripts/escrow-digests.mjs | diff -u mvp-contracts/escrow-digests.sha256 -
 npm run build:catalog --prefix t1-intents/mvp-client
 node .agents/skills/verify-mealforward/scripts/run.mjs verify
 ```

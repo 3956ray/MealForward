@@ -48,12 +48,14 @@ jobs:
         run: |
           forge --version
           forge build --root mvp-contracts --force
-          node mvp-contracts/scripts/escrow-digests.mjs
+          node mvp-contracts/scripts/escrow-digests.mjs | tee "$RUNNER_TEMP/escrow.sha256"
+          diff -u mvp-contracts/escrow-digests.sha256 "$RUNNER_TEMP/escrow.sha256"
           node --check .agents/skills/verify-mealforward/scripts/run.mjs
           forge test --root mvp-contracts -vv
+      # product-v2/v3-entrypoints.test.mjs already imports the V3 tests.
       - name: Service, wallet, UI and legacy compatibility
         run: |
-          node --test --test-concurrency=1 t1-intents/product-v2/*.test.mjs t1-intents/product-v3/*.test.mjs t1-intents/mvp-runtime.test.mjs t1-intents/mvp/http.test.mjs
+          node --test --test-concurrency=1 t1-intents/product-v2/*.test.mjs t1-intents/mvp-runtime.test.mjs t1-intents/mvp/http.test.mjs
           npm test --prefix t1-intents/mvp-client
           npm run build:catalog --prefix t1-intents/mvp-client
       - name: Real isolated chain integration
