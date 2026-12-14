@@ -1,7 +1,9 @@
 # F04 — Handover to merchant funds
 
 ## Sub-features
-Check short code, exclusive processing, actual handover acknowledgement, chain time, manual legacy settlement, V3 platform automatic settlement.
+Check short code, exclusive processing, actual handover acknowledgement, chain time, manual legacy settlement, V3 and V4 platform automatic settlement.
+
+[Contract evidence](contracts.md) distinguishes the V4 Foundry +179 rejection and +180 success from actual worker completion. The V4 integrated scenario advances to the funding refund deadline, so its final merchant balance proves eventual payment only. The compatibility path below uses manual settlement.
 
 ## How to get to it (user POV)
 Recipient shows code in original meal window → merchant 工作台 / 验券 (`#merchant/verify`) → check → start processing → actually hand over meal → confirm once. Observe 收款记录 (`#merchant/payouts`).

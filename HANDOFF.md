@@ -1,3 +1,19 @@
+# 2026-12-14 · V4 账务、随机测试与永久停业 HTTP
+
+- [3956ray/MealForward 工作分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213)，基线 c5df53a0374fd701408e48fc7f30becbdcfe8940，新增本地测试和验收代码尚未提交。[报告和限制](docs/verification/2026-12-14-v4-ledger.md) · [操作手册](.agents/skills/verify-mealforward/features/contracts.md)。合约及业务实现未改，未推送、合并、部署或操作实库。原 PR、V3 公网和旧 CI 记录沿用历史交接，未重新核实。
+- 本地 134/134，直接测 V4 共 14 项。4 项随机测试共 1,024 组，64 轮不变量共 2,048 次调用，零回退。Slither 和 Z3 对有效计数前提下的 5 条读取路径完成检查。三轮隔离 PG17 和 Anvil 31337 通过并清理。V4 停业后跨店再领，26 TEST 中 14 退款、7 结算、5 对应有效券负债。单独 Node 测试 9 通过、1 按配置跳过。
+- 归档运行 `node .agents/skills/verify-mealforward/scripts/check-contracts.mjs --ledger`。停业用 `verify-closure-v4`，长期未用用 `verify-v4`。前两轮文档是历史范围。下步补 V4 停业浏览器操作、独立安全评估及目标链成本和事件顺序复核。未使用真实钱包，未做发布放行。回退限于本轮测试和验收工具变化，保留证据，不回退资金或重发未知交易。
+
+# 2026-12-14 · V4 Slither 与 Halmos 补充验证
+
+[工具报告、复现命令和证据](docs/verification/runs/2026-12-14-tools/README.md)。沿用下节 c5df53a。Slither 0.11.6 核对实际 V4、Funding、Catalog 的结构、规则常量及两个 V4 模板摘要，优化后运行时 22,547 字节。Halmos 0.2.0 和 Z3 4.12.6 仅对独立规则模型完成 5 项检查，另有一个预期失败的对照。归档检查为 `python3 docs/verification/runs/2026-12-14-tools/verify.py`。未运行漏洞检测器，未验证公网合约或完成独立安全审计。未重跑首轮 127 项与 HTTP 场景。本轮仅追加本地证据、技能与交接，未提交、推送、部署、改动产品代码或操作云资源。下一步与回退边界沿用下节。
+
+# 2026-12-14 · V4 合约核对与 Pstack F02–F05
+
+- [3956ray/MealForward 分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213) 基线 c5df53a0374fd701408e48fc7f30becbdcfe8940。[合约报告、证据和范围](docs/verification/2026-12-14-contracts.md) · [Pstack 复现](.agents/skills/verify-mealforward/features/contracts.md)。本轮只更新技能、核对脚本、记录与交接，未修改产品或合约，未提交、推送、合并或部署。
+- 本地 Foundry 127 项通过，其中直接测试 V4 的 7 项。六项编译摘要匹配仓库基准。V4 在交餐后第 179 秒拒绝，第 180 秒结算成功。独立的 verify-v4 本地 HTTP、PG17、Anvil 31337 验证 21 TEST 中 14 退原付款人、7 付商家，剩余负债为 0。verify 兼容版另验永久停业，两轮清理及摘要均复核。归档检查命令为 `node .agents/skills/verify-mealforward/scripts/check-contracts.mjs --recorded`。
+- 当前基线没有新的 push 产品 Actions，前一提交 CI 见下文。Vercel experience-sandbox 状态失败，原因未查，链接见报告。未复查公网 V3、实库、钱包或浏览器，沿用下文历史状态。未做真实签名、交易、数据变更或迁移。未完成独立安全审计。下一步先补 V4 多批次守恒与永久停业集成验收。回退仅撤销本轮文档和技能变更，保留归档，勿改账或重发交易。
+
 # 2026-12-14 · V4 钱包绑定、扫码和统计回归
 
 - [独立分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213) 的产品版本 25a46fe2f4605401530b009ef66d4ee4834ce14d，测试、技能与证据版本 3d860aa5b41724809731958344dd5069c5a46440。后续交接提交只改本文。[报告、复现命令、操作和截图](docs/verification/2026-12-14-wallet-regression.md) · [GitHub Actions](https://github.com/3956ray/MealForward/actions/runs/49140198879) 产品与旧版登录任务均成功，六项合约摘要与本地一致。未合并、未部署。

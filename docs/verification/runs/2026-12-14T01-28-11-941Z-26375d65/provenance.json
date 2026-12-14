@@ -1,0 +1,16 @@
+{
+  "mode": "verify",
+  "startedAt": "2026-12-14T01:28:11.944Z",
+  "head": "c5df53a0374fd701408e48fc7f30becbdcfe8940",
+  "node": "v24.21.0",
+  "hashes": {
+    "t1-intents/product-v2/acceptance-stack.mjs": "7a8586d24f5d0c4ecc3f18cc0337b1cffd16bb48eae6b915cb888f8e4fb46c97",
+    "t1-intents/public/product-v2/catalog.mjs": "939d9d0ebe9f1310295271724f92968c677267a82d36251f44fb2e8bcdae4d1f",
+    "t1-intents/public/product-v2/catalog.css": "5b669e781607bd54e91d1b3cb48f6a4610338f48db4d398830fe22d7dd102e86",
+    "t1-intents/product-v2/chain-adapter.mjs": "8c9cca0182d4caa0558a22a3d8f701f5acc1aaf0cee467b3720556ca1c61601e",
+    "t1-intents/product-v2/auto-refund.mjs": "913a81ffadce24162fe4f80985409b6044a3fc6cedad0dca28220374f2bf8dd5",
+    "t1-intents/product-v2/refund-wire.mjs": "5eb5b237887c0e2f3b728d0cb0705afa789b728f531cfb0a2badaf898e1ce72f",
+    "mvp-contracts/contracts/ProductEscrowV4.sol": "0935195eab26901b9f58bb72abf5398732bc1344ecca320b0e7394a4614bee61"
+  },
+  "scope": "Local PostgreSQL 17 + Anvil 31337, synthetic identities, ProductEscrow compatibility contract; NOT V3 auto-settlement or real-wallet acceptance"
+}

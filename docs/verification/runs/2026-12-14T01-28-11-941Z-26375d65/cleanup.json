@@ -1,0 +1,14 @@
+{
+  "stoppedAt": "2026-12-14T01:29:09.965Z",
+  "status": "STOPPED",
+  "httpClosed": true,
+  "rpcClosed": true,
+  "pgStopped": true,
+  "scratchRemoved": true,
+  "evidenceSurvived": true,
+  "hashes": {
+    "provenance.json": "49388bd3fd550b2553c0edb1e38a58c4875384dd0087d89cc3eb78598253581c",
+    "doctor.json": "c56026aff961cd82b62c02c7d5616aa41f505ee9c49e5538d88e602c4b847148",
+    "result.json": "8604f4bb91bc1c7e6038bb3610aa0774d31a3de992c6babdf90b0096776f8c0c"
+  }
+}

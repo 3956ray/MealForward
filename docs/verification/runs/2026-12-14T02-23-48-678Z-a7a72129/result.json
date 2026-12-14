@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "scope": "V4 permanent closure, synthetic wallets, local HTTP + PG17 + Anvil 31337",
+  "checks": [
+    "real SIWE / private PG sessions for three synthetic identities",
+    "merchant registration, immutable publication and real catalog projection",
+    "exact token approval and three-portion funding over real HTTP/PG/chain",
+    "platform-gas Claim during today-rest and original-wallet voucher lookup",
+    "V4 closed kitchen: unused voucher cancelled, cooldown released, two original-payer refunds verified, handover retained",
+    "cancelled recipient immediately claims a meal at another kitchen through normal HTTP eligibility",
+    "V4 automatic payout after closure and balances across two kitchens"
+  ],
+  "amounts": {
+    "fundedAmount": "26000000",
+    "settledAmount": "7000000",
+    "refundedAmount": "14000000",
+    "claimedAmount": "5000000",
+    "liability": "5000000"
+  }
+}

@@ -1,0 +1,476 @@
+{
+  "test/Mvp.t.sol:MvpTest": {
+    "test_results": {
+      "testAtomicBoundaryReplayAndSinglePayout()": {
+        "status": "Success"
+      },
+      "testExpiryReissuesNewGenerationAndRefundAfterExpiry()": {
+        "status": "Success"
+      },
+      "testLegacyReportAlsoDelaysAtHEntry()": {
+        "status": "Success"
+      },
+      "testLockedCannotAtomicRedeemOrExpire()": {
+        "status": "Success"
+      },
+      "testPauseBlocksRedeemCloseAllowsExistingObligations()": {
+        "status": "Success"
+      },
+      "testPauseCloseRefundCompatibility()": {
+        "status": "Success"
+      },
+      "testTokenConstructorSupply()": {
+        "status": "Success"
+      },
+      "testUnauthorizedRoles()": {
+        "status": "Success"
+      }
+    }
+  },
+  "test/ProductClosureReview.t.sol:ProductClosureReviewTest": {
+    "test_results": {
+      "testAuthorizedPayerReentryAndInexactAssetCannotConsumeRefundResponsibility()": {
+        "status": "Success"
+      },
+      "testFuzzInterleavedGenerationsClosuresRefundsAndSettlements(uint256)": {
+        "status": "Success"
+      },
+      "testThreeGenerationsAndClosingOldStoreCannotClearNewDeliveredCooldown()": {
+        "status": "Success"
+      },
+      "testUntrackedDonationCannotBeSweptByClosureOrRepeatedRefund()": {
+        "status": "Success"
+      }
+    }
+  },
+  "test/ProductEscrow.t.sol:ProductEscrowTest": {
+    "test_results": {
+      "testCancelledLatestVoucherAllowsImmediateClaimElsewhere()": {
+        "status": "Success"
+      },
+      "testClaimAuthorityRecipientAndUniqueUnit()": {
+        "status": "Success"
+      },
+      "testClaimReplayAndConflictingPayload()": {
+        "status": "Success"
+      },
+      "testClosedStoreRejectsFundingPublicationSupplementAndRelisting()": {
+        "status": "Success"
+      },
+      "testClosureAndRefundAreConstantTimeForHugeBatch()": {
+        "status": "Success"
+      },
+      "testClosureCannotClearLaterOtherStoreClaimCooldown()": {
+        "status": "Success"
+      },
+      "testClosureImmediatelyCancelsClaimAndUnclaimedUnitsWithoutReturningPool()": {
+        "status": "Success"
+      },
+      "testClosureOwnerRequestAndRepeatedClosureAreBound()": {
+        "status": "Success"
+      },
+      "testDifferentVersionsAndPayersRefundEachOriginalPriceAndAddress()": {
+        "status": "Success"
+      },
+      "testExpiredAndReclaimedGenerationCountersRemainConservedOnClosure()": {
+        "status": "Success"
+      },
+      "testExpiryBoundaryAndAnyoneMayExpire()": {
+        "status": "Success"
+      },
+      "testFormalPolicyIsExactly72Hours()": {
+        "status": "Success"
+      },
+      "testFullyDeliveredClosedBatchRefundsZeroAndStillSettles()": {
+        "status": "Success"
+      },
+      "testFuzzClosureRefundConservation(uint256,bool,bool)": {
+        "status": "Success"
+      },
+      "testFuzzLazyExpiryAndSettlementConservation(uint256,bool)": {
+        "status": "Success"
+      },
+      "testHandedOverCannotExpireReclaimOrUseAgain()": {
+        "status": "Success"
+      },
+      "testHandoverReplayAndSettlement180BoundarySinglePayout()": {
+        "status": "Success"
+      },
+      "testInexactRefundRollsBackTokenAndAccounting()": {
+        "status": "Success"
+      },
+      "testInvalidPolicyAndAuthoritiesRejected()": {
+        "status": "Success"
+      },
+      "testLazyExpiryReturnsOriginalUnitWithNewGeneration()": {
+        "status": "Success"
+      },
+      "testMissingOrWrongAuthoritySignatureRejected()": {
+        "status": "Success"
+      },
+      "testMultiStoreDifferentPricesSettleToCorrectOwners()": {
+        "status": "Success"
+      },
+      "testOriginalVersionWindowsAndPriceSurviveEdit()": {
+        "status": "Success"
+      },
+      "testPermitAt120SecondsExpired()": {
+        "status": "Success"
+      },
+      "testPermitBindsOwnerVoucherAndGeneration()": {
+        "status": "Success"
+      },
+      "testPermitLifetimeFutureIssuedAndExpiryBounds()": {
+        "status": "Success"
+      },
+      "testPermitMatchesCanonicalEIP712Encoding()": {
+        "status": "Success"
+      },
+      "testRefundFailureRollsBackThenOriginalRequestCanComplete()": {
+        "status": "Success"
+      },
+      "testRefundPreservesDeliveredAndSettledAndPaysOriginalPayerOnce()": {
+        "status": "Success"
+      },
+      "testRefundReentrancyCannotDoublePay()": {
+        "status": "Success"
+      },
+      "testRefundRequiresClosedStoreAndOwnerOrOriginalPayer()": {
+        "status": "Success"
+      },
+      "testRejectedClaimsDoNotConsumeWalletEligibilityOrRequest()": {
+        "status": "Success"
+      },
+      "testServiceWindowEndIsExclusive()": {
+        "status": "Success"
+      },
+      "testSettlementTransferFailureKeepsObligation()": {
+        "status": "Success"
+      },
+      "testTwoHourCooldownIsGlobalAcrossStoresAndEarlyUse()": {
+        "status": "Success"
+      },
+      "testUnlistedClosedFundingAndOutsideHoursStillClaim()": {
+        "status": "Success"
+      },
+      "testWrongOwnerCannotUseValidPermit()": {
+        "status": "Success"
+      }
+    }
+  },
+  "test/ProductEscrowV3.t.sol:ProductEscrowV3Test": {
+    "test_results": {
+      "testCancelledLatestVoucherAllowsImmediateClaimElsewhere()": {
+        "status": "Success"
+      },
+      "testClaimAuthorityRecipientAndUniqueUnit()": {
+        "status": "Success"
+      },
+      "testClaimReplayAndConflictingPayload()": {
+        "status": "Success"
+      },
+      "testClosedStoreRejectsFundingPublicationSupplementAndRelisting()": {
+        "status": "Success"
+      },
+      "testClosureAndRefundAreConstantTimeForHugeBatch()": {
+        "status": "Success"
+      },
+      "testClosureCannotClearLaterOtherStoreClaimCooldown()": {
+        "status": "Success"
+      },
+      "testClosureImmediatelyCancelsClaimAndUnclaimedUnitsWithoutReturningPool()": {
+        "status": "Success"
+      },
+      "testClosureOwnerRequestAndRepeatedClosureAreBound()": {
+        "status": "Success"
+      },
+      "testDifferentVersionsAndPayersRefundEachOriginalPriceAndAddress()": {
+        "status": "Success"
+      },
+      "testExpiredAndReclaimedGenerationCountersRemainConservedOnClosure()": {
+        "status": "Success"
+      },
+      "testExpiryBoundaryAndAnyoneMayExpire()": {
+        "status": "Success"
+      },
+      "testFormalPolicyIsExactly72Hours()": {
+        "status": "Success"
+      },
+      "testFullyDeliveredClosedBatchRefundsZeroAndStillSettles()": {
+        "status": "Success"
+      },
+      "testFuzzClosureRefundConservation(uint256,bool,bool)": {
+        "status": "Success"
+      },
+      "testFuzzLazyExpiryAndSettlementConservation(uint256,bool)": {
+        "status": "Success"
+      },
+      "testHandedOverCannotExpireReclaimOrUseAgain()": {
+        "status": "Success"
+      },
+      "testHandoverReplayAndSettlement180BoundarySinglePayout()": {
+        "status": "Success"
+      },
+      "testInexactRefundRollsBackTokenAndAccounting()": {
+        "status": "Success"
+      },
+      "testInvalidPolicyAndAuthoritiesRejected()": {
+        "status": "Success"
+      },
+      "testLazyExpiryReturnsOriginalUnitWithNewGeneration()": {
+        "status": "Success"
+      },
+      "testMissingOrWrongAuthoritySignatureRejected()": {
+        "status": "Success"
+      },
+      "testMultiStoreDifferentPricesSettleToCorrectOwners()": {
+        "status": "Success"
+      },
+      "testOriginalVersionWindowsAndPriceSurviveEdit()": {
+        "status": "Success"
+      },
+      "testPermitAt120SecondsExpired()": {
+        "status": "Success"
+      },
+      "testPermitBindsOwnerVoucherAndGeneration()": {
+        "status": "Success"
+      },
+      "testPermitLifetimeFutureIssuedAndExpiryBounds()": {
+        "status": "Success"
+      },
+      "testPermitMatchesCanonicalEIP712Encoding()": {
+        "status": "Success"
+      },
+      "testRefundFailureRollsBackThenOriginalRequestCanComplete()": {
+        "status": "Success"
+      },
+      "testRefundPreservesDeliveredAndSettledAndPaysOriginalPayerOnce()": {
+        "status": "Success"
+      },
+      "testRefundReentrancyCannotDoublePay()": {
+        "status": "Success"
+      },
+      "testRefundRequiresClosedStoreAndOwnerOrOriginalPayer()": {
+        "status": "Success"
+      },
+      "testRejectedClaimsDoNotConsumeWalletEligibilityOrRequest()": {
+        "status": "Success"
+      },
+      "testServiceWindowEndIsExclusive()": {
+        "status": "Success"
+      },
+      "testSettlementTransferFailureKeepsObligation()": {
+        "status": "Success"
+      },
+      "testTwoHourCooldownIsGlobalAcrossStoresAndEarlyUse()": {
+        "status": "Success"
+      },
+      "testUnlistedClosedFundingAndOutsideHoursStillClaim()": {
+        "status": "Success"
+      },
+      "testV3AtomicFundingFailureRollsBackApproval()": {
+        "status": "Success"
+      },
+      "testV3AtomicWalletFundingAndRefundRetainPayer()": {
+        "status": "Success"
+      },
+      "testV3ClosureRefundThenThirdPartySettlement()": {
+        "status": "Success"
+      },
+      "testV3FuzzTriggerCannotRedirect(address)": {
+        "status": "Success"
+      },
+      "testV3InexactSettlementRollback()": {
+        "status": "Success"
+      },
+      "testV3MerchantWinsPlatformCompetition()": {
+        "status": "Success"
+      },
+      "testV3PermissionlessReentrancyBlocked()": {
+        "status": "Success"
+      },
+      "testV3SameRequestReplayAndCompetitorReverts()": {
+        "status": "Success"
+      },
+      "testV3ThirdParty179Reject180PaysMerchantEvent()": {
+        "status": "Success"
+      },
+      "testV3TransferFailureRollbackThenSameRequestRecovery()": {
+        "status": "Success"
+      },
+      "testV3VersionAndReceiverCannotChange()": {
+        "status": "Success"
+      },
+      "testV3WrongReceiverSelectorAndGenerationRejected()": {
+        "status": "Success"
+      },
+      "testWrongOwnerCannotUseValidPermit()": {
+        "status": "Success"
+      }
+    }
+  },
+  "test/ProductEscrowV4.t.sol:ProductEscrowV4Test": {
+    "test_results": {
+      "testClosureAfterPartialAgedRefundConserves()": {
+        "status": "Success"
+      },
+      "testDeadlineAndDifferentFundingTimes()": {
+        "status": "Success"
+      },
+      "testDifferentCallersCannotRefundTwiceOrRedirect()": {
+        "status": "Success"
+      },
+      "testDuplicateAndOversizePagesReject()": {
+        "status": "Success"
+      },
+      "testExpiredVoucherRefundAndNoReallocation()": {
+        "status": "Success"
+      },
+      "testTransferFailureRollsBackUnitAndRequest()": {
+        "status": "Success"
+      },
+      "testValidVoucherSurvivesDeadlineAndCanBeDelivered()": {
+        "status": "Success"
+      }
+    }
+  },
+  "test/ProductEscrowV4Ledger.t.sol:ProductEscrowV4LedgerTest": {
+    "test_results": {
+      "invariant_twoStoreBalances()": {
+        "status": "Success",
+        "kind": {
+          "Invariant": {
+            "runs": 64,
+            "calls": 2048,
+            "reverts": 0,
+            "metrics": {
+              "test/ProductEscrowV4Ledger.t.sol:LedgerDonor.step": {
+                "calls": 2048,
+                "reverts": 0,
+                "discards": 0
+              }
+            }
+          }
+        }
+      },
+      "testClosureReleasesClaimAndPreservesSecondStore()": {
+        "status": "Success",
+        "kind": {
+          "Unit": {}
+        }
+      },
+      "testExpiryReturnsPortionToOriginalBatch()": {
+        "status": "Success",
+        "kind": {
+          "Unit": {}
+        }
+      },
+      "testFuzzActiveVoucherExpiry(uint16,uint8)": {
+        "status": "Success",
+        "kind": {
+          "Fuzz": {
+            "runs": 256
+          }
+        }
+      },
+      "testFuzzHandoverAndSettlement(uint16,uint16,bool)": {
+        "status": "Success",
+        "kind": {
+          "Fuzz": {
+            "runs": 256
+          }
+        }
+      },
+      "testFuzzRefundPages(uint8,uint8)": {
+        "status": "Success",
+        "kind": {
+          "Fuzz": {
+            "runs": 256
+          }
+        }
+      },
+      "testFuzzTwoStoresDifferentDeadlines(uint16,uint8,uint8)": {
+        "status": "Success",
+        "kind": {
+          "Fuzz": {
+            "runs": 256
+          }
+        }
+      }
+    }
+  },
+  "test/ProductFunding.t.sol:ProductFundingTest": {
+    "test_results": {
+      "testCatalogWritesReplayAndRejectChangedPayload()": {
+        "status": "Success"
+      },
+      "testDeadlinesAtExactBoundary()": {
+        "status": "Success"
+      },
+      "testFundingReplaySurvivesExpiryUnlistingAndVersionChange()": {
+        "status": "Success"
+      },
+      "testFuzzQuantityAndConservation(uint64)": {
+        "status": "Success"
+      },
+      "testInexactTokenFailsAtomically()": {
+        "status": "Success"
+      },
+      "testLastStockSerializesOnchainWithoutOverselling()": {
+        "status": "Success"
+      },
+      "testManyPortionsSupplementAndConcurrentPayers()": {
+        "status": "Success"
+      },
+      "testMultiStoreFundingHasIndependentStockAndAggregateAccounting()": {
+        "status": "Success"
+      },
+      "testOwnershipIsolationAndNoStoreTakeover()": {
+        "status": "Success"
+      },
+      "testPublicationPreservesUnlistingAndRetiresOldSales()": {
+        "status": "Success"
+      },
+      "testStaleCatalogUpdatesAndInvalidIds()": {
+        "status": "Success"
+      },
+      "testTransferFailureRollsBackInventoryAndRequest()": {
+        "status": "Success"
+      },
+      "testUnlistingOnlyChangesFutureFundingNotOriginalBatch()": {
+        "status": "Success"
+      },
+      "testUnspecifiedLifecycleCannotAcceptFunds()": {
+        "status": "Success"
+      },
+      "testVersionChangePreservesOriginalBatchAndTimes()": {
+        "status": "Success"
+      },
+      "testWindowValidationAndMidnightEnd()": {
+        "status": "Success"
+      },
+      "testWrongAmountTermsAndZeroQuantityNeverTransfer()": {
+        "status": "Success"
+      }
+    }
+  },
+  "test/ProductStoreAccounting.t.sol:ProductStoreAccountingTest": {
+    "test_results": {
+      "testFuzzStoreAccountingConservation(uint8,bool,bool,bool)": {
+        "status": "Success"
+      },
+      "testLazyExpiryUpdatesStoreClaimedCountersExactlyOnce()": {
+        "status": "Success"
+      },
+      "testMixedStoresVersionsExpiryClosureRefundAndSettlementStayConserved()": {
+        "status": "Success"
+      },
+      "testStoreCountersRollbackWithFailedSettlementAndRefund()": {
+        "status": "Success"
+      },
+      "testUnknownAndEmptyStoresReturnZeroWithoutChangingGlobalAccounting()": {
+        "status": "Success"
+      }
+    }
+  }
+}

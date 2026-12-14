@@ -1,0 +1,92 @@
+{
+    "exitcode": 0,
+    "test_results": {
+        "test/Policy.t.sol:Policy": [
+            {
+                "name": "check_deadlines(uint64,uint64,uint64)",
+                "exitcode": 0,
+                "num_models": 0,
+                "models": [],
+                "num_paths": [
+                    12,
+                    4,
+                    0
+                ],
+                "time": [
+                    0.09868816600646824,
+                    0.031127082998864353,
+                    0.06755966698983684
+                ],
+                "num_bounded_loops": 0
+            },
+            {
+                "name": "check_disposition(uint64,uint64,uint64,bool,bool,bool,bool)",
+                "exitcode": 0,
+                "num_models": 0,
+                "models": [],
+                "num_paths": [
+                    21,
+                    13,
+                    0
+                ],
+                "time": [
+                    0.0851543330354616,
+                    0.08512866694945842,
+                    2.3541972041130066e-05
+                ],
+                "num_bounded_loops": 0
+            },
+            {
+                "name": "check_partial_refund(uint64,uint64,uint64,uint64)",
+                "exitcode": 0,
+                "num_models": 0,
+                "models": [],
+                "num_paths": [
+                    15,
+                    1,
+                    0
+                ],
+                "time": [
+                    0.04456991597544402,
+                    0.04455487499944866,
+                    1.2290955055505037e-05
+                ],
+                "num_bounded_loops": 0
+            },
+            {
+                "name": "check_timing(uint64,uint64)",
+                "exitcode": 0,
+                "num_models": 0,
+                "models": [],
+                "num_paths": [
+                    6,
+                    1,
+                    0
+                ],
+                "time": [
+                    0.03658724995329976,
+                    0.02654341602465138,
+                    0.010042041016276926
+                ],
+                "num_bounded_loops": 0
+            },
+            {
+                "name": "check_two_stores(uint64,uint64,uint64,uint64,uint64,uint64,uint64,uint64,uint64)",
+                "exitcode": 0,
+                "num_models": 0,
+                "models": [],
+                "num_paths": [
+                    27,
+                    1,
+                    0
+                ],
+                "time": [
+                    0.08759216702310368,
+                    0.08757833304116502,
+                    1.1583964806050062e-05
+                ],
+                "num_bounded_loops": 0
+            }
+        ]
+    }
+}

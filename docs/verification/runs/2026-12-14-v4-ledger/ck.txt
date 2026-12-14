@@ -1,0 +1,143 @@
+CK complexity metrics (Variables):
++------------------+-----------------+-----------+------------+
+| Contract         | State variables | Constants | Immutables |
++------------------+-----------------+-----------+------------+
+| ProductCatalog   | 6               | 3         | 1          |
+| ProductEscrowV4  | 27              | 9         | 4          |
+| ProductFunding   | 9               | 3         | 1          |
+| IERC1363         | 0               | 0         | 0          |
+| IERC5267         | 0               | 0         | 0          |
+| IERC20           | 0               | 0         | 0          |
+| SafeERC20        | 0               | 0         | 0          |
+| Bytes            | 0               | 0         | 0          |
+| Panic            | 0               | 10        | 0          |
+| ReentrancyGuard  | 0               | 3         | 0          |
+| ShortStrings     | 0               | 1         | 0          |
+| StorageSlot      | 0               | 0         | 0          |
+| Strings          | 0               | 4         | 0          |
+| ECDSA            | 0               | 0         | 0          |
+| EIP712           | 2               | 1         | 7          |
+| MessageHashUtils | 0               | 0         | 0          |
+| IERC165          | 0               | 0         | 0          |
+| Math             | 0               | 0         | 0          |
+| SafeCast         | 0               | 0         | 0          |
+| SignedMath       | 0               | 0         | 0          |
+| TOTAL            | 44              | 34        | 13         |
++------------------+-----------------+-----------+------------+
+
+
+CK complexity metrics (Function visibility):
++------------------+--------+----------+----------+---------+
+| Contract         | Public | External | Internal | Private |
++------------------+--------+----------+----------+---------+
+| ProductCatalog   | 3      | 7        | 8        | 4       |
+| ProductEscrowV4  | 12     | 20       | 14       | 11      |
+| ProductFunding   | 5      | 8        | 9        | 4       |
+| IERC1363         | 0      | 13       | 0        | 0       |
+| IERC5267         | 0      | 1        | 0        | 0       |
+| IERC20           | 0      | 6        | 0        | 0       |
+| SafeERC20        | 0      | 0        | 10       | 3       |
+| Bytes            | 0      | 0        | 19       | 1       |
+| Panic            | 0      | 0        | 2        | 0       |
+| ReentrancyGuard  | 0      | 0        | 3        | 3       |
+| ShortStrings     | 0      | 0        | 7        | 0       |
+| StorageSlot      | 0      | 0        | 9        | 0       |
+| Strings          | 0      | 0        | 26       | 6       |
+| ECDSA            | 0      | 0        | 10       | 1       |
+| EIP712           | 1      | 1        | 5        | 1       |
+| MessageHashUtils | 0      | 0        | 8        | 0       |
+| IERC165          | 0      | 1        | 0        | 0       |
+| Math             | 0      | 0        | 35       | 1       |
+| SafeCast         | 0      | 0        | 65       | 0       |
+| SignedMath       | 0      | 0        | 5        | 0       |
+| TOTAL            | 21     | 57       | 235      | 35      |
++------------------+--------+----------+----------+---------+
+
+
+CK complexity metrics (State mutability):
++------------------+----------+------+------+
+| Contract         | Mutating | View | Pure |
++------------------+----------+------+------+
+| ProductCatalog   | 9        | 11   | 2    |
+| ProductEscrowV4  | 18       | 35   | 4    |
+| ProductFunding   | 10       | 14   | 2    |
+| IERC1363         | 9        | 4    | 0    |
+| IERC5267         | 0        | 1    | 0    |
+| IERC20           | 3        | 3    | 0    |
+| SafeERC20        | 13       | 0    | 0    |
+| Bytes            | 0        | 0    | 20   |
+| Panic            | 1        | 0    | 1    |
+| ReentrancyGuard  | 3        | 2    | 1    |
+| ShortStrings     | 2        | 1    | 4    |
+| StorageSlot      | 0        | 0    | 9    |
+| Strings          | 1        | 0    | 31   |
+| ECDSA            | 0        | 0    | 11   |
+| EIP712           | 1        | 7    | 0    |
+| MessageHashUtils | 0        | 0    | 8    |
+| IERC165          | 0        | 1    | 0    |
+| Math             | 0        | 5    | 31   |
+| SafeCast         | 0        | 0    | 65   |
+| SignedMath       | 0        | 0    | 5    |
+| TOTAL            | 70       | 84   | 194  |
++------------------+----------+------+------+
+
+
+CK complexity metrics (External mutating functions):
++------------------+-------------------+----------------------+--------------+
+| Contract         | External mutating | No auth or onlyOwner | No modifiers |
++------------------+-------------------+----------------------+--------------+
+| ProductCatalog   | 7                 | 7                    | 3            |
+| ProductEscrowV4  | 20                | 20                   | 9            |
+| ProductFunding   | 8                 | 8                    | 3            |
+| IERC1363         | 13                | 13                   | 13           |
+| IERC5267         | 1                 | 1                    | 1            |
+| IERC20           | 6                 | 6                    | 6            |
+| SafeERC20        | 0                 | 0                    | 0            |
+| Bytes            | 0                 | 0                    | 0            |
+| Panic            | 0                 | 0                    | 0            |
+| ReentrancyGuard  | 0                 | 0                    | 0            |
+| ShortStrings     | 0                 | 0                    | 0            |
+| StorageSlot      | 0                 | 0                    | 0            |
+| Strings          | 0                 | 0                    | 0            |
+| ECDSA            | 0                 | 0                    | 0            |
+| EIP712           | 1                 | 1                    | 1            |
+| MessageHashUtils | 0                 | 0                    | 0            |
+| IERC165          | 1                 | 1                    | 1            |
+| Math             | 0                 | 0                    | 0            |
+| SafeCast         | 0                 | 0                    | 0            |
+| SignedMath       | 0                 | 0                    | 0            |
+| TOTAL            | 57                | 57                   | 37           |
++------------------+-------------------+----------------------+--------------+
+
+
+CK complexity metrics (Core):
+RFC: Response For a Class
+NOC: Number of Children
+DIT: Depth of Inheritance Tree
+CBO: Coupling Between Object Classes
++------------------+-----------+-----+-----+-----+-----+
+| Contract         | Ext calls | RFC | NOC | DIT | CBO |
++------------------+-----------+-----+-----+-----+-----+
+| ProductCatalog   | 3         | 13  | 2   | 1   | 1   |
+| ProductEscrowV4  | 22        | 45  | 0   | 3   | 6   |
+| ProductFunding   | 8         | 18  | 1   | 2   | 3   |
+| IERC1363         | 0         | 13  | 0   | 1   | 1   |
+| IERC5267         | 0         | 1   | 2   | 0   | 0   |
+| IERC20           | 0         | 6   | 1   | 0   | 3   |
+| SafeERC20        | 5         | 5   | 0   | 0   | 4   |
+| Bytes            | 12        | 7   | 0   | 0   | 2   |
+| Panic            | 0         | 0   | 0   | 0   | 1   |
+| ReentrancyGuard  | 3         | 3   | 3   | 0   | 1   |
+| ShortStrings     | 1         | 1   | 0   | 0   | 3   |
+| StorageSlot      | 0         | 0   | 0   | 0   | 5   |
+| Strings          | 8         | 7   | 0   | 0   | 5   |
+| ECDSA            | 0         | 0   | 0   | 0   | 1   |
+| EIP712           | 3         | 5   | 1   | 1   | 2   |
+| MessageHashUtils | 1         | 1   | 0   | 0   | 3   |
+| IERC165          | 0         | 1   | 1   | 0   | 0   |
+| Math             | 28        | 19  | 0   | 0   | 4   |
+| SafeCast         | 0         | 0   | 0   | 0   | 3   |
+| SignedMath       | 1         | 1   | 0   | 0   | 2   |
++------------------+-----------+-----+-----+-----+-----+
+
+INFO:Slither:contracts/ProductEscrowV4.sol analyzed (20 contracts)

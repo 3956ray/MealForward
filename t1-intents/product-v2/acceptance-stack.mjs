@@ -88,11 +88,11 @@ export async function startAcceptanceStack(options={}){
   const tick=()=>{if(worker||stopping)return;worker=host.tickClaims().catch(error=>{workerError=/^[A-Z_]{3,64}$/.test(error.code||'')?error.code:'CLAIM_WORKER_UNAVAILABLE';}).finally(()=>worker=null);};
   guard();timer=setInterval(tick,config.workerMs);tick();
   publicInfo={url:origin+'/product-v2/index.html',rpcUrl,workdir:directory,accounts:Object.fromEntries(Object.entries(wallets).map(([role,w])=>[role,w.address])),contractVersion:options.contractVersion||2,contracts:{asset:target.asset,escrow:target.escrow}};phase='READY';await manifest('READY');
-  return {public:publicInfo,stop,seed:()=>seedAcceptance({origin,wallets}),verify:()=>runAcceptanceScenario({origin,provider,wallets,token,escrow,contractVersion:options.contractVersion||2,diagnostics:async()=>{const s=await store.read();return Object.fromEntries(['claims','autoSettlements','autoRefunds','platformOutbox'].map(k=>[k,Object.values(s[k]||{}).map(t=>({state:t.state,reason:/^[A-Z_]+$/.test(t.reason||'')?t.reason:undefined}))]));},tickClaims:host.tickClaims}),status:()=>({phase,workerError})};
+  return {public:publicInfo,stop,seed:()=>seedAcceptance({origin,wallets}),verify:({closure=false}={})=>runAcceptanceScenario({verifyClosure:closure,origin,provider,wallets,token,escrow,contractVersion:options.contractVersion||2,diagnostics:async()=>{const s=await store.read();return Object.fromEntries(['claims','autoSettlements','autoRefunds','platformOutbox'].map(k=>[k,Object.values(s[k]||{}).map(t=>({state:t.state,reason:/^[A-Z_]+$/.test(t.reason||'')?t.reason:undefined}))]));},tickClaims:host.tickClaims}),status:()=>({phase,workerError})};
  }catch(error){phase='FAILED';try{await stop();}catch{}throw safeError(error.code&&/^[A-Z_]{3,64}$/.test(error.code)?error.code:'ACCEPTANCE_START_FAILED');}
 }
 
-async function runAcceptanceScenario({origin,provider,wallets,token,escrow,contractVersion=2,diagnostics,tickClaims}){
+async function runAcceptanceScenario({verifyClosure=false,origin,provider,wallets,token,escrow,contractVersion=2,diagnostics,tickClaims}){
  let seq=0;const requestId=()=>`acceptance-${++seq}-${randomUUID()}`,checks=[];
  async function request(path,{method='GET',body,session,headers={}}={}){const response=await fetch(origin+'/v1/product'+path,{method,headers:{origin,'content-type':'application/json',...headers,...(session?{cookie:session.cookie,'x-mf-product-v2-csrf':session.csrf}:{})},...(body?{body:JSON.stringify(body)}:{})});let value;try{value=await response.json();}catch{throw safeError('ACCEPTANCE_INVALID_HTTP_RESPONSE');}if(!response.ok)throw safeError(/^[A-Z_]{3,64}$/.test(value.error||'')?value.error:'ACCEPTANCE_HTTP_FAILED');return {value,cookie:response.headers.get('set-cookie')?.split(';')[0]};}
  async function login(wallet){const pre=await request('/auth/pre-session',{method:'POST',body:{},headers:{'x-mf-product-v2-bootstrap':'1'}}),session={cookie:pre.cookie,csrf:pre.value.csrf};const challenge=await request('/identity/wallet/challenge',{method:'POST',body:{address:wallet.address},session});const logged=await request('/identity/wallet/login',{method:'POST',body:{challengeId:challenge.value.challengeId,signature:await wallet.signMessage(challenge.value.message)},session});return {cookie:logged.cookie,csrf:logged.value.csrf};}
@@ -112,7 +112,7 @@ async function runAcceptanceScenario({origin,provider,wallets,token,escrow,contr
  const voucher=await get(recipient,'/vouchers/'+claimed.voucherId);checks.push('platform-gas Claim during today-rest and original-wallet voucher lookup');
  const display=await call(recipient,'/vouchers/'+voucher.id+'/display',{}),checked=await call(merchant,'/merchant/check',{storeId,code:display.code}),locked=await call(merchant,'/merchant/locks',{handle:checked.handle,requestId:requestId()});if(locked.state!=='AWAITING_HANDOVER'||!locked.canConfirmHandover)throw safeError('ACCEPTANCE_LOCK_FAILED');
  const handover=await call(merchant,'/merchant/handovers',{handle:locked.handle,handedOver:true,requestId:requestId()});await send(merchant,wallets.merchant,'/merchant/operations/'+handover.id,handover);
- if(contractVersion===4){
+ if(contractVersion===4&&!verifyClosure){
   // The actual HTTP-driven funding batch supplies the immutable chain timestamp.
   const b=await escrow.getBatch((await escrow.getVoucher(voucher.id)).batchId),deadline=Number(b.fundedAt)+15552000;
   await provider.send('evm_setNextBlockTimestamp',[deadline-10]);await provider.send('evm_mine',[]);await provider.send('anvil_mine',['0x3','0x0']);
@@ -133,13 +133,39 @@ async function runAcceptanceScenario({origin,provider,wallets,token,escrow,contr
  }
  // A second wallet holds an unused voucher when the original kitchen closes.
  const unusedReview=await call(donor,'/claim-reviews',{storeId,mealId,requestId:requestId()}),unusedClaim=await call(donor,'/claim-intents',{reviewId:unusedReview.id,requestId:requestId()});await tickClaims();const unused=await awaitOperation(donor,'/claims/'+unusedClaim.id,r=>r.state==='CONFIRMED');
+ const payerBeforeClose=await token.balanceOf(wallets.donor.address);
+ const merchantBeforeClose=await token.balanceOf(wallets.merchant.address);
  const closure=await call(merchant,'/merchant/closure',{storeId,acknowledge:true,requestId:requestId()});await send(merchant,wallets.merchant,'/catalog-operations/'+closure.id,closure);
  if((await get(donor,'/vouchers/'+unused.voucherId)).state!=='CANCELLED'||await escrow.nextEligibleAt(wallets.donor.address)!==0n)throw safeError('ACCEPTANCE_CLOSURE_DID_NOT_RELEASE');
- const refunds=await get(merchant,'/merchant/refunds?storeId='+storeId),batch=refunds.items.find(i=>!i.refunded&&i.amount==='14000000');if(!refunds.closed||!batch)throw safeError('ACCEPTANCE_REFUND_LIST_MISMATCH');
- const refundBefore=await token.balanceOf(wallets.donor.address),refund=await call(merchant,'/merchant/refunds',{storeId,batchId:batch.batchId,requestId:requestId()});await send(merchant,wallets.merchant,'/catalog-operations/'+refund.id,refund);
- if(await token.balanceOf(wallets.donor.address)!==refundBefore+14000000n)throw safeError('ACCEPTANCE_REFUND_AMOUNT_MISMATCH');
- const repeated=await call(merchant,'/merchant/refunds',{storeId,batchId:batch.batchId,requestId:refund.requestId});if(repeated.id!==refund.id||repeated.state!=='CONFIRMED'||await token.balanceOf(wallets.donor.address)!==refundBefore+14000000n)throw safeError('ACCEPTANCE_DUPLICATE_REFUND');
- checks.push('permanent closure cancels unused voucher, refunds original payer exactly once, preserves handed-over liability');
+ if(contractVersion===4){
+  // The V4 worker refunds the two unused portions, including the cancelled voucher.
+  // Observe the original batch before funding a second kitchen.
+  let paidBack=false;
+  for(let i=0;i<60;i++){
+   await provider.send('anvil_mine',['0x3','0x0']);
+   await tickClaims();
+   const orders=await get(donor,'/orders');
+   const refund=orders.items.find(x=>x.id===support.id)?.refund;
+   if(refund?.verified&&refund.refundedQuantity==='2'&&
+      await token.balanceOf(wallets.donor.address)===payerBeforeClose+14000000n){
+    paidBack=true;
+    break;
+   }
+   await sleep(200);
+  }
+  if(!paidBack)throw safeError('V4_CLOSURE_REFUND_NOT_CONFIRMED');
+  const first=await escrow.accounting();
+  if(first.refundedAmount!==14000000n||first.handedOverAmount!==7000000n||
+     first.liability!==7000000n||await token.balanceOf(wallets.merchant.address)!==merchantBeforeClose)
+   throw safeError('V4_CLOSURE_HANDOVER_NOT_PRESERVED');
+  checks.push('V4 closed kitchen: unused voucher cancelled, cooldown released, two original-payer refunds verified, handover retained');
+ }else{
+  const refunds=await get(merchant,'/merchant/refunds?storeId='+storeId),batch=refunds.items.find(i=>!i.refunded&&i.amount==='14000000');if(!refunds.closed||!batch)throw safeError('ACCEPTANCE_REFUND_LIST_MISMATCH');
+  const refundBefore=await token.balanceOf(wallets.donor.address),refund=await call(merchant,'/merchant/refunds',{storeId,batchId:batch.batchId,requestId:requestId()});await send(merchant,wallets.merchant,'/catalog-operations/'+refund.id,refund);
+  if(await token.balanceOf(wallets.donor.address)!==refundBefore+14000000n)throw safeError('ACCEPTANCE_REFUND_AMOUNT_MISMATCH');
+  const repeated=await call(merchant,'/merchant/refunds',{storeId,batchId:batch.batchId,requestId:refund.requestId});if(repeated.id!==refund.id||repeated.state!=='CONFIRMED'||await token.balanceOf(wallets.donor.address)!==refundBefore+14000000n)throw safeError('ACCEPTANCE_DUPLICATE_REFUND');
+  checks.push('permanent closure cancels unused voucher, refunds original payer exactly once, preserves handed-over liability');
+ }
  const nextReview=await call(recipient,'/registration-reviews',{name:'另一家验收厨房',requestId:requestId()}),nextRegistration=await call(recipient,'/registrations',{reviewId:nextReview.id,requestId:requestId()});await send(recipient,wallets.recipient,'/catalog-operations/'+nextRegistration.id,nextRegistration);
  const nextStore=nextRegistration.storeId,nextMeal='next-meal-'+randomUUID(),nextDraft=await call(recipient,'/drafts/'+nextMeal,{storeId:nextStore,expectedRevision:0,requestId:requestId(),name:'另一家套餐',description:'验证停业后立即领取',unitPrice:'5000000',quantity:'1',fundingDeadline:deadline,windows:[[0,1440]]},'PUT');
  const nextPublicationReview=await call(recipient,'/publication-reviews',{draftId:nextMeal,revision:nextDraft.revision,requestId:requestId()}),nextPublication=await call(recipient,'/publications',{reviewId:nextPublicationReview.id,requestId:requestId()});await send(recipient,wallets.recipient,'/catalog-operations/'+nextPublication.id,nextPublication);
@@ -148,6 +174,25 @@ async function runAcceptanceScenario({origin,provider,wallets,token,escrow,contr
  const nextClaimReview=await call(donor,'/claim-reviews',{storeId:nextStore,mealId:nextMeal,requestId:requestId()}),nextClaim=await call(donor,'/claim-intents',{reviewId:nextClaimReview.id,requestId:requestId()});await tickClaims();await awaitOperation(donor,'/claims/'+nextClaim.id,r=>r.state==='CONFIRMED');
  checks.push('cancelled recipient immediately claims a meal at another kitchen through normal HTTP eligibility');
  await provider.send('evm_increaseTime',[181]);await provider.send('anvil_mine',['0x4','0x1']);
+ if(contractVersion===4){
+  for(let i=0;i<60;i++){
+   await tickClaims();
+   await provider.send('anvil_mine',['0x3','0x0']);
+   if(await token.balanceOf(wallets.merchant.address)===merchantBeforeClose+7000000n)break;
+   await sleep(200);
+  }
+  const state=await escrow.accounting();
+  if(await token.balanceOf(wallets.merchant.address)!==merchantBeforeClose+7000000n||
+     await token.balanceOf(wallets.donor.address)!==payerBeforeClose+14000000n-5000000n||
+     state.fundedAmount!==26000000n||state.settledAmount!==7000000n||state.refundedAmount!==14000000n||
+     state.claimedAmount!==5000000n||state.liability!==5000000n||
+     await token.balanceOf(await escrow.getAddress())!==state.liability)
+    throw safeError('V4_CLOSURE_FINAL_ACCOUNTING');
+  checks.push('V4 automatic payout after closure and balances across two kitchens');
+  return {result:'PASS',scope:'V4 permanent closure, synthetic wallets, local HTTP + PG17 + Anvil 31337',
+    checks,amounts:Object.fromEntries(['fundedAmount','settledAmount','refundedAmount','claimedAmount','liability']
+       .map(field=>[field,state[field].toString()]))};
+ }
  const settlementReview=await call(merchant,'/merchant/settlement-reviews',{voucherId:voucher.id,requestId:requestId()}),settlement=await call(merchant,'/merchant/settlements',{reviewId:settlementReview.id,requestId:requestId()}),balanceBefore=await token.balanceOf(wallets.merchant.address);await send(merchant,wallets.merchant,'/merchant/operations/'+settlement.id,settlement);if(await token.balanceOf(wallets.merchant.address)!==balanceBefore+7000000n)throw safeError('ACCEPTANCE_SETTLEMENT_AMOUNT_MISMATCH');
  const accounting=await escrow.accounting();if(await token.balanceOf(await escrow.getAddress())!==accounting.liability)throw safeError('ACCEPTANCE_LIABILITY_MISMATCH');checks.push('exclusive handler, real handover, chain 180-second wait, one settlement and liability conservation');
  return {result:'PASS',scope:'real HTTP + PostgreSQL 17 + Anvil 31337; synthetic wallets and local test assets only',checks,storeId,mealId};

@@ -1,0 +1,25 @@
+{
+  "url": "http://127.0.0.1:55627/product-v2/index.html",
+  "rpcUrl": "http://127.0.0.1:55628",
+  "workdir": "/Users/mili/Documents/Monad/v4q/repo/.local-product-acceptance/2026-12-14T02-24-52-018Z-823253b2",
+  "accounts": {
+    "merchant": "0x042D43B0946A82bb8D301F6622be9Bd1445Df80e",
+    "donor": "0x21cB1806A52941d546598c678CAbffE222B60EaC",
+    "recipient": "0x8130dd80a71ac734bDf77e80Fdb907Da3b0f4c9A",
+    "platform": "0x0FFBad7F0c43a93F479a40F9541Ee41cAF4Bdc34",
+    "verifier": "0x003C1b4E4E4218865304DD932abd4c97A850FB6b"
+  },
+  "contractVersion": 4,
+  "contracts": {
+    "asset": "0xfC5F9A80C0771429b1e05b547c86715d5584C782",
+    "escrow": "0xAe0485a94a1ccCCce6F942e7D172CDDDe3b6f010"
+  },
+  "uiStatus": 200,
+  "catalogStatus": 200,
+  "chainId": 31337,
+  "servedBundleHash": "939d9d0ebe9f1310295271724f92968c677267a82d36251f44fb2e8bcdae4d1f",
+  "status": {
+    "phase": "READY",
+    "workerError": null
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "url": "http://127.0.0.1:63407/product-v2/index.html",
+  "rpcUrl": "http://127.0.0.1:63408",
+  "workdir": "/Users/mili/Documents/Monad/mf-1214/agents/regression/scratch/repo/.local-product-acceptance/2026-12-14T01-27-22-125Z-10b2557d",
+  "accounts": {
+    "merchant": "0x9D26600FBC2A14Ee9D6F322c5be9e82560ca565F",
+    "donor": "0x40F05f225e9819D2004A63D13bDbe200cB8308dC",
+    "recipient": "0x7947f7Ff45522dAA599E39454214CcEbA15c5Ba3",
+    "platform": "0x2f6b54E68A9D0Af4d8dB082528faE31FFCdF64bd",
+    "verifier": "0x4d814A4ED177Ddd7B2CA5656c6a5D2258d03cFD4"
+  },
+  "contractVersion": 4,
+  "contracts": {
+    "asset": "0x94A1cc3083D7b514E2392A7A5FE4824E8bD586A2",
+    "escrow": "0xe6B9F3Dad2da647fabDB34F3332c3FC0E844a4fd"
+  },
+  "uiStatus": 200,
+  "catalogStatus": 200,
+  "chainId": 31337,
+  "servedBundleHash": "939d9d0ebe9f1310295271724f92968c677267a82d36251f44fb2e8bcdae4d1f",
+  "status": {
+    "phase": "READY",
+    "workerError": null
+  }
+}

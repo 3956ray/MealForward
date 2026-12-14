@@ -1,0 +1,187 @@
+{
+  "contracts/ProductEscrow.sol": {
+    "weak-prng": [
+      387
+    ],
+    "missing-events-access-control": [
+      408,
+      409,
+      433
+    ],
+    "incorrect-strict-equality": [
+      261,
+      262,
+      443,
+      444
+    ],
+    "block-timestamp": [
+      319,
+      324,
+      356,
+      388,
+      388,
+      389,
+      389,
+      400,
+      403,
+      405,
+      428
+    ],
+    "reentrancy-events": [
+      419
+    ]
+  },
+  "contracts/ProductCatalog.sol": {
+    "reentrancy-events": [
+      93
+    ],
+    "require-revert-in-loop": [
+      101
+    ],
+    "block-timestamp": [
+      160,
+      183,
+      210
+    ]
+  },
+  "contracts/ProductFunding.sol": {
+    "block-timestamp": [
+      71
+    ],
+    "incorrect-strict-equality": [
+      90,
+      91
+    ]
+  },
+  "contracts/MvpStoreEscrow.sol": {
+    "missing-events-access-control": [
+      880
+    ],
+    "require-revert-in-loop": [
+      345,
+      294,
+      300,
+      612,
+      875
+    ],
+    "arbitrary-send-erc20": [
+      542
+    ],
+    "block-timestamp": [
+      498,
+      593,
+      645,
+      691,
+      691,
+      801,
+      831
+    ],
+    "reentrancy-events": [
+      553
+    ],
+    "unsafe-typecast": [
+      527,
+      606,
+      649
+    ],
+    "divide-before-multiply": [
+      576
+    ],
+    "uninitialized-local": [
+      876
+    ]
+  },
+  "contracts/ProductEscrowV4.sol": {
+    "weak-prng": [
+      446
+    ],
+    "block-timestamp": [
+      263,
+      265,
+      375,
+      378,
+      381,
+      413,
+      447,
+      447,
+      448,
+      448,
+      459,
+      462,
+      464,
+      489
+    ],
+    "uninitialized-local": [
+      295
+    ],
+    "require-revert-in-loop": [
+      282,
+      182,
+      252,
+      409,
+      410,
+      413,
+      415
+    ],
+    "incorrect-strict-equality": [
+      317,
+      318,
+      505,
+      506
+    ],
+    "reentrancy-events": [
+      478
+    ]
+  },
+  "contracts/ProductEscrowV3.sol": {
+    "weak-prng": [
+      401
+    ],
+    "incorrect-strict-equality": [
+      273,
+      274,
+      460,
+      461
+    ],
+    "block-timestamp": [
+      331,
+      336,
+      368,
+      402,
+      402,
+      403,
+      403,
+      414,
+      417,
+      419,
+      444
+    ],
+    "reentrancy-events": [
+      433
+    ]
+  },
+  "test/Mvp.t.sol": {
+    "environment-read-across-mutation": [
+      55
+    ]
+  },
+  "test/ProductClosureReview.t.sol": {
+    "environment-read-across-mutation": [
+      100,
+      102,
+      216
+    ]
+  },
+  "test/ProductEscrow.t.sol": {
+    "environment-read-across-mutation": [
+      101,
+      103
+    ]
+  },
+  "test/ProductEscrowV3.t.sol": {
+    "environment-read-across-mutation": [
+      103,
+      105
+    ]
+  }
+}

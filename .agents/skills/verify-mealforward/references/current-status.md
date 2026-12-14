@@ -1,8 +1,14 @@
+2026-12-14 · [V4 ledger checks](../../../../docs/verification/2026-12-14-v4-ledger.md). Foundry 134 passes including 14 V4 cases, 1,024 randomized inputs and 2,048 invariant steps. Five read-projection proofs passed under stated assumptions. V4 closure, V4 long-unused and compatibility HTTP all passed separately. V4 browser closure and independent security review remain open. Earlier snapshots below are historical.
+
+2026-12-14 · [V4 tools and evidence](../../../../docs/verification/runs/2026-12-14-tools/README.md). Slither confirmed code structure, policy constants and both V4 build pins. Halmos checked five properties of a separate arithmetic model. Both evidence classes supplement the earlier F02–F05 regression. Independent security review remains open.
+
+2026-12-14 · [Contract review and Pstack evidence](../../../../docs/verification/2026-12-14-contracts.md), c5df53a. F02–F05 local contract assertions passed. Seven V4 cases within 127 Foundry passes. Both HTTP runs completed. V4 covers automatic settlement and long-unused refunds. Compatibility covers permanent closure. [Reproduce](../features/contracts.md). V4 full-stack closure and independent audit remain open.
+
 2026-12-14 · [F06 wallet login and F02–F04 local regression](../../../../docs/verification/2026-12-14-wallet-regression.md). Use preview-v4 with fresh synthetic accounts. Impact is available on this local target. Physical camera and live wallet verification remain separate.
 
-Latest V4 work on `codex/mealforward-v4-pstack-20261213` is recorded in the [P1 browser and CI report](../../../../docs/verification/2026-12-13-p1.md). Use `preview-v4` for three roles. The default `preview` runs the compatibility contract. For the UI regression after 7710ffd require both network labels to agree with doctor (31337 and contractVersion 4). Check the latest HANDOFF for run evidence. Historical work below predates this run.
+Earlier V4 work on `codex/mealforward-v4-pstack-20261213` is recorded in the [P1 browser and CI report](../../../../docs/verification/2026-12-13-p1.md). Use `preview-v4` for three roles. The default `preview` runs the compatibility contract. For the UI regression after 7710ffd require both network labels to agree with doctor (31337 and contractVersion 4). Check the latest HANDOFF for run evidence. Historical work below predates this run.
 
-Latest review: [2026-12-13 repository baseline](../../../../docs/verification/2026-12-13-repo-baseline.md). The November snapshot below is historical.
+Earlier review: [2026-12-13 repository baseline](../../../../docs/verification/2026-12-13-repo-baseline.md). The November snapshot below is historical.
 
 # Current handoff snapshot — 2026-11-17
 
@@ -22,7 +28,7 @@ This snapshot reconciles HANDOFF and retained evidence, not a fresh execution. L
 
 Evidence root `docs/verification/runs/`: V4 `2026-11-17T08-32-59-838Z-3b25ebda`; browser `2026-11-17T08-33-18-206Z-e8b9a79f`. Report: `docs/verification/2026-11-17-refresh.md`. Both cleanup records show stopped owned services and retained evidence. Source/component/HTTP/browser/real-wallet/public-production remain distinct evidence classes.
 
-## Next verification work
+## Historical next steps from November
 
 1. Start `preview-v4`, wait for PREVIEW_READY, confirm doctor and seeded catalog. Investigate the observed impact-page unavailable-data warning with fresh instance checks and sanitized observations; root cause is unknown. Navigation success does not prove aggregation correctness.
 2. Drive F02/F03/F04 with synthetic local identities and capture actions plus visible outcomes. Check financial side effects against confirmed chain evidence. Do not substitute old screenshots for new runs.

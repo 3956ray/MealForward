@@ -1,0 +1,41 @@
+{
+  "head": "c5df53a0374fd701408e48fc7f30becbdcfe8940",
+  "scope": "Uncommitted verification changes on base commit. No product contract changes.",
+  "forge": "1.9.0",
+  "solc": "0.8.28",
+  "seed": "0x1214",
+  "runs": [
+    "2026-12-14T02-24-52-018Z-823253b2",
+    "2026-12-14T02-25-35-791Z-46096406",
+    "2026-12-14T02-23-48-678Z-a7a72129"
+  ],
+  "sources": {
+    "mvp-contracts/test/ProductEscrowV4Ledger.t.sol": "f39fe067cfdf6a07884b813c94d3a83e8a14a5244b96761677e57a999959ff6c",
+    "mvp-contracts/test/AcceptanceTestAsset.sol": "22fdc430bf3877f455ecfaa7b4bf57f27e1e891dd0510c485403ae3ab3fa3e3a",
+    "t1-intents/product-v2/acceptance-stack.mjs": "aceaa45e91e46f0024a7eefb26b9fd1526a97e1595b04f6da6b836f1a2bd0647",
+    ".agents/skills/verify-mealforward/scripts/check-v4-math.py": "b7eb880adc0280a2fd9fba1d3f6cb21b825e0b98a305a3f03300f4346a0b6539",
+    ".agents/skills/verify-mealforward/scripts/run.mjs": "ce5aaf653e68ee4ec7ee6eded9c46725c4feda56621c638fbb706d48f3b1104e",
+    "mvp-contracts/foundry.toml": "91122d541f252e9e311130bee0e012fed1383ebc258f7b82abd18d14fd2c9b5c",
+    "mvp-contracts/escrow-digests.sha256": "685d4a2b5ad8380a331c2e8195f88fd5e940682069f326e1ce7fcaea287f7d7c",
+    "mvp-contracts/contracts/ProductEscrowV4.sol": "0935195eab26901b9f58bb72abf5398732bc1344ecca320b0e7394a4614bee61",
+    "mvp-contracts/contracts/ProductFunding.sol": "c8cf5b99386218a7fdc56736ca2143d17dbe51ab94745c8a7477f04600f78e94",
+    "mvp-contracts/contracts/ProductCatalog.sol": "61459dbafa31a1cebfbfb925c9f95e1cd6e730b4e3d1ab6fc653f46a8d22c6d4"
+  },
+  "files": {
+    "tests.json": "7c5cb2180e823e4006c7c16c40b7188e2d644c43de68f06d70827c7fe96162e8",
+    "proof.json": "1d76338a0ef18858501d0206a190c852591ce0f7578c605bcca5b660fa9438ed",
+    "lint.json": "9458f63bb1e6d823a9772f598b491447692a15d874e7274667ca89853ce0037e",
+    "ck.txt": "1cc968da7fe871edc6b74b602a9c1ff78d69eebf4f1ba08c2bc8e945c21079fe"
+  },
+  "cleanup": {
+    "2026-12-14T02-25-35-791Z-46096406": "cb503f8906e36759f7e4fbfaefdec7a11dd28322fd5ba76713e60ddbfd3e99d9",
+    "2026-12-14T02-23-48-678Z-a7a72129": "f82edeb632dbcda968d40837e0ae63ce169a29e8e75a22f5e38856494a2be9b4",
+    "2026-12-14T02-24-52-018Z-823253b2": "2c156f2a67f00498ba1d905847e3d1ee7bfcda3d3ceb498bc5f4bf0190c87178"
+  },
+  "negativeControl": "Temporary specification +1 to expected liability, accounting disagreement sat",
+  "node": {
+    "pass": 9,
+    "fail": 0,
+    "skipped": 1
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "slither": "0.11.6",
+  "z3": "4.12.6.0",
+  "sources": {
+    "ProductEscrowV4": {
+      "sha256": "0935195eab26901b9f58bb72abf5398732bc1344ecca320b0e7394a4614bee61",
+      "declaredFunctions": 26,
+      "declaredEvents": 7
+    },
+    "ProductFunding": {
+      "sha256": "c8cf5b99386218a7fdc56736ca2143d17dbe51ab94745c8a7477f04600f78e94",
+      "declaredFunctions": 6,
+      "declaredEvents": 1
+    },
+    "ProductCatalog": {
+      "sha256": "61459dbafa31a1cebfbfb925c9f95e1cd6e730b4e3d1ab6fc653f46a8d22c6d4",
+      "declaredFunctions": 18,
+      "declaredEvents": 5
+    }
+  },
+  "proofs": [
+    {
+      "method": "accounting",
+      "closed": null,
+      "fields": 15,
+      "rangeChecks": 20,
+      "domain": "sat",
+      "disagreement": "unsat"
+    },
+    {
+      "method": "getStoreAccounting",
+      "closed": false,
+      "fields": 15,
+      "rangeChecks": 24,
+      "domain": "sat",
+      "disagreement": "unsat"
+    },
+    {
+      "method": "getStoreAccounting",
+      "closed": true,
+      "fields": 15,
+      "rangeChecks": 32,
+      "domain": "sat",
+      "disagreement": "unsat"
+    },
+    {
+      "method": "getBatchAccounting",
+      "closed": false,
+      "fields": 10,
+      "rangeChecks": 10,
+      "domain": "sat",
+      "disagreement": "unsat"
+    },
+    {
+      "method": "getBatchAccounting",
+      "closed": true,
+      "fields": 10,
+      "rangeChecks": 16,
+      "domain": "sat",
+      "disagreement": "unsat"
+    }
+  ],
+  "bytecode": {
+    "bytes": 24015,
+    "sha256": "a086ff251e276719ca6af592c4bc3f23cd34def9184da72ccacca3f7ac6f9f7f"
+  },
+  "deployedBytecode": {
+    "bytes": 22547,
+    "sha256": "d61df478df8bc86a7fafdaab804b6b1f4cfd451a69fd9da94cdf8cab7b31552e"
+  }
+}
