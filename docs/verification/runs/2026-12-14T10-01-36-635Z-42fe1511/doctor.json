@@ -1,0 +1,25 @@
+{
+  "url": "http://127.0.0.1:54017/product-v2/index.html",
+  "rpcUrl": "http://127.0.0.1:54018",
+  "workdir": "/Users/mili/Documents/Monad/mf-closure-58b0b36/.local-product-acceptance/2026-12-14T10-01-36-635Z-42fe1511",
+  "accounts": {
+    "merchant": "0x9E943b9272b74F764bB2d2533DCF0827a1C3B2C9",
+    "donor": "0x25833926019bf7d85e1b947dB95d4290F62ee9E9",
+    "recipient": "0x812094212209712E9DAE64679EB3C116bEb9A0f2",
+    "platform": "0x9aF79Ee7a58358cC783eFed12425A81Ac9d3E1f4",
+    "verifier": "0xB41f97b4C440ad1208b52293F07E73Ee64dE3aBF"
+  },
+  "contractVersion": 4,
+  "contracts": {
+    "asset": "0x25796CF98d8166707C6d123Ccd06618b97D6a5b9",
+    "escrow": "0x91B68e669959dC2Cc64683f040B0e132019509E4"
+  },
+  "uiStatus": 200,
+  "catalogStatus": 200,
+  "chainId": 31337,
+  "servedBundleHash": "7bce334c544392626e4fb4844792bba0f2e2e2dc93bf877c97cb9a7fba931efa",
+  "status": {
+    "phase": "READY",
+    "workerError": null
+  }
+}
