@@ -1,3 +1,10 @@
+# 2026-12-14 · 主代码库同步审计成果与 Pstack 复验
+
+- [GitHub 独立分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213) 起点 c5df53a，测试与 Pstack 源码 138ddfeb2c01d5d5a8ec8b33bd6a8e868b361a8d。交付包 30 项与该提交逐字节相符，前两轮归档同时保留。下方各轮的“未提交”是当时状态。本次 [主仓库复验](docs/verification/2026-12-14-audit-sync.md) 与 [GitHub Actions](https://github.com/3956ray/MealForward/actions/runs/49215268786) 对应 6b70666941b31dee728aa67e068874e17c29b11c。产品与旧版登录任务均成功，CI 合约 134 项通过，六项摘要与本地一致。其后仅更新本交接。未合并、未部署，原 [PR #48](https://github.com/3956ray/MealForward/pull/48) 分支未动。
+- 本地 664 项全部通过，含前端 198、服务端 332、合约 134。F02–F05 按 [Pstack 合约步骤](.agents/skills/verify-mealforward/features/contracts.md) 复验，V4 到期、兼容停业与 V4 停业使用独立 PG17、Anvil 31337、合成钱包。三次清理后摘要相符。两店合计 26 TEST 等于原路退还 14、结算 7、有效券负债 5。账务读取五条条件证明、独立模型五项和负向对照结果见报告。未修改产品合约、服务逻辑或依赖。
+- 0c6adfc 在根目录与 pilot 的 vercel.json 中仅对上述分支关闭自动预览。三项 Vercel 部署 ID 推送前后相同，experience-sandbox 沿用旧失败。Render srv-dbjv7lnf3r2c73d7ri50 自动部署关闭，[线上入口](https://mealforward-product-v2-laodao.onrender.com/product-v2/index.html) 仍为 dep-dbmj0kmk1f9s73b5g3qg、e5aa6e0 live。公开配置 200，Monad Testnet 10143，V3 0x8718838C4B21519AEA83733DD9dC559B4cef7cae。公开统计首次读取标为过期，刷新后 complete、stale=false，累计 5 份、4 可领、1 已结算。未直接查询云端私有数据，未迁移或改权限。mf_product_v2_runtime 与 schema 见[基线](docs/verification/2026-12-13-repo-baseline.md)，当前实库授权和积压未验证。
+- 没有真实签名或公网交易。本轮未重验浏览器。后续单独验证永久停业浏览器路径、真实钱包，复核目标链成本、事件顺序与完整安全性。回看同步前检出 c5df53a，保留证据，不变更存量账务、不重发未知交易。
+
 # 2026-12-14 · V4 账务、随机测试与永久停业 HTTP
 
 - [3956ray/MealForward 工作分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213)，基线 c5df53a0374fd701408e48fc7f30becbdcfe8940，新增本地测试和验收代码尚未提交。[报告和限制](docs/verification/2026-12-14-v4-ledger.md) · [操作手册](.agents/skills/verify-mealforward/features/contracts.md)。合约及业务实现未改，未推送、合并、部署或操作实库。原 PR、V3 公网和旧 CI 记录沿用历史交接，未重新核实。
