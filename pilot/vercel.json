@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "codex/mealforward-v4-pstack-20261213": false
+    }
+  },
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
