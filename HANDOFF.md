@@ -1,3 +1,11 @@
+# 2026-12-14 · F06 钱包选择、签名确认与取消
+
+- [3956ray/MealForward 工作分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213) 从 58b0b36 开始。[钱包源码 bb8d117](https://github.com/3956ray/MealForward/commit/bb8d117f15e8e0d4ab78bf996937e6f4c4109e20) 与本地验收提交相同。891abb1941d3083a18ec05f9e4a3819046f3d6e6 增加 [F06 操作说明](.agents/skills/verify-mealforward/features/wallet-login.md) 与[证据](docs/verification/runs/2026-12-14T10-01-36-635Z-42fe1511/README.md)，后续只更新交接。未合并、未部署，未更改 [PR #48](https://github.com/3956ray/MealForward/pull/48)。
+- t1-intents/mvp-client 的 wallet-picker.jsx 和 product-network.mjs 显示品牌图标、名称和可用状态。仅有无法识别的注入钱包时保留通用入口。catalog-entry.jsx 让注入钱包先连接、核对账户，再主动签名。连接或签名等待时可以退出，旧结果不继续提交登录。外部钱包请求窗口仍需用户在扩展中拒绝。
+- 本地构建和前端 202 项通过。Chrome 验证 V4 支持者合成钱包的取消、关闭、Esc、切换、拒签重试、登录与退出，另检查静态英文弹窗。清理后 8 个文件摘要相符。[代码 CI](https://github.com/3956ray/MealForward/actions/runs/49261915849) 通过，合约 134 项，6 项摘要与本地一致。[含技能的 CI](https://github.com/3956ray/MealForward/actions/runs/49262430007) 两项任务也均通过。
+- Render srv-dbjv7lnf3r2c73d7ri50 自动部署关闭，[公网入口](https://mealforward-product-v2-laodao.onrender.com/product-v2/index.html) 仍为 dep-dbmj0kmk1f9s73b5g3qg、e5aa6e0 live，未包含本修复。Vercel 三个部署 ID 未变，experience-sandbox 旧失败仍在。配置 200，Monad Testnet 10143，V3 0x8718838C4B21519AEA83733DD9dC559B4cef7cae。公开统计两次读取均 stale=true，缓存 5 份、4 可领、1 已结算，不能视为实时账务。云端私有库未直接复查，项目、迁移和最小权限见[基线](docs/verification/2026-12-13-repo-baseline.md)，本次未改权限、数据或合约。
+- 本轮无用户签名或公网交易。后续如需真实扩展签名，先完成既有门禁再由用户操作。其他角色和永久停业退款不在本次验收内。复验用 `node .agents/skills/verify-mealforward/scripts/run.mjs preview-v4`。如需回退，仅撤销 bb8d117 的客户端变更并同步操作说明。保留证据，不重发未知交易。
+
 # 2026-12-14 · 主代码库同步审计成果与 Pstack 复验
 
 - [GitHub 独立分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-v4-pstack-20261213) 起点 c5df53a，测试与 Pstack 源码 138ddfeb2c01d5d5a8ec8b33bd6a8e868b361a8d。交付包 30 项与该提交逐字节相符，前两轮归档同时保留。下方各轮的“未提交”是当时状态。本次 [主仓库复验](docs/verification/2026-12-14-audit-sync.md) 与 [GitHub Actions](https://github.com/3956ray/MealForward/actions/runs/49215268786) 对应 6b70666941b31dee728aa67e068874e17c29b11c。产品与旧版登录任务均成功，CI 合约 134 项通过，六项摘要与本地一致。其后仅更新本交接。未合并、未部署，原 [PR #48](https://github.com/3956ray/MealForward/pull/48) 分支未动。
