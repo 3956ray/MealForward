@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "scope": "V4 real HTTP + PostgreSQL 17 + Anvil 31337; synthetic wallets, persistent runtime worker, local test assets only",
+  "checks": [
+    "real SIWE / private PG sessions for three synthetic identities",
+    "merchant registration, immutable publication and real catalog projection",
+    "exact token approval and three-portion funding over real HTTP/PG/chain",
+    "platform-gas Claim during today-rest and original-wallet voucher lookup",
+    "V4 actual PostgreSQL worker: at 180 days partial refund, protected valid voucher, HTTP order proof, no new claim, expiry refund and automatic settlement"
+  ],
+  "storeId": "a2c44635-42a2-4d0c-bf56-3a49ab06a2e7",
+  "mealId": "acceptance-meal-c04fdace-2961-4952-9b3e-69f436afaa98"
+}

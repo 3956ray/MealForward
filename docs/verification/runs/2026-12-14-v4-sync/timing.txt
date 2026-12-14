@@ -1,0 +1,7 @@
+    ├─ [0] VM::warp(1743562799 [1.743e9])
+    ├─ [0] VM::warp(1743562800 [1.743e9])
+    ├─ [0] VM::warp(1743562979 [1.743e9])
+    ├─ [0] VM::expectRevert(SettlementTooEarly())
+    │   └─ ← [Revert] SettlementTooEarly()
+    ├─ [0] VM::warp(1743562980 [1.743e9])
+    │   ├─ emit Settled(voucherId: [redacted], owner: [redacted], amount: 7000000 [7e6])

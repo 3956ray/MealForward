@@ -1,3 +1,5 @@
+2026-12-14 · [Main checkout rerun](../../../../docs/verification/2026-12-14-audit-sync.md) at 138ddfe. Three fresh isolated HTTP runs and 664 tests passed. Use the contract recipe to repeat. Permanent closure in the browser is still unverified.
+
 2026-12-14 · [V4 ledger checks](../../../../docs/verification/2026-12-14-v4-ledger.md). Foundry 134 passes including 14 V4 cases, 1,024 randomized inputs and 2,048 invariant steps. Five read-projection proofs passed under stated assumptions. V4 closure, V4 long-unused and compatibility HTTP all passed separately. V4 browser closure and independent security review remain open. Earlier snapshots below are historical.
 
 2026-12-14 · [V4 tools and evidence](../../../../docs/verification/runs/2026-12-14-tools/README.md). Slither confirmed code structure, policy constants and both V4 build pins. Halmos checked five properties of a separate arithmetic model. Both evidence classes supplement the earlier F02–F05 regression. Independent security review remains open.

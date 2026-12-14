@@ -1,0 +1,119 @@
+{
+  "verifiedSourceHead": "138ddfeb2c01d5d5a8ec8b33bd6a8e868b361a8d",
+  "testCounts": {
+    "ui": {
+      "tests": 198,
+      "pass": 198,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "service": {
+      "tests": 332,
+      "pass": 332,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "forge": {
+      "tests": 134,
+      "pass": 134,
+      "fail": 0,
+      "skipped": 0,
+      "seed": "0x1214"
+    }
+  },
+  "archivedMatches": {
+    "proof.json": "1d76338a0ef18858501d0206a190c852591ce0f7578c605bcca5b660fa9438ed",
+    "tests.json": "7c5cb2180e823e4006c7c16c40b7188e2d644c43de68f06d70827c7fe96162e8",
+    "lint.json": "9458f63bb1e6d823a9772f598b491447692a15d874e7274667ca89853ce0037e",
+    "ck.txt": "1cc968da7fe871edc6b74b602a9c1ff78d69eebf4f1ba08c2bc8e945c21079fe"
+  },
+  "runCleanup": {
+    "2026-12-14T04-44-42-334Z-392a19dc": "8ed8853d3b6e6e8f6ed32f3b57f4db4e8531ab30c0a2f2fcbdcc732d7ccc070a",
+    "2026-12-14T04-45-25-791Z-e9d70791": "1dfc775cad7359c0499e853eba8d6e2fd28544ce1027d45d77ad05b3e4eac042",
+    "2026-12-14T04-46-27-361Z-f2d01b45": "9a93ab7fdba0088ea5163ee70d2b7ae7cccb25ce00c3f5f6a56898e43e0dada3"
+  },
+  "modelChecks": {
+    "halmos": [
+      {
+        "name": "check_deadlines(uint64,uint64,uint64)",
+        "exitcode": 0,
+        "num_paths": [
+          12,
+          4,
+          0
+        ],
+        "num_models": 0,
+        "num_bounded_loops": 0
+      },
+      {
+        "name": "check_disposition(uint64,uint64,uint64,bool,bool,bool,bool)",
+        "exitcode": 0,
+        "num_paths": [
+          21,
+          13,
+          0
+        ],
+        "num_models": 0,
+        "num_bounded_loops": 0
+      },
+      {
+        "name": "check_partial_refund(uint64,uint64,uint64,uint64)",
+        "exitcode": 0,
+        "num_paths": [
+          14,
+          1,
+          0
+        ],
+        "num_models": 0,
+        "num_bounded_loops": 0
+      },
+      {
+        "name": "check_timing(uint64,uint64)",
+        "exitcode": 0,
+        "num_paths": [
+          6,
+          1,
+          0
+        ],
+        "num_models": 0,
+        "num_bounded_loops": 0
+      },
+      {
+        "name": "check_two_stores(uint64,uint64,uint64,uint64,uint64,uint64,uint64,uint64,uint64)",
+        "exitcode": 0,
+        "num_paths": [
+          27,
+          1,
+          0
+        ],
+        "num_models": 0,
+        "num_bounded_loops": 0
+      }
+    ],
+    "negative-control": [
+      {
+        "name": "check_timing(uint64,uint64)",
+        "exitcode": 1,
+        "num_paths": [
+          6,
+          0,
+          0
+        ],
+        "num_models": 1,
+        "num_bounded_loops": 0
+      }
+    ]
+  },
+  "checksRejected": [
+    "WAIT=181",
+    "expected liability +1",
+    "fuzz runs 255",
+    "1 invariant revert",
+    "wrong closure run"
+  ],
+  "evidenceScope": "Only local synthetic wallets, PG17 and Anvil 31337. No browser, live signing or public-chain verification."
+}

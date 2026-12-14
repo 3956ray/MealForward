@@ -1,0 +1,55 @@
+{
+  "escrowSHA256": {
+    "bytecode": "a086ff251e276719ca6af592c4bc3f23cd34def9184da72ccacca3f7ac6f9f7f",
+    "deployedBytecode": "d61df478df8bc86a7fafdaab804b6b1f4cfd451a69fd9da94cdf8cab7b31552e"
+  },
+  "slither": "0.11.6",
+  "solc": "0.8.28",
+  "sourceSHA256": {
+    "contracts/ProductCatalog.sol": "61459dbafa31a1cebfbfb925c9f95e1cd6e730b4e3d1ab6fc653f46a8d22c6d4",
+    "contracts/ProductFunding.sol": "c8cf5b99386218a7fdc56736ca2143d17dbe51ab94745c8a7477f04600f78e94",
+    "contracts/ProductEscrowV4.sol": "0935195eab26901b9f58bb72abf5398732bc1344ecca320b0e7394a4614bee61"
+  },
+  "constants": {
+    "UTC_OFFSET_MINUTES": 480,
+    "SETTLEMENT_DELAY": 180,
+    "UNUSED_REFUND_DELAY": 15552000,
+    "MAX_REFUND_UNITS": 50,
+    "DISPLAY_LIFETIME": 120
+  },
+  "contractVersion": 4,
+  "accountingFields": {
+    "Accounting": {
+      "fundedQuantity": "uint256",
+      "availableQuantity": "uint256",
+      "claimedQuantity": "uint256",
+      "handedOverQuantity": "uint256",
+      "settledQuantity": "uint256",
+      "fundedAmount": "uint256",
+      "availableAmount": "uint256",
+      "claimedAmount": "uint256",
+      "handedOverAmount": "uint256",
+      "settledAmount": "uint256",
+      "liability": "uint256",
+      "refundPendingQuantity": "uint256",
+      "refundPendingAmount": "uint256",
+      "refundedQuantity": "uint256",
+      "refundedAmount": "uint256"
+    },
+    "BatchAccounting": {
+      "claimedQuantity": "uint256",
+      "claimedAmount": "uint256",
+      "handedOverQuantity": "uint256",
+      "handedOverAmount": "uint256",
+      "settledQuantity": "uint256",
+      "settledAmount": "uint256",
+      "refundPendingQuantity": "uint256",
+      "refundPendingAmount": "uint256",
+      "refundedQuantity": "uint256",
+      "refundedAmount": "uint256"
+    }
+  },
+  "optimizedRuntimeBytes": 22547,
+  "compiledDefinitionsIncludingDependencies": 20,
+  "checks": "policy literals, inheritance, accounting schema, compilation size and both V4 pins"
+}
