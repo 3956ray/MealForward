@@ -145,3 +145,20 @@ html[lang="en-US"] .button{white-space:normal;text-align:center}
 .account-links .signed-wallet{display:grid;gap:4px;padding:10px 12px 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
 .signed-wallet strong{font:600 15px ui-monospace,monospace;color:var(--green)}
 .pickup-scan video{display:block;width:min(100%,380px);max-height:48vh;background:#19271e;border-radius:14px;margin:0 0 12px}
+
+/* Wallet selection and the separate signature review. */
+.modal-backdrop .wallet-choices{display:grid;gap:12px;margin:16px 0}
+.wallet-choices .wallet-choice{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 16px;margin:0;border:1px solid #cbd8cd;border-radius:16px;background:#fff;color:var(--green);text-align:left;font:inherit;font-size:18px;font-weight:650;min-height:68px;cursor:pointer}
+.wallet-choice>span{overflow-wrap:anywhere}
+.wallet-choice>svg:first-child{justify-self:center}
+.wallet-choice>small{font-weight:400;font-size:13px;color:#56665d}
+.wallet-choices .wallet-choice:disabled{background:transparent;cursor:default;opacity:.76}
+.wallet-choice:enabled:hover{background:#f0f6ef;border-color:#588467}
+.wallet-choice:focus-visible{outline:3px solid #387154;outline-offset:3px}
+.wallet-review{display:grid;gap:12px;margin:16px 0}
+.wallet-review strong{font-size:18px}
+.wallet-review code{font-size:16px}
+.wallet-review button,.modal-backdrop .wallet-cancel{width:100%;margin:0}
+.modal-backdrop .panel:has(.wallet-intro){max-width:480px}
+.modal-backdrop .wallet-intro{font-size:16px;line-height:1.55}
+.modal-backdrop .panel:has(.wallet-intro) .notice{font-size:14px;line-height:1.5}

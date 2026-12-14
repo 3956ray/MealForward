@@ -34,7 +34,11 @@ function fixture({capability=true,configuration={verified:true,profile:'monad-te
 }
 async function mount(f){localStorage.clear();document.body.innerHTML='<div id="test"></div>';root=createRoot(document.getElementById('test'));await act(async()=>{root.render(React.createElement(CatalogEntry,f));await tick();});}
 async function click(text){await act(async()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent===text);assert.ok(b,text);b.click();await tick();await tick();});}
-async function login(){await click('钱包登录');await click('测试钱包');}
+async function chooseAndSign(){
+ await click('测试钱包');
+ if([...document.querySelectorAll('button')].some(b=>b.textContent==='签名登录'))await click('签名登录');
+}
+async function login(){await click('钱包登录');await chooseAndSign();}
 async function clean(){await act(async()=>root.unmount());}
 test('non-true capability prevents wallet connection and signature',async()=>{
  for(const capability of [false,'false',1,null]){const f=fixture({capability});await mount(f);try{await login();assert.equal(f.connections,0);assert.equal(f.signatures,0);assert.ok(document.body.textContent.includes('新产品登录尚未接通'));}finally{await clean();}}
@@ -74,14 +78,14 @@ test('business switch keeps same-wallet authentication, discards old pending UI,
  await mount(f);try{await login();await click('我的支持');await click('查看原请求');assert.ok(document.body.textContent.includes('历史未决资助'));assert.ok(document.querySelector('[role=dialog]').textContent.includes('结果未确认')); const signatures=f.signatures,connections=f.connections;await changeTarget('v3');assert.equal(new URL(location.href).searchParams.get('target'),'v3');assert.equal(location.hash,'');assert.ok(document.body.textContent.includes('退出登录'));assert.ok(!document.body.textContent.includes('历史未决资助'));assert.equal(document.querySelector('[role=dialog]'),null);assert.equal(f.signatures,signatures);assert.equal(f.connections,connections);assert.equal(f.sends,0);assert.ok(requests.some(r=>r.p==='/me'&&r.target==='v3'));await click('我的支持');assert.ok(!document.body.textContent.includes('历史未决资助'));assert.equal(requests.filter(r=>r.method==='POST'&&!r.p.startsWith('/identity/')&&r.p!=='/auth/pre-session').length,0);}finally{await clean();window.history.replaceState(null,'','/');}
 });
 test('unqualified old voucher links select legacy while explicitly targeted links keep their version',async()=>{
- for(const [query,expected] of [['','legacy'],['?target=v3','v3']]){window.history.replaceState(null,'','/product-v2/index.html'+query+'#voucher=saved');const reads=[];const f=fixture({configuration:targetConfiguration,extra:(p,o)=>{if(p==='/me')return response({wallet:'0x1111111111111111111111111111111111111111',stores:[],targetId:o.headers['x-mf-product-target']});if(p==='/vouchers')return response({items:[]});if(p==='/vouchers/saved'){reads.push(o.headers['x-mf-product-target']);return response({error:'VOUCHER_NOT_FOUND'},404);}}});await mount(f);try{assert.equal(document.querySelector('select[aria-label="业务版本"]').value,expected);await click('登录查看餐券');await click('测试钱包');assert.deepEqual(reads,[expected]);assert.equal(f.signatures,1);assert.equal(f.sends,0);assert.ok(!document.querySelector('[aria-label="原餐券"]'));}finally{await clean();window.history.replaceState(null,'','/');}}
+ for(const [query,expected] of [['','legacy'],['?target=v3','v3']]){window.history.replaceState(null,'','/product-v2/index.html'+query+'#voucher=saved');const reads=[];const f=fixture({configuration:targetConfiguration,extra:(p,o)=>{if(p==='/me')return response({wallet:'0x1111111111111111111111111111111111111111',stores:[],targetId:o.headers['x-mf-product-target']});if(p==='/vouchers')return response({items:[]});if(p==='/vouchers/saved'){reads.push(o.headers['x-mf-product-target']);return response({error:'VOUCHER_NOT_FOUND'},404);}}});await mount(f);try{assert.equal(document.querySelector('select[aria-label="业务版本"]').value,expected);await click('登录查看餐券');await chooseAndSign();assert.deepEqual(reads,[expected]);assert.equal(f.signatures,1);assert.equal(f.sends,0);assert.ok(!document.querySelector('[aria-label="原餐券"]'));}finally{await clean();window.history.replaceState(null,'','/');}}
 });
 test('switching business ignores a late old-target private voucher response',async()=>{
- window.history.replaceState(null,'','/product-v2/index.html?target=legacy#voucher=saved');let finish;const f=fixture({configuration:targetConfiguration,extra:(p,o)=>{const target=o.headers['x-mf-product-target'];if(p==='/me')return response({wallet:'0x1111111111111111111111111111111111111111',stores:[],targetId:target});if(p==='/vouchers')return response({items:[]});if(p==='/vouchers/saved')return new Promise(r=>finish=r);}});await mount(f);try{await click('登录查看餐券');await click('测试钱包');assert.equal(typeof finish,'function');await changeTarget('v3');await act(async()=>{finish(response({id:'saved',name:'旧业务私密餐券',version:1,state:'ISSUED',expiresAt:Date.now()/1000+7200,windows:[[0,1440]]}));await tick();});assert.equal(location.hash,'');assert.ok(!document.body.textContent.includes('旧业务私密餐券'));assert.equal(document.querySelector('[aria-label="原餐券"]'),null);assert.equal(f.signatures,1);assert.equal(f.sends,0);}finally{await clean();window.history.replaceState(null,'','/');}
+ window.history.replaceState(null,'','/product-v2/index.html?target=legacy#voucher=saved');let finish;const f=fixture({configuration:targetConfiguration,extra:(p,o)=>{const target=o.headers['x-mf-product-target'];if(p==='/me')return response({wallet:'0x1111111111111111111111111111111111111111',stores:[],targetId:target});if(p==='/vouchers')return response({items:[]});if(p==='/vouchers/saved')return new Promise(r=>finish=r);}});await mount(f);try{await click('登录查看餐券');await chooseAndSign();assert.equal(typeof finish,'function');await changeTarget('v3');await act(async()=>{finish(response({id:'saved',name:'旧业务私密餐券',version:1,state:'ISSUED',expiresAt:Date.now()/1000+7200,windows:[[0,1440]]}));await tick();});assert.equal(location.hash,'');assert.ok(!document.body.textContent.includes('旧业务私密餐券'));assert.equal(document.querySelector('[aria-label="原餐券"]'),null);assert.equal(f.signatures,1);assert.equal(f.sends,0);}finally{await clean();window.history.replaceState(null,'','/');}
 });
 
 test('business switch immediately clears an existing private voucher and short display code',async()=>{
- window.history.replaceState(null,'','/product-v2/index.html?target=legacy#voucher=saved');const f=fixture({configuration:targetConfiguration,extra:(p,o)=>{if(p==='/me')return response({wallet:'0x1111111111111111111111111111111111111111',stores:[],targetId:o.headers['x-mf-product-target']});if(p==='/vouchers')return response({items:[]});if(p==='/vouchers/saved')return response({id:'saved',name:'旧业务私密餐券',version:1,state:'ISSUED',expiresAt:Date.now()/1000+7200,windows:[[0,1440]]});if(p==='/vouchers/saved/display')return response({code:'654321',expiresAt:Date.now()/1000+120});}});await mount(f);try{await click('登录查看餐券');await click('测试钱包');await click('生成短时取餐码');assert.ok(document.querySelector('[aria-label="短时取餐码"]').textContent.includes('654321'));await changeTarget('v3');assert.equal(document.querySelector('[aria-label="短时取餐码"]'),null);assert.equal(document.querySelector('[aria-label="原餐券"]'),null);assert.ok(!document.body.textContent.includes('654321'));assert.ok(document.body.textContent.includes('退出登录'));assert.equal(f.signatures,1);assert.equal(f.sends,0);}finally{await clean();window.history.replaceState(null,'','/');}
+ window.history.replaceState(null,'','/product-v2/index.html?target=legacy#voucher=saved');const f=fixture({configuration:targetConfiguration,extra:(p,o)=>{if(p==='/me')return response({wallet:'0x1111111111111111111111111111111111111111',stores:[],targetId:o.headers['x-mf-product-target']});if(p==='/vouchers')return response({items:[]});if(p==='/vouchers/saved')return response({id:'saved',name:'旧业务私密餐券',version:1,state:'ISSUED',expiresAt:Date.now()/1000+7200,windows:[[0,1440]]});if(p==='/vouchers/saved/display')return response({code:'654321',expiresAt:Date.now()/1000+120});}});await mount(f);try{await click('登录查看餐券');await chooseAndSign();await click('生成短时取餐码');assert.ok(document.querySelector('[aria-label="短时取餐码"]').textContent.includes('654321'));await changeTarget('v3');assert.equal(document.querySelector('[aria-label="短时取餐码"]'),null);assert.equal(document.querySelector('[aria-label="原餐券"]'),null);assert.ok(!document.body.textContent.includes('654321'));assert.ok(document.body.textContent.includes('退出登录'));assert.equal(f.signatures,1);assert.equal(f.sends,0);}finally{await clean();window.history.replaceState(null,'','/');}
 });
 
 test('header and footer show only the verified target network',async()=>{
@@ -125,6 +129,51 @@ test('a verified wallet is visible only until account change, with old session r
   assert.equal(f.sends,0);
  }finally{await clean();}
 });
+test('named wallet rows connect only the choice and require separate signature consent',async()=>{
+ const choices=[{id:'phantom',name:'Phantom'},{id:'fox',name:'MetaMask'}],selected=[];
+ let challenges=0;
+ const f=walletFixture({providers:()=>choices,select:id=>selected.push(id)},
+  {extra:path=>{if(path==='/identity/wallet/challenge')challenges++;}});
+ await mount(f);
+ try{
+  await click('钱包登录');
+  const rows=[...document.querySelectorAll('.wallet-choice')];
+  assert.deepEqual(rows.map(row=>row.textContent),['MetaMask','Phantom']);
+  for(const row of rows)assert.match(row.querySelector('img').src,/^data:image\/svg/);
+  await click('Phantom');
+  assert.equal(f.connections,1);assert.equal(f.signatures,0);assert.equal(challenges,0);
+  assert.match(document.querySelector('.wallet-review').textContent,/0x1111…1111/);
+  await click('更换钱包');await click('MetaMask');
+  assert.deepEqual(selected,['phantom','fox']);
+  assert.equal(challenges,0);assert.equal(f.signatures,0);
+  await click('签名登录');assert.equal(challenges,1);assert.equal(f.signatures,1);
+  assert.ok(document.querySelector('.signed-wallet'));
+ }finally{await clean();}
+});
+test('cancel and close both abandon outstanding connections and allow a new wallet',async()=>{
+ for(const dismiss of ['关闭','取消']){
+  let release;
+  const f=walletFixture({connect:()=>new Promise(resolve=>{release=resolve;})});
+  await mount(f);
+  try{
+   await click('钱包登录');await click('测试钱包');await click(dismiss);
+   assert.equal(document.querySelector('[role=dialog]'),null);
+   await click('钱包登录');
+   await act(async()=>{release({account:'0x'+'11'.repeat(20),chainId:10143});await tick();});
+   assert.equal(f.signatures,0);assert.ok(document.querySelector('.wallet-choice'));
+   assert.equal(document.querySelector('.wallet-review'),null);
+  }finally{await clean();}
+ }
+});
+test('account change invalidates the account review before signing',async()=>{
+ const f=fixture();await mount(f);
+ try{
+  await click('钱包登录');await click('测试钱包');
+  await act(async()=>{f.change();await tick();});
+  assert.equal(document.querySelector('.wallet-review'),null);assert.equal(f.signatures,0);
+  assert.match(document.body.textContent,/钱包已变化/);
+ }finally{await clean();}
+});
 test('closing the dialog discards a late signature without submitting login or touching a later attempt',async()=>{
  let release,posts=0,signs=0;
  const f=walletFixture({signMessage:async()=>++signs===1?new Promise(resolve=>{release=resolve;}):'synthetic'},
@@ -138,12 +187,12 @@ test('closing the dialog discards a late signature without submitting login or t
  }finally{await clean();}
 });
 test('a silent wallet change before or after SIWE submission cannot bind the returned account',async()=>{
- for(const mismatch of [1,2]){
+ for(const mismatch of [1,2,3]){
   let reads=0,posts=0;
   const f=walletFixture({inspect:async()=>({account:'0x'+(++reads===mismatch?'22':'11').repeat(20),chainId:10143})},
    {extra:path=>{if(path==='/identity/wallet/login')posts++;}});
   await mount(f);
-  try{await login();assert.equal(posts,mismatch-1);assert.equal(document.querySelector('.signed-wallet'),null);assert.match(document.body.textContent,/钱包已变化/);}
+  try{await login();assert.equal(posts,mismatch===3?1:0);assert.equal(document.querySelector('.signed-wallet'),null);assert.match(document.body.textContent,/钱包已变化/);}
   finally{await clean();}
  }
 });
@@ -153,7 +202,7 @@ test('signature rejection is safe to retry and does not reveal provider details'
  await mount(f);
  try{
   await login();assert.match(document.body.textContent,/已取消钱包/);assert.doesNotMatch(document.body.textContent,/provider details/);
-  await click('测试钱包');assert.ok(document.querySelector('.signed-wallet'));assert.equal(f.sends,0);
+  await chooseAndSign();assert.ok(document.querySelector('.signed-wallet'));assert.equal(f.sends,0);
  }finally{await clean();}
 });
 test('refresh refuses an unexpected replacement identity',async()=>{

@@ -35,7 +35,7 @@ export function createProductWallet({view = globalThis.window, configuration=nul
   function add(id,name,provider,rdns = null) {
     if (disposed || typeof provider?.request !== 'function') return;
     const duplicate = [...choices].find(([, entry]) => entry.provider === provider);
-    if (duplicate) { const entry = duplicate[1]; if (rdns) { entry.name=name; entry.rdns=rdns; } onDiscovery(); return; }
+    if (duplicate) { const entry = duplicate[1]; if (rdns || !entry.rdns) { entry.name=name; entry.rdns=rdns; } onDiscovery(); return; }
     const previous = choices.get(id); choices.set(id,{name,provider,rdns});
     if (selected === id && previous?.provider !== provider) {selection++;generation++;attach(provider)}
     if (selected === id && previous?.provider !== provider) onChange();
@@ -47,7 +47,25 @@ export function createProductWallet({view = globalThis.window, configuration=nul
   };
   view.addEventListener('eip6963:announceProvider',announce);
   if (view.ethereum) add('injected','浏览器钱包',view.ethereum);
+  if (view.phantom?.ethereum?.isPhantom) add('phantom-injected','Phantom',view.phantom.ethereum);
   view.dispatchEvent(new view.Event('eip6963:requestProvider'));
+  // Treat a named discovery as the specific choice, never as a reason to
+  // send requests to the browser's generic proxy instead.
+  function providers(){
+    const entries=[...choices].map(([id,{name,rdns,provider}])=>{
+      const domain=rdns?.toLowerCase();
+      const phantom=domain==='app.phantom'||domain==='com.phantom'||/^phantom$/i.test(name);
+      const meta=domain==='io.metamask'||/^metamask$/i.test(name);
+      const fallback=id==='injected'&&!domain&&name==='浏览器钱包';
+      if(phantom||fallback&&provider.isPhantom)name='Phantom';
+      else if(meta||fallback&&provider.isMetaMask)name='MetaMask';
+      return {id,name,rdns,fallback};
+    });
+    const named=entries.filter(p=>!p.fallback);
+    return entries.filter(p=>!p.fallback||!named.length||
+      (p.name==='Phantom'||p.name==='MetaMask')&&!named.some(other=>other.name===p.name))
+      .map(({id,name,rdns})=>({id,name,rdns}));
+  }
   function current() {if(disposed)fail('DISPOSED');return choices.get(selected)?.provider || fail('SELECT_PROVIDER')}
   function stable(provider,revision) {if(disposed || generation !== revision || current() !== provider)fail('CONTEXT_CHANGED')}
   async function observe(provider,revision) {
@@ -81,7 +99,7 @@ export function createProductWallet({view = globalThis.window, configuration=nul
   return Object.freeze({
     configure(next){if(disposed)fail('DISPOSED');const accepted=validateProductConfiguration(next,view?.location?.origin);const changedTarget=!configured||['profile','chainId','asset','escrow','redemptionAuthority'].some(k=>configured[k]!==accepted[k]);configured=accepted;if(changedTarget)changed();return configured;},
     registerExternal(provider){if(typeof provider?.request!=='function')fail('SELECT_PROVIDER');const existing=[...choices].find(([,entry])=>entry.provider===provider);if(existing)return existing[0];const id='external-ui';add(id,'已连接的钱包',provider);return id;},
-    providers:()=>[...choices].map(([id,{name,rdns}])=>({id,name,rdns})),
+    providers,
     select(id){if(!choices.has(id))fail('SELECT_PROVIDER');selected=id;selection++;generation++;attach(current());onChange()},
     inspect(){return observe(current(),generation)},
     async connect(){

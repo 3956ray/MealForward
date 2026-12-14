@@ -62,3 +62,21 @@ test('external UI provider registration is passive and forwards identity invalid
  assert.equal((await f.wallet.inspect()).account,owner);const before=f.changes;events.get('accountsChanged')([other]);assert.equal(f.changes,before+1);
  f.wallet.dispose();assert.equal(events.size,0);assert.deepEqual(calls,['eth_accounts','eth_chainId']);
 });
+
+test('named discovery removes the proxy and binds the selected extension, regardless of order',async()=>{
+ const view=new EventTarget(),calls=[];
+ function provider(label){return {request:async({method})=>{calls.push(label);return method==='eth_accounts'?[owner]:'0x279f';}};}
+ Object.assign(view,{Event,ethereum:provider('generic')});
+ const wallet=createProductWallet({view});
+ try{
+  for(const [name,rdns] of [['Phantom','app.phantom'],['MetaMask','io.metamask']]){
+   const e=new Event('eip6963:announceProvider');
+   e.detail={info:{name,rdns,uuid:name},provider:provider(name)};
+   view.dispatchEvent(e);
+  }
+  assert.deepEqual(calls,[]);
+  assert.deepEqual(wallet.providers().map(p=>p.name),['Phantom','MetaMask']);
+  wallet.select('MetaMask');await wallet.inspect();
+  assert.deepEqual(calls,['MetaMask','MetaMask']);
+ }finally{wallet.dispose();}
+});

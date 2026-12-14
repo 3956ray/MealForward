@@ -609,5 +609,10 @@
   "对准取餐二维码": "Point at the pickup QR code",
   "无法使用相机，请允许相机权限或手动输入六位码。": "Camera unavailable. Allow camera access or enter the six digits manually.",
   "不是六位取餐码，请重新扫码或手动输入。": "Not a six-digit pickup code. Scan again or enter the code manually.",
-  "钱包登录未完成，请检查连接后重试。": "Sign-in failed. Check your wallet connection and try again."
+  "钱包登录未完成，请检查连接后重试。": "Sign-in failed. Check your wallet connection and try again.",
+  "未检测到": "Not detected",
+  "签名登录": "Sign in with signature",
+  "连接成功，请核对登录账户。": "Connected. Check the account before signing in.",
+  "选择钱包后只会请求连接。核对账户后再签名登录。": "Choose a wallet to connect. Review your account before signing in.",
+  "取消后，若钱包窗口仍打开，请在钱包中拒绝请求。": "If the wallet window stays open after you cancel, reject the request there."
 }
