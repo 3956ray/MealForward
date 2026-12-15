@@ -2,7 +2,7 @@
 
 一家厨房发布餐品，支持者预付餐费，领取者到店出示餐券。商家核验并交餐后，平台按合约规则结算。
 
-[打开公开站点](https://mealforward-product-v2-laodao.onrender.com/product-v2/index.html#stores) · [当前交接](HANDOFF.md) · [功能地图](.agents/skills/verify-mealforward/features/README.md) · [GitHub Actions](https://github.com/3956ray/MealForward/actions/workflows/mealforward-product-v2.yml)
+[打开公开站点](https://mealforward-product-v2-laodao.onrender.com/product-v2/index.html#stores) · [当前交接](HANDOFF.md) · [功能地图](.agents/skills/verify-mealforward/features/README.md) · [整理验收](docs/verification/2026-12-15-main.md) · [GitHub Actions](https://github.com/3956ray/MealForward/actions/workflows/mealforward-product-v2.yml)
 
 | 版本 | 用途 |
 | --- | --- |
@@ -38,6 +38,8 @@ node .agents/skills/verify-mealforward/scripts/run.mjs verify
 ```
 
 服务端测试前设置 `MEALFORWARD_RUN_LOCAL_ACCEPTANCE=1 MEALFORWARD_RUN_LOCAL_SEED=1 MEALFORWARD_RUN_LOCAL_NONCE=1` 可一并跑隔离全栈、种子数据与 nonce 用例。两个 npm 测试入口会先生成相应的静态文件。CI 在单独的临时 PostgreSQL 实例中运行旧登录、账本和报价用例。浏览器验收、HTTP 验收、本人真实钱包签名分别记录。
+
+旧版可选浏览器脚本通过 `PLAYWRIGHT_MODULE` 指定外部 Playwright 模块，默认解析 `playwright`。项目包不包含该浏览器依赖。Agent 浏览器操作以 [Pstack 验收规则](.agents/skills/verify-mealforward/SKILL.md) 为准。
 
 ## 代码导航
 

@@ -1,8 +1,14 @@
 # MealForward 交接 · 2026-12-15
 
-当前仓库 [3956ray/MealForward](https://github.com/3956ray/MealForward/tree/main)。将开发基线 3aecdb4 整理到 main，正在验收。GitHub 推送和本次 CI 结果待核对。版本、测试步骤与归档见 [README](README.md)。
+[3956ray/MealForward · 默认分支 main](https://github.com/3956ray/MealForward/tree/main) 已从 83ccc99 快进到 [整理提交 02079677a5a7b557ac3b10db6ce62117cd62b89f](https://github.com/3956ray/MealForward/commit/02079677a5a7b557ac3b10db6ce62117cd62b89f)。本次记录所在的后续提交仅更新交接和验收文档。[最新提交](https://github.com/3956ray/MealForward/commits/main/) 可查，检出后运行 `git rev-parse HEAD`。未修改发布分支、旧开发分支或 PR #48。
 
-## 公开环境
+## 本轮验收与环境
+
+- [GitHub Actions #49500609665](https://github.com/3956ray/MealForward/actions/runs/49500609665) 在 0207967 上三个任务全部通过。本地 134 项合约、346 项服务和兼容性、202 项前端测试全部通过。V4 长期退款、V4 永久停业、兼容版三角色 HTTP 验收与清理结果见 [Pstack 报告](docs/verification/2026-12-15-main.md)。没有新一轮浏览器验收、真人签名或公网交易。
+- 推送后只读复核 Render 仍在线，自动部署关闭，部署 ID 和应用提交与下方一致。关联的三个 Vercel 项目最新部署 ID 未变化。Supabase schema 1，revision 35218，pending、delayed、unresolved 全为 0，lowBalance、backlogAlert 均为 false。运行角色无 state 删除或 schema 创建权限。此次没有部署、迁移或改线上数据。
+- [README](README.md) 提供安装、构建、预览、测试和恢复入口。新工作从 main 创建分支，避免将旧发布分支直接覆盖到主线。
+
+## 既有 V3 发布记录 · 2026-12-15 上午
 
 - [公网入口](https://mealforward-product-v2-laodao.onrender.com/product-v2/index.html) 北京时间 09:35:21 上线。LaoDao 的 [Render 服务](https://dashboard.render.com/web/srv-dbjv7lnf3r2c73d7ri50) 部署 dep-dcg9i3cs728c73c96h60，自动部署仍关闭。发布分支 [codex/mealforward-product-mvp-20261031](https://github.com/3956ray/MealForward/tree/codex/mealforward-product-mvp-20261031)，[应用提交 d575657f1650197e0ad993117c7496c75e243cdc](https://github.com/3956ray/MealForward/commit/d575657f1650197e0ad993117c7496c75e243cdc)，[PR #48](https://github.com/3956ray/MealForward/pull/48) 未合并。codex/mealforward-v4-pstack-20261213 以 5488f23 为开发基线，V4 未上线。
 - 将 bb8d117 的钱包选择、显式签名、取消和账户核对相关改动移到发布分支，保留原 V3 server-entry、V2 历史目标和交易逻辑。两份 npm 锁文件统一到 ws 8.23.2，生产依赖审计均为零。构建用 npm run build:catalog --prefix t1-intents/mvp-client，本地 MF_TEST_LOCAL_PROVIDER=1 npm test --prefix t1-intents/mvp-client 共 193 项通过。[GitHub Actions](https://github.com/3956ray/MealForward/actions/runs/49438914057) candidate 与 legacy-auth 成功。推送自动触发的 Vercel 预览中 mealforward、real-testnet-pilot 成功，experience-sandbox 的 node build-experience-preview.mjs 退出 1。三个均为预览，与本次 Render 服务独立。
