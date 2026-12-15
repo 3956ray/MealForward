@@ -1,6 +1,6 @@
 # Environment investigation — 2026-11-11
 
-Repository: `/Users/mili/Documents/Developer/mealforward-phase6-release`; investigated HEAD `4285f31fae93e6dbc35d0a44f47e174c48cbcb6e`. Desktop cwd `/Users/mili/Documents/Monad` is not the application checkout.
+Run from the root of your main checkout. This historical investigation started at `4285f31fae93e6dbc35d0a44f47e174c48cbcb6e`. See [HANDOFF.md](../../../../HANDOFF.md) for current deployment and verification status.
 
 ## Entrypoints and tools
 

@@ -1,7 +1,7 @@
 /** Real local HTTP + PostgreSQL + Anvil browser acceptance. No route/RPC mocks. */
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'/Users/mili/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs');
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const url=process.env.MF_ACCEPTANCE_URL||'http://127.0.0.1:49664/product-v2/index.html';
 assert.match(new URL(url).origin,/^http:\/\/127\.0\.0\.1:\d+$/);
 const output=process.env.MF_ACCEPTANCE_OUTPUT||'/tmp/mealforward-real-browser-acceptance';await mkdir(output,{recursive:true});

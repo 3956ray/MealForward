@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {Interface} from 'ethers';
-const {chromium}=await import('/Users/mili/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs');
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base='http://127.0.0.1:55219',url=base+'/product-v2/index.html',rpc='http://127.0.0.1:55220',output='/tmp/mealforward-real-browser-cancellation';await mkdir(output,{recursive:true});
 const token=new Interface(['function balanceOf(address) view returns(uint256)']);
 let browser,page,stage='start',role,configuration,declineNextSend=false,declined=0,dialogs=0,tokenBefore,tokenAfter,donorNonceBefore,donorNonceAfter,merchantNonceBefore,merchantNonceAfter,shortCode;

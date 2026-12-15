@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {Interface} from 'ethers';
 import {fundingInterface} from '../../product-v2/funding-wire.mjs';
-const {chromium}=await import('/Users/mili/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs');
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base='http://127.0.0.1:51117',url=base+'/product-v2/index.html',rpc='http://127.0.0.1:51118',output='/tmp/mealforward-real-browser-recovery';await mkdir(output,{recursive:true});
 const selector=fundingInterface.getFunction('fund').selector,token=new Interface(['function balanceOf(address) view returns(uint256)']);
 let stage='start',browser,page,configuration,wallet,intentId,originalHash,injected=false,fundRequests=0,realFundForwards=0,dialogs=0,beforeBalance,afterBalance,hashPosts=0,catalogFailures=0,serverUnknownWithoutHash=false,journalUnknownWithoutHash=false;

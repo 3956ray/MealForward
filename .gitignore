@@ -1,32 +1,22 @@
 node_modules/
 dist/
-data/
-__pycache__/
-*.pyc
+out/
+cache/
 .DS_Store
-playwright-report/
-test-results/
-evidence/
 .env
 .env.*
 !.env.example
-out/
-cache/
+*.log
 **/supabase/.temp/
+playwright-report/
+test-results/
 .localchain/
-wallet-harness/dist/
-.venv/
 .localbackend/
-dist-dynamic/
-
-# CP24 isolated harness build/runtime helpers
-.venv
-local-e2e-harness/dist/
-t1-intents/public/product-v2/
-
-# CP30-C0 bounded, non-secret verification artifacts only
-!cp30-contracts/evidence/
-!cp30-contracts/evidence/**
-
-# Isolated new-product acceptance databases and process state
 .local-product-acceptance/
+t1-intents/public/product-v2/
+t1-intents/public/mvp/
+data/
+*.sqlite*
+*.db
+*.pem
+*.key

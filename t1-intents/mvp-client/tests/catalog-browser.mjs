@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'/Users/mili/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs');
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root=new URL('../',import.meta.url),directory=await mkdtemp(join(tmpdir(),'mealforward-product-browser-'));
 const output=join(directory,'ui.mjs');
 const source=`import React,{useState} from 'react';import{createRoot}from'react-dom/client';import{CatalogProduct}from'./catalog-product.jsx';
@@ -16,7 +16,7 @@ async function api(path,options={}){requests.push({path,...options});window.__re
 function App(){const[session,setSession]=useState(owner);return <CatalogProduct api={api} session={session} onLogin={()=>setSession(owner)} onLogout={()=>setSession(null)}/>;}createRoot(document.getElementById('root')).render(<App/>);`;
 await build({stdin:{contents:source,resolveDir:root.pathname,loader:'jsx'},outfile:output,bundle:true,format:'esm',define:{'process.env.NODE_ENV':'"production"'}});
 const resources={'/ui.mjs':['text/javascript',await readFile(output)],'/catalog.css':['text/css',await readFile(new URL('catalog.css',root))],'/source.css':['text/css',await readFile(new URL('source.css',root))],'/product.css':['text/css',await readFile(new URL('product.css',root))]};
-for(const name of ['hero-meal.jpg','bowl.jpg'])resources['/assets/'+name]=['image/jpeg',await readFile(new URL('../../sites-frontend/dist/assets/'+name,root))];
+for(const name of ['hero-meal.jpg','bowl.jpg'])resources['/assets/'+name]=['image/jpeg',await readFile(new URL('./assets/'+name,root))];
 const server=createServer((req,res)=>{const resource=resources[req.url];res.writeHead(200,{'content-type':resource?.[0]||'text/html'});res.end(resource?.[1]||'<html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/source.css"><link rel="stylesheet" href="/product.css"><link rel="stylesheet" href="/catalog.css"><div id="root"></div><script type="module" src="/ui.mjs"></script></html>');});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
 let browser;const errors=[],results=[];

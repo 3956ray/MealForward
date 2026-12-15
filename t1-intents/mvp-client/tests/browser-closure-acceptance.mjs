@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {Interface,id,zeroPadValue} from 'ethers';
-const {chromium}=await import('/Users/mili/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs');
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const url=process.env.MF_CLOSURE_URL||'http://127.0.0.1:51117/product-v2/index.html',rpc=process.env.MF_CLOSURE_RPC||'http://127.0.0.1:51118',output='/tmp/mealforward-real-browser-closure';
 for(const x of [url,rpc])assert.match(new URL(x).origin,/^http:\/\/127\.0\.0\.1:\d+$/);await mkdir(output,{recursive:true});
 const events=[],errors=[],wallets={};let stage='start',dialogs=0,role,configuration,browser,page,firstLink,firstBalance,refundedBalance,cooldownAfterClosure,claims=0;

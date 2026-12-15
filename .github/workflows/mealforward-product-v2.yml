@@ -1,17 +1,16 @@
 name: MealForward product MVP candidate
 on:
+  pull_request:
+    branches: [main]
   push:
     branches:
+      - main
       - codex/mealforward-product-mvp-20261031
       - codex/mealforward-v4-pstack-20261213
     paths:
       - 'mvp-contracts/**'
-      - 't1-intents/product-v2/**'
-      - 't1-intents/product-v3/**'
+      - 't1-intents/**'
       - '.agents/skills/verify-mealforward/**'
-      - 't1-intents/mvp-client/**'
-      - 't1-intents/auth/**'
-      - 't1-intents/package*.json'
       - '.github/workflows/mealforward-product-v2.yml'
   workflow_dispatch:
 permissions:
@@ -55,9 +54,8 @@ jobs:
       # product-v2/v3-entrypoints.test.mjs already imports the V3 tests.
       - name: Service, wallet, UI and legacy compatibility
         run: |
-          node --test --test-concurrency=1 t1-intents/product-v2/*.test.mjs t1-intents/mvp-runtime.test.mjs t1-intents/mvp/http.test.mjs
+          npm test --prefix t1-intents
           npm test --prefix t1-intents/mvp-client
-          npm run build:catalog --prefix t1-intents/mvp-client
       - name: Real isolated chain integration
         run: |
           node t1-intents/product-v2/adapter-local.ci.mjs
@@ -90,3 +88,31 @@ jobs:
           node-version: '22'
       - run: npm ci --prefix t1-intents --ignore-scripts --no-audit --no-fund
       - run: node --test t1-intents/http-auth.test.mjs
+
+  legacy-intents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17.11
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: t1c-disposable-only
+          POSTGRES_DB: mf_t1c_disposable_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mf_t1c_disposable_ci"
+          --health-interval 2s --health-timeout 2s --health-retries 30
+    env:
+      MF_T1C_DISPOSABLE_ONLY: ack-fresh-t1c-postgres17
+      MF_T1D_DISPOSABLE_ONLY: ack-ephemeral-quote-key
+      DATABASE_URL: postgres://postgres:t1c-disposable-only@127.0.0.1:5432/mf_t1c_disposable_ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix t1-intents --ignore-scripts --no-audit --no-fund
+      - run: node --test --test-concurrency=1 t1-intents/core.test.mjs t1-intents/quote-protocol.test.mjs

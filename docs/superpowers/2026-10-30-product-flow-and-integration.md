@@ -13,7 +13,7 @@
 | 实现 | 可核验依据 | 已有能力 | 不应据此声称的能力 |
 |---|---|---|---|
 | 原 Three Stores Site v8 | Sites 保存版本 8；源码 `e412ae14d6b92453634a0036f9aac986dcc821ac`；本地只读参考 `/tmp/mealforward-three-stores-reference` | 首页、三厨房、多餐品、资助、领取、验券、交餐、结算、退款、历史及异常恢复的模拟链路 | 无真实身份、支付、数据库、生产私密链接或真实 NFT 铸造 |
-| 后续完整前端及旧后台适配 | [前端控制器](../../sites-frontend/dist/app.js)、[接口适配](../../sites-frontend/dist/live-api.mjs)、[旧后台入口](../../cp30-backend/src/c1/application.py)、[业务网关](../../cp30-backend/src/c1/live_gateway.py) | `LIVE_MODE=true`；已有注册、登录、目录、草稿发布、资助、领取、历史、验券、结算接口与测试 | 代码存在和模拟接口测试通过，不证明这些能力已部署或符合最新规则；不直接启动或恢复旧 CP30 运行环境 |
+| 后续完整前端及旧后台适配 | [前端控制器](https://github.com/3956ray/MealForward/blob/3aecdb492adee069285707019d0621d521ec7c71/sites-frontend/dist/app.js)、[接口适配](https://github.com/3956ray/MealForward/blob/3aecdb492adee069285707019d0621d521ec7c71/sites-frontend/dist/live-api.mjs)、[旧后台入口](https://github.com/3956ray/MealForward/blob/3aecdb492adee069285707019d0621d521ec7c71/cp30-backend/src/c1/application.py)、[业务网关](https://github.com/3956ray/MealForward/blob/3aecdb492adee069285707019d0621d521ec7c71/cp30-backend/src/c1/live_gateway.py) | `LIVE_MODE=true`；已有注册、登录、目录、草稿发布、资助、领取、历史、验券、结算接口与测试 | 代码存在和模拟接口测试通过，不证明这些能力已部署或符合最新规则；不直接启动或恢复旧 CP30 运行环境 |
 | 当前钱包测试版 | [产品入口](../../t1-intents/mvp-client/product.jsx)、[业务服务](../../t1-intents/mvp/service.mjs)、[接口说明](../../t1-intents/mvp/API.md)、[测试合约](../../mvp-contracts/contracts/MvpStoreEscrow.sol) | 单商家、固定角色及 7 测试 USDC、单份串行流程；交接记录载明两笔真实钱包闭环已验收 | 批量库存、任意钱包资助与 Claim、多笔并行和全角色历史尚未完整承接 |
 
 仓库核对基线：`3956ray/MealForward`，分支 `codex/mealforward-t1f-phase6-release-review-20261026`，本地 HEAD `1cddea335ea0de2b425af3d4af9e3721ff2604ba`。开始本轮时 `HANDOFF.md` 已有未提交内容，本轮保留它。
@@ -158,7 +158,7 @@
 
 ## 4. 页面动作到接口和链上证据的映射
 
-下表接口是仓库已有后续完整模式的调用/路由，不是宣称当前 Render MVP 已提供它们。前端依据 [live-api.mjs](../../sites-frontend/dist/live-api.mjs)；后端路由依据 [application.py](../../cp30-backend/src/c1/application.py) 与 [live_gateway.py](../../cp30-backend/src/c1/live_gateway.py)。同格中未写全 `/v1` 的路径是相应资源的子路径，正式接口规格必须展开；启动连接检查使用 `GET /v1/connection`、`GET /v1/identity/setup`，只读取能力，不触发业务。
+下表接口是仓库已有后续完整模式的调用/路由，不是宣称当前 Render MVP 已提供它们。前端依据 [live-api.mjs](https://github.com/3956ray/MealForward/blob/3aecdb492adee069285707019d0621d521ec7c71/sites-frontend/dist/live-api.mjs)；后端路由依据 [application.py](https://github.com/3956ray/MealForward/blob/3aecdb492adee069285707019d0621d521ec7c71/cp30-backend/src/c1/application.py) 与 [live_gateway.py](https://github.com/3956ray/MealForward/blob/3aecdb492adee069285707019d0621d521ec7c71/cp30-backend/src/c1/live_gateway.py)。同格中未写全 `/v1` 的路径是相应资源的子路径，正式接口规格必须展开；启动连接检查使用 `GET /v1/connection`、`GET /v1/identity/setup`，只读取能力，不触发业务。
 
 | 页面动作 | 后续完整模式已有接口 | 状态/成功证据 | 接入判断 |
 |---|---|---|---|
