@@ -11,7 +11,7 @@ const button=name=>page.getByRole('button',{name,exact:true});
 async function click(name){if(name==='刷新目录'&&!await button(name).count())await button('厨房与餐品').click();if(name==='验券与结算'&&!await button(name).count())await button('商家工作台').click();if(name==='厨房设置'&&!await button(name).count()){await page.getByRole('link',{name:'开设厨房',exact:true}).click();return;}await button(name).click();}
 async function waitText(text){await page.getByText(text,{exact:false}).first().waitFor({timeout:20000});}
 async function settle(readButton,success,scope=page){for(let i=0;i<45;i++){if((await scope.textContent()).includes(success))return;const b=scope.getByRole('button',{name:readButton,exact:true});if(await b.count()&&await b.isEnabled())await b.click();await page.waitForTimeout(1000);}throw Error('STATE_NOT_REACHED:'+success);}
-async function login(role){if(await button('退出登录').count())await click('退出登录');await page.getByLabel('选择本地测试身份').selectOption(role);await click('钱包登录');await click('本地测试钱包（非MetaMask）');await button('退出登录').waitFor({timeout:20000});}
+async function login(role){if(await button('退出登录').count())await click('退出登录');await page.getByLabel('选择本地测试身份').selectOption(role);await click('钱包登录');await click('本地测试钱包（非MetaMask）');await click('签名登录');await button('退出登录').waitFor({timeout:20000});}
 async function capture(name){await page.screenshot({path:output+'/'+name+'.png',fullPage:true,mask:[page.locator('[aria-label="短时取餐码"]'),page.locator('input[readonly]')]});}
 async function viewport(width){await page.setViewportSize({width,height:950});await page.waitForTimeout(100);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'viewport overflow '+width);}
 try{

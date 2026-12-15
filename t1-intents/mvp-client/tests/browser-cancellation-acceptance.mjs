@@ -11,7 +11,7 @@ async function read(method,params){assert.ok(['eth_call','eth_getTransactionCoun
 async function balance(account,block='finalized'){return token.decodeFunctionResult('balanceOf',await read('eth_call',[{to:configuration.asset,data:token.encodeFunctionData('balanceOf',[account])},block]))[0];}
 const nonce=account=>read('eth_getTransactionCount',[account,'finalized']).then(BigInt);
 const button=(name,scope=page)=>scope.getByRole('button',{name,exact:true}),click=(name,scope=page)=>button(name,scope).click();
-async function login(next){if(await button('退出登录').count())await click('退出登录');role=next;await page.getByLabel('选择本地测试身份').selectOption(next);await click('钱包登录');await click('本地测试钱包（非MetaMask）');await button('退出登录').waitFor();}
+async function login(next){if(await button('退出登录').count())await click('退出登录');role=next;await page.getByLabel('选择本地测试身份').selectOption(next);await click('钱包登录');await click('本地测试钱包（非MetaMask）');await click('签名登录');await button('退出登录').waitFor();}
 async function screenshot(name){await page.screenshot({path:output+'/'+name+'.png',fullPage:true,mask:[page.locator('input[readonly]'),page.locator('[aria-label="短时取餐码"]'),page.locator('[aria-label="六位短时取餐码"]')]});}
 async function settle(success,query,scope=page.getByRole('dialog'),limit=50){for(let i=0;i<limit;i++){if((await scope.textContent()).includes(success))return;const b=button(query,scope);if(await b.count()&&await b.isEnabled())await b.click();await page.waitForTimeout(1000);if(i&&i%30===0)console.log('WAIT '+stage+' '+i+'s');}throw Error('STATE_NOT_REACHED:'+success);}
 const meal=()=>page.locator('article.store-card').filter({has:page.getByRole('heading',{name:'暖心家常饭',exact:true})});

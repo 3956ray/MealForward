@@ -13,7 +13,7 @@ async function readRpc(method,params){assert.ok(['eth_call','eth_getTransactionR
 async function balance(){return token.decodeFunctionResult('balanceOf',await readRpc('eth_call',[{to:configuration.asset,data:token.encodeFunctionData('balanceOf',[wallet])},'finalized']))[0];}
 const button=(name,scope=page)=>scope.getByRole('button',{name,exact:true});async function click(name,scope=page){await button(name,scope).click();}
 async function settle(success,scope=page.getByRole('dialog')){for(let i=0;i<45;i++){if((await scope.textContent()).includes(success))return;const b=button('查询原请求',scope);if(await b.count()&&await b.isEnabled())await b.click();await page.waitForTimeout(1000);}throw Error('STATE_NOT_REACHED:'+success);}
-async function login(){await page.getByLabel('选择本地测试身份').selectOption('donor');await click('钱包登录');await click('本地测试钱包（非MetaMask）');await button('退出登录').waitFor({timeout:20000});}
+async function login(){await page.getByLabel('选择本地测试身份').selectOption('donor');await click('钱包登录');await click('本地测试钱包（非MetaMask）');await click('签名登录');await button('退出登录').waitFor({timeout:20000});}
 async function capture(name){await page.screenshot({path:output+'/'+name+'.png',fullPage:true,mask:[page.locator('[aria-label="短时取餐码"]'),page.locator('input[readonly]')]});}
 try{
  browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});const context=await browser.newContext({viewport:{width:1440,height:950}});page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));page.on('dialog',async d=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/本地测试/);dialogs++;await d.accept();});
