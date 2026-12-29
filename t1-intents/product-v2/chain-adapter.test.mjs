@@ -118,6 +118,19 @@ test('refund list rejects a mined but unreconciled batch and uses one DB snapsho
  const g=fixture();g.funded();const good=structuredClone(g.state()),bad=structuredClone(good);delete bad.intents.fund;let reads=0;g.store.read=async()=>structuredClone(++reads===1?bad:good);
  await assert.rejects(g.chain.refundableBatches('kitchen',OWNER),e=>e.code==='CHAIN_STORE_SYNC_PENDING');assert.equal(reads,1);
 });
+test('only a finalized claim revert exposes a block time for the pickup check',async()=>{
+ const f=fixture();f.funded();const intent={id:'pending',state:'QUEUED',wallet:RECIPIENT,storeId:'kitchen',mealId:'meal',batchId:BATCH,unitIndex:'0',version:1,termsHash:TH,expectedGeneration:1,windows:[[660,840],[1020,1260]]};
+ const packet=await f.chain.signClaim(intent),signed=Transaction.from(packet.raw);Object.assign(intent,{state:'SEND_UNKNOWN',packet:packet.raw,txHash:packet.hash});
+ f.chainState.tx={hash:packet.hash,from:signed.from,to:E,chainId:31337n,nonce:signed.nonce,value:0n,data:signed.data};
+ const waiting=await f.chain.verifyClaim(intent);
+ assert.equal(waiting.finalized,false);assert.equal(waiting.blockTime,undefined);
+ f.chainState.receipt={hash:packet.hash,from:signed.from,to:E,blockNumber:11,blockHash:BH,status:0,logs:[]};
+ const pending=await f.chain.verifyClaim(intent);
+ assert.equal(pending.finalized,false);assert.equal(pending.blockTime,undefined);
+ f.chainState.receipt.blockNumber=10;
+ const reverted=await f.chain.verifyClaim(intent);
+ assert.equal(reverted.outcome,'REVERTED');assert.equal(reverted.blockTime,now);
+});
 test('claim followed by closure in the same final block confirms the original claim as CANCELLED',async()=>{
  const f=fixture();f.funded();const intent={id:'same-block',state:'QUEUED',wallet:RECIPIENT,storeId:'kitchen',mealId:'meal',batchId:BATCH,unitIndex:'0',version:1,termsHash:TH,expectedGeneration:1,windows:[[660,840],[1020,1260]]};
  const packet=await f.chain.signClaim(intent),signed=Transaction.from(packet.raw);Object.assign(intent,{state:'SEND_UNKNOWN',packet:packet.raw,txHash:packet.hash});
