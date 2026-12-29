@@ -66,7 +66,12 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
         if(sessionRef.current)setError('登录已过期，请使用原钱包重新登录。');
         clearIdentity();
       }
-      throw Object.assign(Error(value.error==='PRODUCT_NOT_CONNECTED'?tr("新产品服务尚未开放，原钱包版仍可使用。"):value.error||tr("请求未完成，请查询原记录。")),{code:value.error,status:response.status});
+      const error=Object.assign(Error(value.error==='PRODUCT_NOT_CONNECTED'?tr("新产品服务尚未开放，原钱包版仍可使用。"):value.error||tr("请求未完成，请查询原记录。")),{code:value.error,status:response.status});
+      if(response.status===409&&value.error==='CLAIM_WINDOW_UNAVAILABLE'){
+        error.nextClaimAt=value.nextClaimAt;
+        error.nextPickupAt=value.nextPickupAt;
+      }
+      throw error;
     }
     if(epoch.current!==ticket)throw Error('钱包已变化，请重新登录。');
     if(method==='GET'&&/^\/(intents|approvals|catalog-operations|merchant\/operations)\/[a-zA-Z0-9_-]+$/.test(path)&&['SEND_UNKNOWN','HASH_BOUND'].includes(value.state)&&sessionRef.current){

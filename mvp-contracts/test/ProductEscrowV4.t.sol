@@ -130,6 +130,70 @@ contract ProductEscrowV4Test {
         for(uint256 i; i<count; ++i) indices[i]=first+i;
         vm.prank(PLATFORM); return escrow.refundUnused(bytes32(id), batch, indices);
     }
+
+    function testClaimCheckedAtInclusionAndReplaysKeepOriginalVoucher() public {
+        vm.warp(START + 3 hours - 1); // 13:59:59
+        bytes32 original = _claim(1, batch, 0, 1, ALICE);
+        vm.warp(START + 3 hours); // 14:00, lunch has closed
+        require(_claim(1, batch, 0, 1, ALICE) == original);
+        vm.expectRevert(E.ClaimWindowUnavailable.selector);
+        _claim(2, batch, 1, 1, BOB);
+        require(escrow.nextEligibleAt(BOB) == 0);
+        require(!escrow.getRequest(PLATFORM, bytes32(uint256(2))).exists);
+        E.Unit memory unit = escrow.getUnit(batch, 1);
+        require(unit.status == E.Status.Available && unit.generation == 0 && unit.voucherId == 0);
+        require(escrow.getBatchAccounting(batch).claimedQuantity == 1);
+        _conserved();
+    }
+
+    function testClaimNeedsPositiveOverlapAndRedemptionStillNeedsOpenService() public {
+        vm.warp(START + 4 hours); // 15:00, expiry would coincide with 17:00 opening
+        vm.expectRevert(E.ClaimWindowUnavailable.selector);
+        _claim(1, batch, 0, 1, ALICE);
+        vm.warp(START + 4 hours + 1);
+        bytes32 id = _claim(1, batch, 0, 1, ALICE);
+        require(escrow.nextEligibleAt(ALICE) == START + 6 hours + 1);
+        E.RedemptionPermit memory permit = _permit(id, OWNER);
+        bytes memory signature = _sign(permit);
+        vm.prank(OWNER); vm.expectRevert(E.OutsideServiceWindow.selector);
+        escrow.redeem(bytes32(uint256(50)), id, 1, permit, signature);
+        vm.warp(START + 6 hours);
+        _redeem(id, OWNER, 50);
+        _conserved();
+    }
+
+    function testNextDayWindowUsesFundedVersion() public {
+        C.TermsInput memory terms = C.TermsInput(PRICE, keccak256("food"), keccak256("photo"), 1, 0, 60, 0, 0);
+        vm.prank(OWNER); escrow.publish(bytes32(uint256(3)), STORE, MEAL, 1, terms, 1, START + 1 days);
+        F.FundingRequest memory request = F.FundingRequest(bytes32(uint256(2)), STORE, MEAL, 2,
+            escrow.getTerms(STORE, MEAL, 2).termsHash, 1, PRICE, START + 1 days);
+        vm.prank(DONOR); bytes32 midnightBatch = escrow.fund(request);
+        vm.warp(START + 11 hours); // 22:00, opening tomorrow exactly two hours away
+        vm.expectRevert(E.ClaimWindowUnavailable.selector);
+        _claim(1, midnightBatch, 0, 1, ALICE);
+        vm.warp(START + 11 hours + 1);
+        vm.expectRevert(E.ClaimWindowUnavailable.selector);
+        _claim(1, batch, 0, 1, ALICE);
+        bytes32 id = _claim(1, midnightBatch, 0, 1, ALICE);
+        vm.warp(START + 13 hours);
+        _redeem(id, OWNER, 50);
+        _conserved();
+    }
+
+    function testLongPolicyStillRequiresPickupWithinTwoHours() public {
+        escrow = new E(token, PLATFORM, verifier, 72 hours);
+        vm.prank(DONOR); token.approve(address(escrow), type(uint256).max);
+        _store(OWNER, STORE, PRICE, 1);
+        bytes32 funded = _fund(STORE, 1, 1, PRICE);
+        vm.warp(START + 3 hours);
+        vm.expectRevert(E.ClaimWindowUnavailable.selector);
+        _claim(1, funded, 0, 1, ALICE);
+        vm.warp(START + 6 hours);
+        bytes32 id = _claim(1, funded, 0, 1, ALICE);
+        require(escrow.getVoucher(id).expiresAt == START + 78 hours);
+        require(escrow.nextEligibleAt(ALICE) == START + 78 hours);
+    }
+
     function testDeadlineAndDifferentFundingTimes() public {
         vm.warp(START+1 hours); bytes32 second=_fund(STORE,2,1,PRICE);
         require(escrow.refundAvailableAt(second)==START+1 hours+180 days);

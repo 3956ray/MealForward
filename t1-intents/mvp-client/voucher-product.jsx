@@ -7,7 +7,21 @@ const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,96}$/.test(id);
 export function voucherTarget(hash){const p=new URLSearchParams(hash.replace(/^#/,''));return [...p].length===1&&validId(p.get('voucher'))?p.get('voucher'):null;}
 export function inVoucherWindow(v,now){const minute=Math.floor(now/60+480)%1440;return Array.isArray(v?.windows)&&v.windows.some(([a,b])=>a<=minute&&minute<b);}
 const reference=value=>Object.fromEntries(['requestId','reviewId','id','state','voucherId'].filter(k=>value[k]!==undefined).map(k=>[k,value[k]]));
-const pendingKey=wallet=>'mealforward-product-claim:'+wallet;
+const windowUnavailable='CLAIM_WINDOW_UNAVAILABLE';
+const windowConflict=err=>err.status===409&&err.code===windowUnavailable;
+function windowTime(seconds){
+ if(!Number.isSafeInteger(seconds)||seconds<=0)return '';
+ const date=new Date((seconds+8*3600)*1000);
+ return Number.isFinite(date.getTime())?date.toISOString().slice(0,19).replace('T',' '):'';
+}
+function claimError(error){
+ if(!error||typeof error==='string')return translateError(error);
+ const claim=windowTime(error.nextClaimAt),pickup=windowTime(error.nextPickupAt);
+ return <>{tr("未来两小时内没有取餐时段，未占用领取资格。")}
+   {claim&&<><br/><strong>{tr("下次可领取时间（北京时间） {0}",[claim])}</strong></>}
+   {pickup&&<><br/>{tr("下次可取餐时间（北京时间） {0}",[pickup])}</>}
+ </>;
+}
 const hours=windows=>(windows||[]).map(w=>w.map(timeLabel).join('–')).join('、');
 const claimText=state=>state==='CONFIRMED'?tr("领取已确认"):['REVERTED','REJECTED'].includes(state)?tr("原领取未成功"):tr("领取结果待核对");
 export function VoucherProduct({api,session,active=false,target=null,claimEnabled=false,onLogin,onNavigate,storage=globalThis.sessionStorage,clock=()=>Date.now()/1000}) {
@@ -20,19 +34,55 @@ export function VoucherProduct({api,session,active=false,target=null,claimEnable
  if(lastActive.current!==active){lastActive.current=active;view.current++;}
  const epoch=scope.current.epoch;
  const live=(e,v)=>scope.current.epoch===e&&view.current===v;
- const persist=value=>{if(!storage?.setItem)throw Error('无法保存原领取引用，请先启用浏览器存储');pendingRef.current=value;storage.setItem(pendingKey(identity+(session?.targetId&&!session.legacyTarget?':'+session.targetId:'')),JSON.stringify(reference(value)));setPending(value);};
+ const pendingKey='mealforward-product-claim:'+identity+(session?.targetId&&!session.legacyTarget?':'+session.targetId:'');
+ function persist(value,visible=true){
+   if(['REJECTED','REVERTED'].includes(value.state)&&value.error===windowUnavailable){
+     // The service ruled out issuance. Never restore this as SEND_UNKNOWN on reload.
+     pendingRef.current=null;
+     setPending(null);
+     storage?.removeItem(pendingKey);
+     if(visible)setError(value);
+     return;
+   }
+   if(!storage?.setItem)throw Error('无法保存原领取引用，请先启用浏览器存储');
+   pendingRef.current=value;
+   storage.setItem(pendingKey,JSON.stringify(reference(value)));
+   if(visible)setPending(value);
+ }
  function close(){view.current++;setVoucher(null);setDisplay(null);setReview(null);setError('');}
  useEffect(()=>{const change=()=>{const id=voucherTarget(window.location.hash);setLinkId(id);if(id)navigate.current?.();};window.addEventListener('hashchange',change);change();return()=>window.removeEventListener('hashchange',change);},[]);
  useEffect(()=>{const timer=setInterval(()=>setNow(clock()),500);return()=>clearInterval(timer);},[clock]);
- useLayoutEffect(()=>{setItems([]);setVoucher(null);setDisplay(null);setReview(null);setError('');setBusy(false);lastTarget.current=null;let saved=null;try{saved=JSON.parse(storage?.getItem(pendingKey(identity+(session?.targetId&&!session.legacyTarget?':'+session.targetId:'')))||'null');}catch{}pendingRef.current=identity&&saved&&validId(saved.requestId)?{...reference(saved),state:'SEND_UNKNOWN'}:null;setPending(pendingRef.current);},[identity]);
+ useLayoutEffect(()=>{setItems([]);setVoucher(null);setDisplay(null);setReview(null);setError('');setBusy(false);lastTarget.current=null;let saved=null;try{saved=JSON.parse(storage?.getItem(pendingKey)||'null');}catch{}pendingRef.current=identity&&saved&&validId(saved.requestId)?{...reference(saved),state:'SEND_UNKNOWN'}:null;setPending(pendingRef.current);},[identity]);
  useEffect(()=>{if(!active){setDisplay(null);setReview(null);setVoucher(null);}},[active]);
  useEffect(()=>{if(!active||!identity)return;let current=true;const e=epoch;api('/vouchers').then(r=>{if(current&&scope.current.epoch===e)setItems(r.items);}).catch(err=>{if(current&&scope.current.epoch===e)setError(err.message);});return()=>{current=false;};},[active,identity,api]);
- async function action(fn){if(lock.current)return;lock.current=true;setBusy(true);setError('');const e=scope.current.epoch,v=view.current;try{await fn(e,v);}catch(err){if(live(e,v))setError(err.message);}finally{if(scope.current.epoch===e){lock.current=false;setBusy(false);}}}
+ async function action(fn){if(lock.current)return;lock.current=true;setBusy(true);setError('');const e=scope.current.epoch,v=view.current;try{await fn(e,v);}catch(err){if(live(e,v))setError(windowConflict(err)?err:err.message);}finally{if(scope.current.epoch===e){lock.current=false;setBusy(false);}}}
  async function open(id){if(!validId(id))return;close();const e=scope.current.epoch,v=view.current;setBusy(true);try{const value=await api('/vouchers/'+encodeURIComponent(id));if(live(e,v)){if(value.id!==id)throw Error('餐券不匹配');setVoucher(value);}}catch(err){if(live(e,v)){setVoucher(null);setError(err.message);}}finally{if(scope.current.epoch===e)setBusy(false);}}
  useEffect(()=>{if(active&&identity&&linkId)void open(linkId);},[active,identity,linkId]);
  async function loadReview(){if(linkId||!identity||claimEnabled!==true||!target||pendingRef.current&&!['CONFIRMED','REVERTED','REJECTED'].includes(pendingRef.current.state))return;close();await action(async(e,v)=>{const payload={storeId:target.storeId,mealId:target.mealId},key=JSON.stringify([identity,payload]);if(!reviewKeys.current.has(key))reviewKeys.current.set(key,crypto.randomUUID());payload.requestId=reviewKeys.current.get(key);const result=await api('/claim-reviews',{method:'POST',body:payload});reviewKeys.current.delete(key);if(live(e,v))setReview(result);});}
  useEffect(()=>{if(active&&identity&&!linkId&&target&&target!==lastTarget.current){lastTarget.current=target;void loadReview();}},[active,identity,target,claimEnabled,pending,linkId]);
- async function confirm(){if(!review||claimEnabled!==true||review.expiresAt<=clock()||pendingRef.current&&!['CONFIRMED','REVERTED','REJECTED'].includes(pendingRef.current.state))return;await action(async(e,v)=>{const original={requestId:crypto.randomUUID(),reviewId:review.id,state:'SEND_UNKNOWN'};persist(original);setReview(null);let result;try{result=await api('/claim-intents',{method:'POST',body:{reviewId:original.reviewId,requestId:original.requestId}});}catch(err){if(scope.current.epoch===e&&err.status>=400&&err.status<500&&['REVIEW_EXPIRED','CLAIM_COOLDOWN','UNIT_RESERVED','CLAIM_PENDING','REVIEW_NOT_FOUND','INVALID_REQUEST'].includes(err.code)){const rejected={...original,state:'REJECTED'};pendingRef.current=rejected;storage?.setItem(pendingKey(identity+(session?.targetId&&!session.legacyTarget?':'+session.targetId:'')),JSON.stringify(reference(rejected)));if(live(e,v))setPending(rejected);}throw err;}if(scope.current.epoch===e){const next={...original,...result};pendingRef.current=next;storage?.setItem(pendingKey(identity+(session?.targetId&&!session.legacyTarget?':'+session.targetId:'')),JSON.stringify(reference(next)));if(live(e,v))setPending(next);}});}
+ async function confirm(){
+   if(!review||claimEnabled!==true||review.expiresAt<=clock()||pendingRef.current&&!['CONFIRMED','REVERTED','REJECTED'].includes(pendingRef.current.state))return;
+   await action(async(e,v)=>{
+     const original={requestId:crypto.randomUUID(),reviewId:review.id,state:'SEND_UNKNOWN'};
+     persist(original);setReview(null);
+     let result;
+     try{
+       result=await api('/claim-intents',{method:'POST',body:{reviewId:original.reviewId,requestId:original.requestId}});
+     }catch(err){
+       if(scope.current.epoch===e){
+         if(windowConflict(err)){
+           persist({state:'REJECTED',error:err.code,nextClaimAt:err.nextClaimAt,nextPickupAt:err.nextPickupAt},live(e,v));
+           return;
+         }
+         if(err.status>=400&&err.status<500&&['REVIEW_EXPIRED','CLAIM_COOLDOWN','UNIT_RESERVED','CLAIM_PENDING','REVIEW_NOT_FOUND','INVALID_REQUEST'].includes(err.code)){
+           persist({...original,state:'REJECTED'},live(e,v));
+         }
+       }
+       throw err;
+     }
+     if(scope.current.epoch===e)persist({...original,...result},live(e,v));
+   });
+ }
  async function recover(){if(!pending)return;await action(async(e,v)=>{const path=pending.id?'/claims/'+encodeURIComponent(pending.id):'/claims/by-request/'+encodeURIComponent(pending.requestId);const result=await api(path);if(live(e,v))persist({...pending,...result});});}
  async function show(){if(!voucher||!canDisplay)return;setDisplay(null);await action(async(e,v)=>{const result=await api('/vouchers/'+encodeURIComponent(voucher.id)+'/display',{method:'POST',body:{}});if(live(e,v)){const expiry=Number(result.expiresAt),at=clock(),minute=Math.floor(at/60+480)%1440,window=voucher.windows.find(([a,b])=>a<=minute&&minute<b),windowEnd=window?Math.floor(at/60)*60+(window[1]-minute)*60:0;if(typeof result.code!=='string'||!/^\d{6}$/.test(result.code)||expiry<=clock()||expiry>Math.min(clock()+120,voucher.expiresAt,windowEnd))throw Error('短时凭证无效');setDisplay({...result,voucherId:voucher.id});}});}
  const voucherLabel=v=>({ISSUED:Number(v.expiresAt)<=now?tr("已过期"):tr("待使用"),HANDED_OVER:tr("已交餐，等待商家结算"),SETTLED:tr("已使用"),EXPIRED:tr("已过期"),CANCELLED:tr("店铺已永久停业，餐券已失效，可领取其他餐食")}[v.state]||tr("状态待确认"));
@@ -41,7 +91,7 @@ export function VoucherProduct({api,session,active=false,target=null,claimEnable
  const link=voucher?new URL('/product-v2/index.html'+(session?.targetId?'?target='+encodeURIComponent(session.targetId):'')+'#voucher='+encodeURIComponent(voucher.id),window.location.origin).href:null;
  if(!active)return null;
  return <section className="panel"><h1>{tr("我的餐券")}</h1><p>{tr("领取手续费由平台承担。保存链接只用于找回餐券，仍须原领取钱包登录；到店时再生成短时取餐码。")}</p>{!identity?<><p>{tr("请用原领取钱包登录后查看。分享此链接不会转移餐券。")}</p><button className="button" onClick={onLogin}>{tr("登录查看餐券")}</button></>:<>
- <p role="alert">{translateError(error)}</p>{busy&&<p role="status">{tr("正在核对原记录…")}</p>}
+ <p role="alert">{claimError(error)}</p>{busy&&<p role="status">{tr("正在核对原记录…")}</p>}
  {review&&<section aria-label={tr("领取审核")}><h2>{review.name}</h2><p>{tr("原版本")}{" "}{review.version}{" "}{tr("· 用餐时段")}{" "}{hours(review.windows)}（UTC+8）</p><p>{tr("领取成功后有效")}{" "}{review.lifetimeSeconds/3600}{" "}{tr("小时。")}</p><button className="button" disabled={busy||claimEnabled!==true||review.expiresAt<=now} onClick={confirm}>{tr("确认领取")}</button><button onClick={close}>{tr("取消")}</button></section>}
  {pending&&<section><p role="status">{claimText(pending.state)}</p>{!['CONFIRMED','REVERTED','REJECTED'].includes(pending.state)&&<p>{tr("仅查询原领取，不重新提交；结果未知时不能再领一份。")}</p>}<button className="button outline" disabled={busy} onClick={recover}>{tr("查询原领取")}</button>{pending.state==='CONFIRMED'&&validId(pending.voucherId)&&<button className="button" onClick={()=>open(pending.voucherId)}>{tr("打开餐券")}</button>}</section>}
  {!linkId&&!review&&target&&(!pending||['CONFIRMED','REVERTED','REJECTED'].includes(pending.state))&&<button className="button" disabled={busy||claimEnabled!==true} onClick={loadReview}>{tr("重新读取领取审核")}</button>}

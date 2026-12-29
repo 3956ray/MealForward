@@ -212,3 +212,30 @@ test('refresh refuses an unexpected replacement identity',async()=>{
  try{await login();await click('刷新目录');assert.equal(document.querySelector('.signed-wallet'),null);assert.match(document.body.textContent,/登录身份不匹配/);}
  finally{await clean();}
 });
+
+test('claim review 409 shows exact next claim and pickup in Beijing time in both languages without an intent',async()=>{
+ const blocked={error:'CLAIM_WINDOW_UNAVAILABLE',nextClaimAt:Date.parse('2026-12-29T15:00:01Z')/1000,nextPickupAt:Date.parse('2026-12-29T17:00:00Z')/1000};
+ let reviews=0,intents=0;
+ const f=fixture({extra:path=>{
+   if(path==='/catalog')return response({...catalog,claimEnabled:true,stores:[{id:'s',name:'厨房'}],meals:[{id:'m',storeId:'s',name:'晚餐',version:1,unitPrice:'7000000',remaining:'0',claimable:'2',listed:false,fundingDeadline:1,windows:[[60,120]]}]});
+   if(path==='/vouchers')return response({items:[]});
+   if(path==='/claim-reviews'){reviews++;return response(blocked,409);}
+   if(path==='/claim-intents')intents++;
+ }});
+ const change=language=>act(async()=>{
+   const select=document.querySelector('[aria-label="Language / 语言"]');
+   select.value=language;select.dispatchEvent(new window.Event('change',{bubbles:true}));await tick();
+ });
+ await mount(f);
+ try{
+   await login();await click('厨房与餐品');await click('领取餐食');
+   assert.match(document.body.textContent,/未占用领取资格/);
+   assert.match(document.body.textContent,/下次可领取时间（北京时间） 2026-12-29 23:00:01/);
+   assert.match(document.body.textContent,/下次可取餐时间（北京时间） 2026-12-30 01:00:00/);
+   assert.doesNotMatch(document.body.textContent,/确认领取|CLAIM_WINDOW_UNAVAILABLE/);
+   await change('en');
+   assert.match(document.body.textContent,/Next claim time \(Beijing time\) 2026-12-29 23:00:01/);
+   assert.match(document.body.textContent,/Next pickup time \(Beijing time\) 2026-12-30 01:00:00/);
+   assert.equal(reviews,1);assert.equal(intents,0);assert.equal(f.sends,0);
+ }finally{await change('zh');await clean();}
+});

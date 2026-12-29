@@ -2,6 +2,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/mealforward-claim-window-20261229": false,
       "codex/mealforward-v4-pstack-20261213": false
     }
   }

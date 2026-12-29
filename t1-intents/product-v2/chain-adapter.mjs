@@ -2,6 +2,7 @@
  * The only broadcast is an already persisted SEND_UNKNOWN platform outbox packet.
  * Catalog projection is bounded by stored records, never by a uint256 quantity.
  */
+import {selectClaimBatch} from './claim-window.mjs';
 import {refundInterface,refundData,validateRefundPacket} from './refund-wire.mjs';
 import {validateSettlementPacket} from './settlement-wire.mjs';
 import {makeFundingIndex} from './funding-index.mjs';
@@ -299,9 +300,10 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
         check(e.batchId===b.id&&e.storeId===b.b.storeId&&e.mealId===b.b.mealId&&same(e.payer,op.wallet)&&e.version===b.b.version&&e.termsHash===b.b.termsHash&&e.quantity===b.b.quantity&&e.unitPrice===b.b.unitPrice&&e.amount===b.b.amount&&same(t.from,op.wallet)&&same(t.to,target.escrow)&&t.value===b.b.amount);
         Object.assign(result,{batchId:b.id,amount:String(e.amount),quantity:String(e.quantity),termsHash:e.termsHash});}return finishReceipt(p,result);
     },
-    async claimCandidate(storeId,mealId){const ctx=await context(),p=await projection(ctx);
+    async claimCandidate(storeId,mealId,now){const ctx=await context(),p=await projection(ctx);
       check(p.stores.some(x=>x.id===storeId&&!x.syncPending),'CHAIN_STORE_SYNC_PENDING');
-      for(const entry of p.batches.values()){if(entry.intent.storeId!==storeId||entry.intent.mealId!==mealId||entry.claimable===0n)continue;
+      const entry=selectClaimBatch(p.batches.values(),storeId,mealId,now??ctx.block.timestamp);
+      if(entry){
         const known=[...p.units.values()].filter(u=>u.batchId===entry.id).sort((a,b)=>a.index<b.index?-1:a.index>b.index?1:0);let chosen=known.find(u=>u.available),index=0n;
         if(!chosen){for(const k of known){if(k.index!==index)break;index++;}check(index<entry.b.quantity,'CHAIN_PROJECTION_INCOMPLETE');const u=await escrow.getUnit(entry.id,index,options(ctx));check(u.status===0n,'CHAIN_PROJECTION_INCOMPLETE');chosen={index,u};}
         return finish(ctx,{verified:true,blockNumber:ctx.block.number,storeId,mealId,batchId:entry.id,unitIndex:String(chosen.index),expectedGeneration:number(chosen.u.generation+1n),version:entry.meal.version,termsHash:entry.meal.termsHash,name:entry.meal.name,windows:entry.meal.windows});
@@ -401,7 +403,7 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
       await store.transact(s=>{const matches=records(s.claims).filter(c=>c.state==='SEND_UNKNOWN'&&c.packet===raw&&same(c.txHash,tx.hash));check(matches.length===1,'CLAIM_OUTBOX_REQUIRED');const intent=matches[0];validateClaimPacket(intent,target,{raw,hash:tx.hash});check(!intent.adapterBroadcastHash,'CLAIM_ALREADY_BROADCAST');intent.adapterBroadcastHash=tx.hash;});
       await canonical(ctx.block);const sent=await provider.broadcastTransaction(raw);check(same(sent.hash,tx.hash),'CLAIM_BROADCAST_HASH_MISMATCH');return tx.hash;
     },
-    async verifyClaim(intent){validateClaimPacket(intent,target,{raw:intent.packet,hash:intent.txHash});const tx=Transaction.from(intent.packet),p=await receipt(intent.txHash,transaction(tx));if(!p)return {verified:false};const result={...p.base};
+    async verifyClaim(intent){validateClaimPacket(intent,target,{raw:intent.packet,hash:intent.txHash});const tx=Transaction.from(intent.packet),p=await receipt(intent.txHash,transaction(tx));if(!p)return {verified:false};const result={...p.base,blockTime:p.block.timestamp};
       if(p.base.outcome==='CONFIRMED'){const e=event(p.receipt,target.escrow,productChainInterface,'Claimed'),v=await escrow.getVoucher(e.voucherId,p.o);check(e.batchId===intent.batchId&&e.unitIndex===uint(intent.unitIndex)&&e.generation===BigInt(intent.expectedGeneration)&&same(e.recipient,intent.wallet)&&e.termsHash===intent.termsHash&&v.batchId===e.batchId&&v.unitIndex===e.unitIndex&&v.generation===e.generation&&same(v.recipient,e.recipient)&&v.termsHash===e.termsHash&&[1n,5n].includes(v.status)&&v.claimedAt===BigInt(p.block.timestamp)&&v.expiresAt===e.expiresAt&&v.expiresAt-v.claimedAt===BigInt(m.policySeconds));
         if(v.status===5n){const b=await escrow.getBatch(v.batchId,p.o);check(await escrow.storeClosed(b.storeId,p.o),'CHAIN_VOUCHER_MISMATCH');}
         Object.assign(result,{voucherId:e.voucherId,batchId:e.batchId,unitIndex:String(e.unitIndex),generation:number(e.generation),recipient:lower(e.recipient),termsHash:e.termsHash,claimedAt:number(v.claimedAt),expiresAt:number(v.expiresAt),state:states[number(v.status)]});}return finishReceipt(p,result);

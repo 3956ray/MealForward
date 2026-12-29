@@ -81,3 +81,15 @@ test('authenticated reads reject a stale tab proof after another wallet replaces
  assert.equal((await f.request('/me',{auth:second})).body.wallet,stranger.address.toLowerCase());
  assert.equal((await f.request('/me',{headers:{cookie:first.cookie}})).status,200);
 });
+test('authenticated HTTP reports only retry and pickup times, no claim or signature on refusal',async t=>{
+ const f=await fixture(t),auth=await f.login(owner);
+ const candidate=f.chain.claimCandidate;
+ f.chain.claimCandidate=async(...args)=>({...await candidate(...args),windows:[[840,900]]});
+ const body={storeId:'store',mealId:'meal',requestId:'no-window'};
+ const blocked=await f.request('/claim-reviews',{method:'POST',auth,body});
+ assert.equal(blocked.status,409);
+ assert.deepEqual(blocked.body,{error:'CLAIM_WINDOW_UNAVAILABLE',nextClaimAt:now+1,nextPickupAt:now+7200});
+ await f.runtime.tickClaims();assert.equal(f.signs(),0);assert.equal(f.sends(),0);
+ f.chain.claimCandidate=candidate;
+ assert.equal((await f.request('/claim-reviews',{method:'POST',auth,body})).status,200);
+});

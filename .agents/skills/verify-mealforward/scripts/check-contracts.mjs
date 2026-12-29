@@ -20,13 +20,25 @@ const folder = join(runs, '2026-12-14-v4-ledger');
 const manifest = ledger ? json(join(folder,'manifest.json')) : null;
 const head = archived ? (manifest?.head ?? baseline.head) : execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const suites = recorded ? baseline.suites : json(ledger ? join(folder,'tests.json') : args[0]);
-// The previous HTTP runner is pinned in Git. The new closure harness has a separate digest.
-function sourceDigest(file) {
-  if (recorded && file === 't1-intents/product-v2/acceptance-stack.mjs') {
-    assert.match(baseline.head, /^[a-f0-9]{40}$/);
-    return sha(execFileSync('git',['show',baseline.head+':'+file]));
+// Archive mode verifies pre-window V4 against its original Git objects.
+// Fresh runs always read the working tree and require the new inclusion cases.
+const pinFile = 'mvp-contracts/escrow-digests.sha256';
+function source(file) {
+  if (archived && ([pinFile,'mvp-contracts/contracts/ProductEscrowV4.sol','mvp-contracts/test/ProductEscrowV4.t.sol'].includes(file)
+      || recorded && file === 't1-intents/product-v2/acceptance-stack.mjs')) {
+    assert.match(head, /^[a-f0-9]{40}$/);
+    return execFileSync('git',['show',head+':'+file]);
   }
-  return sha(readFileSync(file));
+  return readFileSync(file);
+}
+const sourceDigest = file => sha(source(file));
+if (!archived) {
+  const cases = suites['test/ProductEscrowV4.t.sol:ProductEscrowV4Test']?.test_results;
+  for (const test of ['testClaimCheckedAtInclusionAndReplaysKeepOriginalVoucher()',
+    'testClaimNeedsPositiveOverlapAndRedemptionStillNeedsOpenService()',
+    'testNextDayWindowUsesFundedVersion()', 'testLongPolicyStillRequiresPickupWithinTwoHours()']) {
+    assert.equal(cases?.[test]?.status, 'Success', 'Missing claim-window proof '+test);
+  }
 }
 if (ledger) {
   for (const [file, hash] of Object.entries(manifest.sources)) assert.equal(sourceDigest(file),hash,file);
@@ -67,7 +79,7 @@ for (const [name, data] of Object.entries(suites)) {
     passed++;
   }
 }
-const pin = readFileSync('mvp-contracts/escrow-digests.sha256', 'utf8');
+const pin = source(pinFile).toString('utf8');
 if (archived) {
   assert.equal(readFileSync(join(archive,'escrow.sha256'),'utf8'), pin);
   assert.equal(sha(pin), baseline.digests);

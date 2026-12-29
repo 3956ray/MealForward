@@ -1,6 +1,6 @@
 # Contract evidence for F02–F05
 
-[V4 ledger results](../../../../docs/verification/2026-12-14-v4-ledger.md) · Check the current archive with `node .agents/skills/verify-mealforward/scripts/check-contracts.mjs --ledger`. Expect 134 passes, 5 archived accounting proofs, 6 digests and 3 distinct cleaned-up HTTP runs. The earlier --recorded mode uses Git to read the original acceptance harness from c5df53a. Keep this historical commit available.
+[V4 ledger results](../../../../docs/verification/2026-12-14-v4-ledger.md) · Check the current archive with `node .agents/skills/verify-mealforward/scripts/check-contracts.mjs --ledger`. Expect 134 passes, 5 archived accounting proofs, 6 digests and 3 distinct cleaned-up HTTP runs. Both archive modes use Git to read the pre-window V4 source, tests and digest pin at c5df53a. The earlier --recorded mode also reads the original harness there. Fresh runs require the current pin and four additional claim-window cases. Keep this historical commit available.
 
 Use this path for money and timing assertions. [Recorded run and scope](../../../../docs/verification/2026-12-14-contracts.md) · [Refund policy](../../../../docs/superpowers/2026-11-11-unused-funding-refund.md).
 

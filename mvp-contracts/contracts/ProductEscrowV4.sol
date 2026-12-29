@@ -120,6 +120,7 @@ contract ProductEscrowV4 is ProductFunding, EIP712 {
     error UnauthorizedAuthority();
     error InvalidRecipient();
     error ClaimCooldown();
+    error ClaimWindowUnavailable();
     error InvalidUnit();
     error GenerationMismatch();
     error InvalidVoucher();
@@ -376,6 +377,8 @@ contract ProductEscrowV4 is ProductFunding, EIP712 {
         Batch memory batch = _batch(batchId, unitIndex);
         _open(batch.storeId);
         if (block.timestamp >= refundAvailableAt(batchId)) revert FundingRefundDue();
+        // Recheck at inclusion, before consuming a unit, generation or wallet cooldown.
+        if (!_overlapsService(batch, 2 hours)) revert ClaimWindowUnavailable();
         bytes32 key = _unitKey(batchId, unitIndex);
         Unit storage unit = _units[key];
         if (unit.status == Status.Claimed && block.timestamp >= _vouchers[unit.voucherId].expiresAt) {
@@ -441,11 +444,20 @@ contract ProductEscrowV4 is ProductFunding, EIP712 {
         }
     }
 
-    function _inWindow(Batch memory batch) private view returns (bool) {
+    /// @dev Half-open intervals in local seconds. The next opening can be tomorrow.
+    function _overlaps(uint256 from, uint256 until, uint256 startMinute, uint256 endMinute)
+        private pure returns (bool)
+    {
+        uint256 start = startMinute * 60;
+        return (from < endMinute * 60 && start < until) || 1 days + start < until;
+    }
+
+    function _overlapsService(Batch memory batch, uint256 duration) private view returns (bool) {
         TermsInput memory terms = getTerms(batch.storeId, batch.mealId, batch.version).value;
-        uint256 minute = ((block.timestamp + UTC_OFFSET_MINUTES * 60) % 1 days) / 60;
-        return (minute >= terms.startMinute0 && minute < terms.endMinute0)
-            || (terms.windowCount == 2 && minute >= terms.startMinute1 && minute < terms.endMinute1);
+        uint256 from = (block.timestamp + UTC_OFFSET_MINUTES * 60) % 1 days;
+        uint256 until = from + duration;
+        return _overlaps(from, until, terms.startMinute0, terms.endMinute0)
+            || (terms.windowCount == 2 && _overlaps(from, until, terms.startMinute1, terms.endMinute1));
     }
 
     function redeem(bytes32 requestId, bytes32 voucherId, uint256 generation,
@@ -457,7 +469,7 @@ contract ProductEscrowV4 is ProductFunding, EIP712 {
         Batch memory batch = _active(voucherId, generation, Status.Claimed);
         Voucher storage voucher = _vouchers[voucherId];
         if (block.timestamp >= voucher.expiresAt) revert VoucherExpired();
-        if (!_inWindow(batch)) revert OutsideServiceWindow();
+        if (!_overlapsService(batch, 1 seconds)) revert OutsideServiceWindow();
         if (permit.voucherId != voucherId || permit.generation != generation || permit.owner != msg.sender
             || permit.issuedAt < voucher.claimedAt || permit.issuedAt > block.timestamp
             || permit.deadline <= permit.issuedAt || permit.deadline > permit.issuedAt + DISPLAY_LIFETIME

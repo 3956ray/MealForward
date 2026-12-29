@@ -101,6 +101,13 @@ export function makeProductHttp({service,atomic=null,claims=null,redemptions=nul
         value=await ({attempt:()=>service.attempt(session.wallet,match[1]),hash:()=>service.recordHash(session.wallet,match[1],body.txHash),reconcile:()=>service.reconcile(session.wallet,match[1]),cancel:()=>service.cancel(session.wallet,match[1])})[action]();
       } else fail('NOT_FOUND',404);
       send(200,value);return true;
-    } catch(error) {send(error.status||503,{error:error.code||'PRODUCT_UNAVAILABLE'});return true;}
+    } catch(error) {
+      const response={error:error.code||'PRODUCT_UNAVAILABLE'};
+      if(error.code==='CLAIM_WINDOW_UNAVAILABLE'&&Number.isSafeInteger(error.nextClaimAt)&&Number.isSafeInteger(error.nextPickupAt)){
+        response.nextClaimAt=error.nextClaimAt;
+        response.nextPickupAt=error.nextPickupAt;
+      }
+      send(error.status||503,response);return true;
+    }
   };
 }

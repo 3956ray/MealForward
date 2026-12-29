@@ -33,7 +33,7 @@ test('short code is removed on expiry and identity change, while saved link has 
  let shortExpiry=Date.now()/1000+0.7;await mount(fixture(p=>p==='/vouchers/v/display'?{code:'123456',expiresAt:shortExpiry}:undefined),owner,'#voucher=v');
  try{await click('生成短时取餐码');assert.ok(document.body.textContent.includes('123456'));assert.equal(document.querySelector('input[readonly]').value,'https://example.test/product-v2/index.html#voucher=v');await act(async()=>{await new Promise(r=>setTimeout(r,1100));});assert.ok(!document.querySelector('[aria-label="短时取餐码"]'));shortExpiry=Date.now()/1000+60;await click('生成短时取餐码');session=null;await render();assert.ok(!document.body.textContent.includes('123456'));assert.ok(!document.querySelector('[aria-label="原餐券"]'));}finally{await clean();}
 });
-test('non-service time disables display but not claim',async()=>{
+test('a future pickup window within two hours still disables immediate code display',async()=>{
  const minute=Math.floor(Date.now()/60000+480)%1440,a=(minute+10)%1440;
  await mount(fixture(p=>p==='/vouchers/v'?{...voucher,windows:[[a,a+1]]}:undefined),owner,'#voucher=v');try{const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='生成短时取餐码');assert.equal(b.disabled,true);}finally{await clean();}
 });
@@ -62,4 +62,45 @@ test('saved voucher link outranks stale meal selection across identity changes; 
 test('saved voucher links preserve the business target without carrying a credential or display code',async()=>{
  await mount(fixture(p=>p==='/vouchers/v/display'?{code:'654321',expiresAt:Date.now()/1000+120}:undefined),{...owner,targetId:'escrow-v3',legacyTarget:false},'?target=escrow-v3#voucher=v');
  try{await click('生成短时取餐码');const link=new URL(document.querySelector('input[readonly]').value);assert.equal(link.pathname,'/product-v2/index.html');assert.deepEqual([...link.searchParams],[['target','escrow-v3']]);assert.equal(link.hash,'#voucher=v');assert.ok(!link.href.includes('654321'));session=null;await render();assert.equal(document.querySelector('[aria-label="原餐券"]'),null);assert.equal(document.querySelector('[aria-label="短时取餐码"]'),null);}finally{await clean();}
+});
+
+const windowRejection={error:'CLAIM_WINDOW_UNAVAILABLE',nextClaimAt:Date.parse('2026-12-29T07:00:01Z')/1000,nextPickupAt:Date.parse('2026-12-29T09:00:00Z')/1000};
+for(const phase of ['confirmation','queued lookup','verified revert']){
+ test('window closed at '+phase+' releases the original claim reference and permits a fresh explicit review',async()=>{
+   let reviews=0,intents=0;
+   await mount(fixture(path=>{
+     if(path==='/claim-reviews')reviews++;
+     if(path==='/claim-intents'){
+       intents++;
+       if(phase==='confirmation')throw Object.assign(Error(windowRejection.error),windowRejection,{status:409,code:windowRejection.error});
+       return {id:'c',state:'QUEUED'};
+     }
+     if(path==='/claims/c')return {id:'c',state:phase==='verified revert'?'REVERTED':'REJECTED',...windowRejection};
+   }));
+   try{
+     await click('领取餐食');await click('确认领取');
+     if(phase!=='confirmation')await click('查询原领取');
+     assert.match(document.body.textContent,/未占用领取资格/);
+     assert.match(document.body.textContent,/下次可领取时间（北京时间） 2026-12-29 15:00:01/);
+     assert.match(document.body.textContent,/下次可取餐时间（北京时间） 2026-12-29 17:00:00/);
+     assert.doesNotMatch(document.body.textContent,/确认领取|查询原领取|领取结果待核对/);
+     assert.equal(sessionStorage.getItem('mealforward-product-claim:0x111'),null);
+     await click('重新读取领取审核');
+     assert.equal(reviews,2);assert.equal(intents,1);
+     assert.ok(document.querySelector('[aria-label="领取审核"]'));
+     assert.doesNotMatch(document.body.textContent,/未占用领取资格/);
+   }finally{await clean();}
+ });
+}
+
+test('ambiguous 503 cannot free a pending request even if the body resembles a window rejection',async()=>{
+ await mount(fixture(path=>{
+   if(path==='/claim-intents')throw Object.assign(Error(windowRejection.error),windowRejection,{status:503,code:windowRejection.error});
+ }));
+ try{
+   await click('领取餐食');await click('确认领取');
+   assert.match(document.body.textContent,/领取结果待核对/);
+   assert.doesNotMatch(document.body.textContent,/未占用领取资格|重新读取领取审核/);
+   assert.equal(JSON.parse(sessionStorage.getItem('mealforward-product-claim:0x111')).state,'SEND_UNKNOWN');
+ }finally{await clean();}
 });
