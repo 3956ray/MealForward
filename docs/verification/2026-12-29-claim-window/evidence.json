@@ -1,0 +1,257 @@
+{
+  "commit": "d3b293d424888258130706b451ad043675cb6d48",
+  "scope": "isolated local wallets, HTTP, PostgreSQL 17, Anvil 31337 only",
+  "testCounts": {
+    "backend": 354,
+    "client": 207,
+    "foundry": 138
+  },
+  "runs": [
+    {
+      "id": "2026-12-29T10-33-42-887Z-1430aaef",
+      "mode": "verify-v4",
+      "doctor": {
+        "contractVersion": 4,
+        "uiStatus": 200,
+        "catalogStatus": 200,
+        "chainId": 31337,
+        "servedBundleHash": "0a1ce9aef39684f6cd92e540ae0d2583aafdb1fb0004e9df111f7b022a4260de"
+      },
+      "cleanup": {
+        "stoppedAt": "2026-12-29T10:34:29.960Z",
+        "status": "STOPPED",
+        "httpClosed": true,
+        "rpcClosed": true,
+        "pgStopped": true,
+        "scratchRemoved": true,
+        "evidenceSurvived": true,
+        "hashes": {
+          "provenance.json": "34c0307ec0efba7a5539b9aac293c320382dd0315234a278acf2d9f9cdef914e",
+          "doctor.json": "ae1e12f85a35977236d7b3204f3e07c50a1cadabf6d6445c2c78e5cc7ea7c560",
+          "result.json": "549d056e2230a7b64d01cbfb7c5c07fd8226a9e7aaf2a6343237db0393ca9b26"
+        }
+      },
+      "cleanupSha256": "3548e24b45e3c2139d83d886f0af7d677f13c60ec2120dd6260d2b165016e3e9",
+      "result": {
+        "result": "PASS",
+        "checks": [
+          "real SIWE / private PG sessions for three synthetic identities",
+          "merchant registration, immutable publication and real catalog projection",
+          "exact token approval and three-portion funding over real HTTP/PG/chain",
+          "platform-gas Claim during today-rest and original-wallet voucher lookup",
+          "V4 actual PostgreSQL worker: at 180 days partial refund, protected valid voucher, HTTP order proof, no new claim, expiry refund and automatic settlement"
+        ]
+      }
+    },
+    {
+      "id": "2026-12-29T10-34-33-225Z-31137e1f",
+      "mode": "verify",
+      "doctor": {
+        "contractVersion": 2,
+        "uiStatus": 200,
+        "catalogStatus": 200,
+        "chainId": 31337,
+        "servedBundleHash": "0a1ce9aef39684f6cd92e540ae0d2583aafdb1fb0004e9df111f7b022a4260de"
+      },
+      "cleanup": {
+        "stoppedAt": "2026-12-29T10:35:34.942Z",
+        "status": "STOPPED",
+        "httpClosed": true,
+        "rpcClosed": true,
+        "pgStopped": true,
+        "scratchRemoved": true,
+        "evidenceSurvived": true,
+        "hashes": {
+          "provenance.json": "5b56b88ebe024c35700a72bc98a05584872c8734c2a9e7194bf2054595714e8a",
+          "doctor.json": "33ee0f1ee53fba3b9d3a04493d09cfd3ea91b0418fd20c40067706a3650cfdbf",
+          "result.json": "134a28117585166ea7f794a6e0f70ab8691ae511c08340546b45409827a163d1"
+        }
+      },
+      "cleanupSha256": "52e71916e63d7d664ba318239b36e614194368b14229d3aa9d42724f7ec6b1e2",
+      "result": {
+        "result": "PASS",
+        "checks": [
+          "real SIWE / private PG sessions for three synthetic identities",
+          "merchant registration, immutable publication and real catalog projection",
+          "exact token approval and three-portion funding over real HTTP/PG/chain",
+          "platform-gas Claim during today-rest and original-wallet voucher lookup",
+          "permanent closure cancels unused voucher, refunds original payer exactly once, preserves handed-over liability",
+          "cancelled recipient immediately claims a meal at another kitchen through normal HTTP eligibility",
+          "exclusive handler, real handover, chain 180-second wait, one settlement and liability conservation"
+        ]
+      }
+    },
+    {
+      "id": "2026-12-29T10-35-39-978Z-964920e1",
+      "mode": "verify-closure-v4",
+      "doctor": {
+        "contractVersion": 4,
+        "uiStatus": 200,
+        "catalogStatus": 200,
+        "chainId": 31337,
+        "servedBundleHash": "0a1ce9aef39684f6cd92e540ae0d2583aafdb1fb0004e9df111f7b022a4260de"
+      },
+      "cleanup": {
+        "stoppedAt": "2026-12-29T10:36:47.074Z",
+        "status": "STOPPED",
+        "httpClosed": true,
+        "rpcClosed": true,
+        "pgStopped": true,
+        "scratchRemoved": true,
+        "evidenceSurvived": true,
+        "hashes": {
+          "provenance.json": "2b4a73d99711cd99fa0458f2ef003e57a7d0336f5bbe768c42a4e27c3a651003",
+          "doctor.json": "0a9c4297211560cd9d93f1e140cd5f525a00006164e9cc2372896891329893a8",
+          "result.json": "59f675f8072bb89dcd80dfbe02a7582d8c88217c786ad0c8038c1ae71615354a"
+        }
+      },
+      "cleanupSha256": "6690bafb708e5001834011901067791bd4e3a6ceca908af67e6369066a9903a0",
+      "result": {
+        "result": "PASS",
+        "checks": [
+          "real SIWE / private PG sessions for three synthetic identities",
+          "merchant registration, immutable publication and real catalog projection",
+          "exact token approval and three-portion funding over real HTTP/PG/chain",
+          "platform-gas Claim during today-rest and original-wallet voucher lookup",
+          "V4 closed kitchen: unused voucher cancelled, cooldown released, two original-payer refunds verified, handover retained",
+          "cancelled recipient immediately claims a meal at another kitchen through normal HTTP eligibility",
+          "V4 automatic payout after closure and balances across two kitchens"
+        ],
+        "amounts": {
+          "fundedAmount": "26000000",
+          "settledAmount": "7000000",
+          "refundedAmount": "14000000",
+          "claimedAmount": "5000000",
+          "liability": "5000000"
+        }
+      }
+    },
+    {
+      "id": "2026-12-29T10-33-47-449Z-2033e2e4",
+      "mode": "preview-v4",
+      "doctor": {
+        "contractVersion": 4,
+        "uiStatus": 200,
+        "catalogStatus": 200,
+        "chainId": 31337,
+        "servedBundleHash": "0a1ce9aef39684f6cd92e540ae0d2583aafdb1fb0004e9df111f7b022a4260de"
+      },
+      "cleanup": {
+        "stoppedAt": "2026-12-29T10:43:55.189Z",
+        "status": "STOPPED",
+        "httpClosed": true,
+        "rpcClosed": true,
+        "pgStopped": true,
+        "scratchRemoved": true,
+        "evidenceSurvived": true,
+        "hashes": {
+          "provenance.json": "dcaab7bbfb704f5ea53eb2b813c4a6554436442153db045c9c43a3310abc5ea6",
+          "doctor.json": "c626450481616c5a90c025e605ab59961d9ac70ca209e26d48179165eff4c1a0"
+        }
+      },
+      "cleanupSha256": "c6a1c9ecb1ad92a344589fb977200b9a87f0ba1acba162a781e52b2b1b798d14",
+      "browserChainSnapshots": [
+        {
+          "block": 80,
+          "fundCount": 3,
+          "amounts": [
+            21000000,
+            18000000,
+            24000000
+          ],
+          "lastFundFromDonor": true,
+          "lastFundClaimed": 0,
+          "claims": 0,
+          "recipientGasBalance": "100000000000000000000",
+          "nextEligibleAt": 0,
+          "handovers": 0,
+          "settlements": 0,
+          "merchantBalance": 0,
+          "escrowBalance": 63000000
+        },
+        {
+          "block": 302,
+          "fundCount": 4,
+          "amounts": [
+            21000000,
+            18000000,
+            24000000,
+            6000000
+          ],
+          "lastFundFromDonor": true,
+          "lastFundClaimed": 0,
+          "claims": 0,
+          "recipientGasBalance": "100000000000000000000",
+          "nextEligibleAt": 0,
+          "handovers": 0,
+          "settlements": 0,
+          "merchantBalance": 0,
+          "escrowBalance": 69000000
+        },
+        {
+          "block": 395,
+          "fundCount": 4,
+          "amounts": [
+            21000000,
+            18000000,
+            24000000,
+            6000000
+          ],
+          "lastFundFromDonor": true,
+          "lastFundClaimed": 0,
+          "claims": 1,
+          "recipientGasBalance": "100000000000000000000",
+          "nextEligibleAt": 1798547949,
+          "handovers": 1,
+          "settlements": 0,
+          "merchantBalance": 0,
+          "escrowBalance": 69000000,
+          "fundedIndex": 0,
+          "recipientMatches": true,
+          "validity": 7200,
+          "handoverMatches": true,
+          "handoverAt": 1798540804,
+          "earliestSettlement": 1798540984,
+          "delay": 180
+        },
+        {
+          "block": 558,
+          "fundCount": 4,
+          "amounts": [
+            21000000,
+            18000000,
+            24000000,
+            6000000
+          ],
+          "lastFundFromDonor": true,
+          "lastFundClaimed": 0,
+          "claims": 1,
+          "recipientGasBalance": "100000000000000000000",
+          "nextEligibleAt": 1798547949,
+          "handovers": 1,
+          "settlements": 1,
+          "merchantBalance": 7000000,
+          "escrowBalance": 62000000,
+          "fundedIndex": 0,
+          "recipientMatches": true,
+          "validity": 7200,
+          "handoverMatches": true,
+          "handoverAt": 1798540804,
+          "earliestSettlement": 1798540984,
+          "delay": 180,
+          "settlementMatches": true,
+          "settlementAt": 1798540987,
+          "paid": 7000000,
+          "transferMatches": true
+        }
+      ],
+      "seedSha256": "f3f05f81ee397000773f4e22028a1b9fec439cad63a2bf64e28b23d9b40bce25",
+      "observedAlert": [
+        "未来两小时内没有取餐时段，未占用领取资格。",
+        "下次可领取时间（北京时间） 2026-12-30 09:00:01",
+        "下次可取餐时间（北京时间） 2026-12-30 11:00:00"
+      ]
+    }
+  ],
+  "adapterLocal": "PASS"
+}

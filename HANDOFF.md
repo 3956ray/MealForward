@@ -1,4 +1,14 @@
-# MealForward 交接 · 2026-12-15
+# MealForward 交接 · 2026-12-29
+
+## P0 领取时段 · 仅独立分支
+
+- [功能分支 codex/mealforward-claim-window-20261229](https://github.com/3956ray/MealForward/tree/codex/mealforward-claim-window-20261229) 从 main 的 b7fd4784f6c08bc5cfe5e240280c0a754f3e9c7c 建立。应用与测试提交 [d3b293d424888258130706b451ad043675cb6d48](https://github.com/3956ray/MealForward/commit/d3b293d424888258130706b451ad043675cb6d48)，其后仅补验收证据和交接。最新文档 HEAD 见[分支提交](https://github.com/3956ray/MealForward/commits/codex/mealforward-claim-window-20261229)。未创建 PR、合并、部署、迁移或签署任何公网交易。
+- 用户确认若领取后两小时内没有可取餐时段，拒绝领取，不占资格，直接提示下次可领时间。检查锁定版本的北京时间供餐时段。17:00 开餐最早 15:00:01 可领，到期瞬间不可核销。按正交集实施，没有增加额外到店缓冲。时段、队列、延迟入块、冻结交易边界和复跑步骤见 [Pstack 三角色证据](docs/verification/2026-12-29-claim-window/README.md)及 [F03](.agents/skills/verify-mealforward/features/claim.md)。
+- 本轮 [GitHub CI #52503688730](https://github.com/3956ray/MealForward/actions/runs/52503688730) 三任务通过。完整本地回归通过 138 项合约、354 项服务端和 207 项前端。三轮 HTTP 集成和一轮 Chrome 三角色使用 PostgreSQL 17、Anvil 31337 合成账户。被拒餐品已领和钱包冷却均为零，同一账户可立即领另一餐。关闭浏览器标签后 183 秒结算 7 TEST。已核查证据与清理。未验证真人钱包、现场交餐或公网新功能。
+- 推送后只读核对 Render 仍是下方 V3 服务与部署 d575657，自动部署关闭，三个 Vercel 项目部署 ID 未变。实库只读汇总在北京时间 18:44 为 revision 37646，pending、unresolved、delayed 为 0，lowBalance 为 false。后台时间停在 18:20:41，不能据此保证公网实时结算。数据库、权限、链目标沿用下方发布记录。
+- 后续若评估发布，需先单独复核 V4 新字节码、旧合约兼容性和真实值守条件。旧 V2/V3 没有新增的入块时段保护。当前无需线上回滚。要恢复开发基线可另建分支检出 b7fd478，保留证据。禁止恢复冻结 CP30 或重新发送 UNKNOWN。
+
+## 历史交接 · 2026-12-15
 
 [3956ray/MealForward · 默认分支 main](https://github.com/3956ray/MealForward/tree/main) 已从 83ccc99 快进到 [整理提交 02079677a5a7b557ac3b10db6ce62117cd62b89f](https://github.com/3956ray/MealForward/commit/02079677a5a7b557ac3b10db6ce62117cd62b89f)。本次记录所在的后续提交仅更新交接和验收文档。[最新提交](https://github.com/3956ray/MealForward/commits/main/) 可查，检出后运行 `git rev-parse HEAD`。未修改发布分支、旧开发分支或 PR #48。
 
