@@ -11,6 +11,10 @@ Use this path for money and timing assertions. [Recorded run and scope](../../..
 | F04 | Merchant receives 7 TEST. Foundry rejects at +179 and accepts at +180 chain seconds. | Worker checks prove eventual settlement. Use the V4 test trace for exact timing. |
 | F05 | Per funding block plus 15,552,000 s. First 7 TEST returns to payer while a valid voucher remains usable. At its expiry the refund total reaches 14 and liability reaches zero. | Permanent closure is a separate case. V4 covers closure after partial refund in Foundry. The V4 closure route verifies automatic refund, eligibility release and delayed settlement across two kitchens. Compatibility covers manual settlement and repeat requests. |
 
+## Current safety checks
+
+Run `python3 -I mvp-contracts/scripts/verify-v4.py` for rapid V4 feedback. For the full environment, fuzz inputs, six-portion state model, temporary liquidity, abnormal transfers, pinned outputs and selected Slither checks, see [the reproducible report](../../../../docs/verification/2027-01-01-contracts/README.md). Fresh Pstack evidence now checks the additional safety cases, lifecycle call count and served UI build against the recorded bundle and local CSS. Historical modes keep their original scope. Use [the offline preflight](../../../../t1-intents/product-v4/README.md) for artifact identity. A passing preflight does not deploy.
+
 ## Reproduce on a clean checkout
 
 Use the [local prerequisites](../SKILL.md), including installed locked dependencies for mvp-contracts. Start in the repository root. Never connect a public wallet or reuse an earlier run directory. Stop on a nonzero exit.

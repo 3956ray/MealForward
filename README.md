@@ -8,7 +8,7 @@
 | --- | --- |
 | GitHub `main` | V4 开发基线。保留 V2 历史订单与 V3 兼容逻辑。V4 的长期退款和永久停业流程用隔离环境验证。 |
 | [Render 发布分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-product-mvp-20261031) | 公开站点使用 V3 和 Monad Testnet 10143。测试资产无货币价值。合并到 main 不会发布此站。 |
-| [前端改版任务](docs/juice-1/FRONTEND-BRIEF.md) | 整站设计、三角色体验、选择钱包后直接在扩展确认。当前网页仍有单独的签名按钮。 |
+| [菜单与登录重设计](DESIGN.md) | 独立分支 `codex/mealforward-redesign-20270101` 支持中、英、西语。选择钱包后在扩展中确认。新 UI 和 [V4 部署预检](t1-intents/product-v4/README.md) 尚未公开发布。 |
 
 ## 本地运行
 
@@ -25,6 +25,16 @@ node .agents/skills/verify-mealforward/scripts/run.mjs preview-v4
 ```
 
 等待 `PREVIEW_READY`，打开本次输出的回环地址。使用本地测试钱包切换商家、支持者、领取者。按 Ctrl+C 后等待 `COMPLETE`，检查 `cleanup.json`。默认 PostgreSQL 路径为 `/opt/homebrew/opt/postgresql@17/bin`。详见[本机准备](t1-intents/product-v2/acceptance.README.md)和 [Pstack](.agents/skills/verify-mealforward/SKILL.md)。无需线上密钥、钱包或数据库。
+
+## 快速复核
+
+```sh
+python3 -I mvp-contracts/scripts/verify-v4.py
+node t1-intents/product-v4/deployment-readiness.mjs
+npm run build:catalog --prefix t1-intents/mvp-client
+```
+
+[全量验证环境与边界](docs/verification/2027-01-01-contracts/README.md) · [三角色浏览器证据](docs/verification/2027-01-01-redesign/README.md)。部署预检默认仅比对编译产物，不读取私钥或广播交易。
 
 ## 测试
 

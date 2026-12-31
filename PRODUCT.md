@@ -2,65 +2,30 @@
 
 <!-- impeccable:product-schema 1 -->
 
-This brief describes the intended redesign. For shipped behavior, see [HANDOFF.md](HANDOFF.md).
-
 ## Platform
 
 web
 
-## Users
+## Who uses MealForward
 
-- **Meal Supporters (资助者)**: Individuals who want to prepay for one or more hot meals at real neighborhood kitchens with verifiable on-chain escrow and transparent fulfillment tracking.
-- **Meal Recipients (领取者)**: People in the neighborhood who need a warm meal quietly and with dignity — zero income proof, zero personal explanation, gas fees sponsored by the platform, redeeming in person with a short-lived 2-minute 6-digit code/QR during dining hours.
-- **Partner Kitchens / Merchants (合作厨房 / 商家)**: Independent neighborhood kitchens that publish meal offerings, verify short-lived pickup codes, hand over meals, and receive automatic escrow settlement after the 180-second post-handover window.
+A neighbor prepays for a meal, another person picks it up and the kitchen gets paid. The product succeeds when the diner can actually eat and the kitchen receives the amount agreed at funding. A signature, an issued voucher or a page visit alone cannot demonstrate success.
 
-## Product Purpose
+The intended first audience is a neighborhood in South America where diners, kitchens and supporters already use wallets. Comfort with stablecoins, the right local asset and reliable internet at the counter are hypotheses to validate with a partner kitchen. The current pilot uses test assets. No public stablecoin or production chain has been selected.
 
-**留膳 · MealForward** ("留一膳，待一人 / A little kindness, forward") connects prepaid meal support with dignified neighborhood meal pickup. Every funded meal enters an on-chain escrow pool (`ProductEscrowV3` on Monad Testnet 10143), becomes claimable by anyone who needs it, and settles to the originating kitchen's fixed address only after verified in-person meal handover plus a 180-second window.
+## What each person needs
 
-Success on the public surface means a first-time visitor immediately understands the dignified pay-it-forward mechanism, trusts that every meal is accounted for, and can smoothly browse kitchens, filter for supportable or claimable meals, and start supporting or claiming a meal in seconds on both mobile (390px) and desktop (1440px).
+1. A diner can browse without identifying themselves. Show local pickup hours, next claim time, availability, kitchen name and the cost to the supporter. No income proof. When no time overlaps a two-hour ticket, leave inventory and eligibility untouched. A ticket expiring precisely at opening is unusable. After login, show the chosen meal for confirmation. The platform pays claim gas. At the counter the diner requests a short-lived code. Only the original wallet may recover the ticket.
+2. A supporter chooses quantity, reviews amount, token, original terms and kitchen, and confirms the necessary wallet operations. An allowance alone is never a purchase. Only confirmed funding enters the available pool. Read the existing transaction when its result is uncertain. A browser retry must never repay the same request.
+3. The kitchen owner manages dishes and hours, scans or enters the short code, reserves the voucher and confirms physical handover. Keep the last step deliberate. Escrow allows settlement to the fixed owner no earlier than 180 chain seconds later. Show the result of the original payment. Never represent a countdown as proof of receipt.
 
-## Positioning
+## Commitments
 
-Unlike opaque charity donation portals or technical Web3 DeFi dashboards, MealForward pairs real neighborhood meal hospitality with verifiable on-chain escrow accounting — keeping recipients free of stigma or gas fees while giving supporters clear meal-by-meal fulfillment traceability.
+- Existing funding batches retain their version, unit price and UTC+8 windows. The local conversion is for readability. The kitchen editor keeps the original clock and previews local time. Indexing gaps disable affected actions. Server checks and the V4 inclusion guard remain authoritative.
+- V4 uses 180 days from each funding transaction for unused-portion refunds. Protect current tickets through expiry and already delivered portions through settlement. Permanent closure has a separate refund path. Keep V2 and V3 historical orders recoverable.
+- Offer MetaMask and Phantom through detected EVM providers. No default wallet or automatic account request on page load. Selecting a wallet starts connection and a scoped SIWE message. Keep the wallet's own consent, signature verification, identity-change guards and an accessible cancellation path. Do not change wallets silently.
+- Match browser Spanish to es-419, English to en-US and Chinese to zh-CN. Respect the saved language. Preserve merchant-entered text and exact base-unit calculations. Portuguese localization remains open.
+- The verified network banner and TEST notation must remain visible. Current public V3 and the isolated V4 build have different capabilities. [Phantom's official network list](https://docs.phantom.com/ethereum-monad-testnet-base-and-polygon/getting-started) deprecates Monad. A new public chain requires an explicit asset, authorities, runtime configuration, wallet acceptance and deployment approval.
 
-## Operating Context
+## Delivery checks
 
-- Bilingual Chinese (`zh-CN`, default) and English (`en-US`) web application built from `t1-intents/mvp-client/` via `esbuild` into `t1-intents/public/product-v2/`.
-- Accessed on both desktop browsers and mobile wallet browsers (390px, 768px, 1440px viewports).
-- Public routes: `#home`, `#stores`, `#store/:id`, `#impact` (alias `#ledger`), `#about`, plus `#how` anchor.
-- Authenticated / operational routes: `#mine/coupons` (`#voucher=...`), `#mine/orders`, `#merchant/*`, `#register`.
-- Wallet sign-in uses an explicit MetaMask or Phantom selection. The current build still asks for a second click on the site. For the redesign, request connection on selection, then request the SIWE signature from that same provider without an intervening site button. Only the person using the extension may approve. Offer cancellation throughout and ignore stale results. See the [acceptance criteria](docs/juice-1/FRONTEND-BRIEF.md).
-
-## Capabilities and Constraints
-
-- **Stack**: React 19, esbuild, `@radix-ui/react-dialog`, `lucide-react`, `recharts`, `qrcode.react`, `viem`, `@wagmi/core`.
-- **Stylesheet contract**: `t1-intents/mvp-client/source.css` is asserted verbatim by automated tests (`tests/product.test.mjs`); all Product V2 visual redesign lives in `t1-intents/mvp-client/catalog.css` (and component JSX/JS under `t1-intents/mvp-client/`).
-- **Security & business invariants**: Do not alter smart contracts, V2/V3 API contracts, wallet login/signature/account-change guards, `UNKNOWN` recovery rules (query original only, never resend), 180-second settlement rules, or privacy boundaries (never expose private recipient refs or voucher secrets publicly).
-- **Zero-regression contract**: All applicable frontend unit/DOM tests (`MF_TEST_LOCAL_PROVIDER=1 npm test --prefix t1-intents/mvp-client`) and browser acceptance tests (`tests/catalog-browser.mjs`) must pass; all bilingual strings must be maintained in `t1-intents/mvp-client/messages-en.json`.
-- **Network honesty**: Always display verified network banner (`Monad Testnet · 测试资产无货币价值` / `本地验收网络 · 31337 · 测试资产无货币价值`), never claim mainnet or monetary value.
-
-## Brand Commitments
-
-- **Name**: `留膳 · MealForward` (external lowercase identifier `mealforward`).
-- **Tagline**: `留一膳，待一人。` / `A little kindness, forward` / `One meal. A kind gesture.`
-- **Redesign mandate (`juice-1`)**: User explicitly authorized replacing the previous Warm Kitchen cream/forest-green visual identity from scratch with a fresh, cohesive, high-craft visual direction and tactile frontend interactions ("juice"), to be documented in `DESIGN.md`.
-
-## Evidence on Hand
-
-- Real local photography assets bundled by `build-catalog.mjs`: `t1-intents/mvp-client/assets/hero-meal.jpg`, `bowl.jpg`, `vegetables.jpg` (generic dish illustrations must remain clearly labeled as meal illustrations, not verified merchant photos).
-- Real on-chain catalog and impact API endpoints (`/v1/product/catalog`, `/v1/product/impact`, `/v1/product/configuration`).
-- Do not fabricate kitchen reviews, fake live counts, invented partner testimonials, or mainnet claims.
-
-## Product Principles
-
-1. **Dignity before charity**: Supporting and claiming a meal feel equally respected — never patronizing, never clinical.
-2. **Real kitchens, clear status**: Dining windows (UTC+8), price per meal, remaining supportable portions, and claimable portions are immediately scannable.
-3. **Verifiable without crypto jargon**: Escrow safety, gas sponsorship, and the 180-second settlement rule are explained in plain human language.
-4. **Tactile clarity ("juice")**: Interactive states — hover, active press, filter transitions, search feedback, modal entry — respond crisply while respecting `prefers-reduced-motion`.
-
-## Accessibility & Inclusion
-
-- Keyboard navigable across all links, filters, menus, and dialogs (focus trap, Escape dismissal, focus restoration).
-- Minimum 44px touch targets on mobile and desktop controls.
-- WCAG AA contrast (≥4.5:1 body text, ≥3:1 large text), skip-to-content link, clear `aria-current` / `aria-pressed` / `role="alert"` / `role="status"` semantics, and full `prefers-reduced-motion` compliance.
+Use the [design specification](DESIGN.md), [feature map](.agents/skills/verify-mealforward/features/README.md), [contract checks](docs/verification/2027-01-01-contracts/README.md) and [handoff](HANDOFF.md). Verify original-request recovery, contrasting local time zones and no account leakage. A future pilot needs a real service window, an owner present at the counter, a connected wallet, a healthy settlement worker and a way to reconcile each delivered meal. Record successful pickups, unsuccessful attempts and reasons, time to first usable code, balance changes and outstanding liabilities. Never retain personal circumstances or pickup codes.

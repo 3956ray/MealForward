@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "run": "2026-12-31T19-51-58-239Z-c3111866",
+  "chainId": 31337,
+  "token": "TEST",
+  "fundedPortions": 1,
+  "approved": 7,
+  "donorDelta": -7,
+  "claimSeconds": 7200,
+  "recipientGasSpent": 0,
+  "platformSentClaimAndSettlement": true,
+  "settlementMinimum": 180,
+  "elapsed": 183,
+  "merchantDelta": 7,
+  "transfers": 1,
+  "escrow": [
+    63,
+    70,
+    63
+  ],
+  "sameVoucher": true
+}

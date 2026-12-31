@@ -1,4 +1,12 @@
-# MealForward 交接 · 2026-12-29
+# MealForward 交接 · 2027-01-01
+
+## 菜单、钱包和 V4 · 独立开发分支
+
+- [3956ray/MealForward](https://github.com/3956ray/MealForward) 的 `codex/mealforward-redesign-20270101` 从领取时段 P0 的 `dfc085b` 开始。产品与测试提交 `d78ddc29bde6b20607ab8a32008d36507e1b0d7b`。无合并、无 PR、无站点发布。GitHub CI 需按分支最新提交查看，下面 P0 的旧 CI 不覆盖本轮。
+- [产品范围](PRODUCT.md) · [视觉与交互](DESIGN.md) · [三角色证据](docs/verification/2027-01-01-redesign/README.md) · [合约检查](docs/verification/2027-01-01-contracts/README.md)。从 `t1-intents/mvp-client/catalog-entry.jsx` 进入。新版菜单采用已资助版本时段，保留原始 UTC+8 承诺并展示用户当地时间。支持中英西三语。选择 MetaMask 或 Phantom 后直接请求连接及 SIWE，取消、切账号和未决交易恢复仍有保护。
+- [本地步骤](README.md) 中 `preview-v4` 为每轮创建隔离的本地测试合约、PostgreSQL 17、模拟账户和后台工作进程。228 项前端、365 项服务与兼容性、146 项 Foundry、适配器及三套 Pstack 集成通过。Chrome 实测领取者未花 Gas，商家交餐后第 183 秒收到 7 TEST，只结算一次。清理后已和原哈希比对。没有使用用户钱包、私钥或真实资产，没有验证真实餐食交付。
+- 未修改生产数据库、权限、迁移、合约字节码或线上运行配置。公开入口仍指向 [Render V3](https://mealforward-product-v2-laodao.onrender.com/product-v2/index.html#stores)，上次核实的服务、部署 d575657、数据库及链信息见下方，不能视作今天的健康检查。本轮只在本机 Anvil 31337 部署了 V4，原有 CP30 和所有未决原交易保持不动。
+- 公网阻塞。Phantom 已弃用 Monad 支持，待定是否转 Base Sepolia 84532。详见 [V4 产物和部署预检](t1-intents/product-v4/README.md)。还要确认资产、发券与验券权限、部署账户、费用上限、常驻结算和真实扩展签名。预检认识目标不代表前端、服务端、索引与历史路由已经迁移。独立安全审计和 Forge lint 警告复核未完成。仅回退本次开发可新建分支检出 `dfc085b`，不动公开状态，保留验收证据。
 
 ## P0 领取时段 · 仅独立分支
 
