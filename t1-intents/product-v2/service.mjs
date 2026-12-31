@@ -103,7 +103,11 @@ export function makeProductService({store, chain, clock = () => Math.floor(Date.
       const meals=[...groups.values()].map(versions=>{
         const current=[...versions].sort((a,b)=>b.version-a.version)[0];
         const claimable=versions.every(m=>typeof m.claimable==='string'&&/^(0|[1-9][0-9]*)$/.test(m.claimable))?versions.reduce((n,m)=>n+BigInt(m.claimable),0n).toString():undefined;
-        return {...current,claimable,remaining:available(state,snapshot,current).toString()};
+        // Return only public hours and totals, never batch, payer or recipient identifiers.
+        // Current listing hours may differ from the funded version a person can pick up.
+        const pickupOptions=claimable===undefined?undefined:versions.filter(m=>BigInt(m.claimable)>0n)
+          .map(m=>({windows:validateWindows(m.windows),quantity:m.claimable}));
+        return {...current,claimable,pickupOptions,remaining:available(state,snapshot,current).toString()};
       });
       return {...snapshot,stores:snapshot.stores.map(s=>({...s,...kitchenStatus(state.kitchenSettings?.[s.id],clock())})),meals};
     },

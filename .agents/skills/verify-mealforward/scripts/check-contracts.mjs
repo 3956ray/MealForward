@@ -33,6 +33,20 @@ function source(file) {
 }
 const sourceDigest = file => sha(source(file));
 if (!archived) {
+  const safety = suites['test/ProductEscrowV4Safety.t.sol:ProductEscrowV4SafetyTest']?.test_results;
+  for (const name of ['testFuzzTemporaryTokenBalanceDoesNotGrantCredit(uint128,uint96)',
+    'testFuzzFundingRollbackAndExactRetry(uint8,uint8)','testFuzzPayoutRollbackAndExactRetry(bool,uint8)',
+    'testFuzzPermitRejectsAnotherNetwork(uint32)']) {
+    assert(safety?.[name]?.kind?.Fuzz?.runs>=256, 'Missing safety fuzz proof '+name);
+  }
+  for (const name of ['testInsolvencyStopsEveryMoneyMovement()',
+    'testOnlyIssuerAndOwnerWithFreshVerifierPermitCanHandover()',
+    'testDeploymentRejectsMissingAssetAuthoritiesAndInvalidDuration()']) {
+    assert.equal(safety?.[name]?.status,'Success',name);
+  }
+  const unit = suites['test/ProductEscrowV4Lifecycle.t.sol:ProductEscrowV4LifecycleTest']
+    ?.test_results?.['invariant_unitModelMatchesEveryBalance()']?.kind?.Invariant;
+  assert(unit?.runs>=128 && unit.calls>=4096 && unit.reverts===0, 'Missing six-unit lifecycle campaign');
   const cases = suites['test/ProductEscrowV4.t.sol:ProductEscrowV4Test']?.test_results;
   for (const test of ['testClaimCheckedAtInclusionAndReplaysKeepOriginalVoucher()',
     'testClaimNeedsPositiveOverlapAndRedemptionStillNeedsOpenService()',
@@ -133,7 +147,7 @@ for (const [index, id] of ids.entries()) {
   const bundle = 't1-intents/public/product-v2/catalog.mjs';
   assert.match(doctor.servedBundleHash,/^[a-f0-9]{64}$/);
   assert.equal(doctor.servedBundleHash,meta.hashes[bundle]);
-  for (const file of ['mvp-contracts/contracts/ProductEscrowV4.sol','t1-intents/product-v2/acceptance-stack.mjs',...(archived ? [] : [bundle]),...(recorded ? [] : ['.agents/skills/verify-mealforward/scripts/run.mjs'])]) {
+  for (const file of ['mvp-contracts/contracts/ProductEscrowV4.sol','t1-intents/product-v2/acceptance-stack.mjs',...(archived ? [] : [bundle,'t1-intents/public/product-v2/catalog.css']),...(recorded ? [] : ['.agents/skills/verify-mealforward/scripts/run.mjs'])]) {
     assert.equal(sourceDigest(file),meta.hashes[file],file);
   }
   assert.equal(result.result,'PASS');

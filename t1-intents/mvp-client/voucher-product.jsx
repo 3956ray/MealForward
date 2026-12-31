@@ -1,5 +1,7 @@
 import {t as tr,translateError} from './locale.mjs';
 import {useLanguage} from './locale-react.jsx';
+import {useReceipt} from './use-receipt.jsx';
+import {localHours,localTime} from './pickup-hours.mjs';
 import {QRCodeSVG} from 'qrcode.react';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {beijingInput,timeLabel} from './catalog-state.mjs';
@@ -18,6 +20,8 @@ function claimError(error){
  if(!error||typeof error==='string')return translateError(error);
  const claim=windowTime(error.nextClaimAt),pickup=windowTime(error.nextPickupAt);
  return <>{tr("未来两小时内没有取餐时段，未占用领取资格。")}
+   {claim&&<><br/>{tr('你的当地时间')} · {tr('下次可领 · {0}',[localTime(error.nextClaimAt,true,true)])}</>}
+   {pickup&&<><br/>{tr('取餐 · {0}',[localTime(error.nextPickupAt)])}</>}
    {claim&&<><br/><strong>{tr("下次可领取时间（北京时间） {0}",[claim])}</strong></>}
    {pickup&&<><br/>{tr("下次可取餐时间（北京时间） {0}",[pickup])}</>}
  </>;
@@ -59,7 +63,7 @@ export function VoucherProduct({api,session,active=false,target=null,claimEnable
  async function open(id){if(!validId(id))return;close();const e=scope.current.epoch,v=view.current;setBusy(true);try{const value=await api('/vouchers/'+encodeURIComponent(id));if(live(e,v)){if(value.id!==id)throw Error('餐券不匹配');setVoucher(value);}}catch(err){if(live(e,v)){setVoucher(null);setError(err.message);}}finally{if(scope.current.epoch===e)setBusy(false);}}
  useEffect(()=>{if(active&&identity&&linkId)void open(linkId);},[active,identity,linkId]);
  async function loadReview(){if(linkId||!identity||claimEnabled!==true||!target||pendingRef.current&&!['CONFIRMED','REVERTED','REJECTED'].includes(pendingRef.current.state))return;close();await action(async(e,v)=>{const payload={storeId:target.storeId,mealId:target.mealId},key=JSON.stringify([identity,payload]);if(!reviewKeys.current.has(key))reviewKeys.current.set(key,crypto.randomUUID());payload.requestId=reviewKeys.current.get(key);const result=await api('/claim-reviews',{method:'POST',body:payload});reviewKeys.current.delete(key);if(live(e,v))setReview(result);});}
- useEffect(()=>{if(active&&identity&&!linkId&&target&&target!==lastTarget.current){lastTarget.current=target;void loadReview();}},[active,identity,target,claimEnabled,pending,linkId]);
+ useEffect(()=>{if(active&&identity&&claimEnabled===true&&!linkId&&target&&target!==lastTarget.current){lastTarget.current=target;void loadReview();}},[active,identity,target,claimEnabled,pending,linkId]);
  async function confirm(){
    if(!review||claimEnabled!==true||review.expiresAt<=clock()||pendingRef.current&&!['CONFIRMED','REVERTED','REJECTED'].includes(pendingRef.current.state))return;
    await action(async(e,v)=>{
@@ -80,22 +84,63 @@ export function VoucherProduct({api,session,active=false,target=null,claimEnable
        }
        throw err;
      }
-     if(scope.current.epoch===e)persist({...original,...result},live(e,v));
+     if(scope.current.epoch===e){
+       persist({...original,...result},live(e,v));
+       if(live(e,v)&&result.state==='CONFIRMED'&&validId(result.voucherId))await open(result.voucherId);
+     }
    });
  }
  async function recover(){if(!pending)return;await action(async(e,v)=>{const path=pending.id?'/claims/'+encodeURIComponent(pending.id):'/claims/by-request/'+encodeURIComponent(pending.requestId);const result=await api(path);if(live(e,v))persist({...pending,...result});});}
- async function show(){if(!voucher||!canDisplay)return;setDisplay(null);await action(async(e,v)=>{const result=await api('/vouchers/'+encodeURIComponent(voucher.id)+'/display',{method:'POST',body:{}});if(live(e,v)){const expiry=Number(result.expiresAt),at=clock(),minute=Math.floor(at/60+480)%1440,window=voucher.windows.find(([a,b])=>a<=minute&&minute<b),windowEnd=window?Math.floor(at/60)*60+(window[1]-minute)*60:0;if(typeof result.code!=='string'||!/^\d{6}$/.test(result.code)||expiry<=clock()||expiry>Math.min(clock()+120,voucher.expiresAt,windowEnd))throw Error('短时凭证无效');setDisplay({...result,voucherId:voucher.id});}});}
+ async function show(){if(!voucher||!canDisplay)return;setDisplay(null);await action(async(e,v)=>{const result=await api('/vouchers/'+encodeURIComponent(voucher.id)+'/display',{method:'POST',body:{}});if(live(e,v)){const expiry=Number(result.expiresAt),at=clock(),minute=Math.floor(at/60+480)%1440,window=voucher.windows.find(([a,b])=>a<=minute&&minute<b),windowEnd=window?Math.floor(at/60)*60+(window[1]-minute)*60:0;if(typeof result.code!=='string'||!/^\d{6}$/.test(result.code)||expiry<=clock()||expiry>Math.min(clock()+120,voucher.expiresAt,windowEnd))throw Error('短时凭证无效');setNow(at);setDisplay({...result,voucherId:voucher.id});}});}
+ const [copied,setCopied]=useState(false);
+ useEffect(()=>{setCopied(false);},[voucher?.id]);
+ const awaiting=pending&&!['CONFIRMED','REVERTED','REJECTED'].includes(pending.state);
+ const checkPath=awaiting&&active&&identity&&!busy&&!linkId
+   ? pending.id?'/claims/'+encodeURIComponent(pending.id):'/claims/by-request/'+encodeURIComponent(pending.requestId)
+   : null;
+ useReceipt(checkPath,api,result=>{
+   if(!active||scope.current.epoch!==epoch||pendingRef.current!==pending||lock.current)return;
+   if(pending.id&&result.id!==pending.id||result.requestId&&result.requestId!==pending.requestId)return;
+   persist({...pending,...result});
+   if(result.state==='CONFIRMED'&&validId(result.voucherId))void open(result.voucherId);
+ });
  const voucherLabel=v=>({ISSUED:Number(v.expiresAt)<=now?tr("已过期"):tr("待使用"),HANDED_OVER:tr("已交餐，等待商家结算"),SETTLED:tr("已使用"),EXPIRED:tr("已过期"),CANCELLED:tr("店铺已永久停业，餐券已失效，可领取其他餐食")}[v.state]||tr("状态待确认"));
  const canDisplay=voucher&&['ISSUED','issued'].includes(voucher.state)&&Number(voucher.expiresAt)>now&&inVoucherWindow(voucher,now);
  const shown=active&&canDisplay&&display?.voucherId===voucher.id&&display.expiresAt>now?display:null;
  const link=voucher?new URL('/product-v2/index.html'+(session?.targetId?'?target='+encodeURIComponent(session.targetId):'')+'#voucher='+encodeURIComponent(voucher.id),window.location.origin).href:null;
  if(!active)return null;
- return <section className="panel"><h1>{tr("我的餐券")}</h1><p>{tr("领取手续费由平台承担。保存链接只用于找回餐券，仍须原领取钱包登录；到店时再生成短时取餐码。")}</p>{!identity?<><p>{tr("请用原领取钱包登录后查看。分享此链接不会转移餐券。")}</p><button className="button" onClick={onLogin}>{tr("登录查看餐券")}</button></>:<>
+ return <section className="panel voucher-page"><h1>{tr("我的餐券")}</h1>
+ {review&&<p>{tr("领取手续费由平台承担 · 无需说明个人境遇")}</p>}{!identity?<><p>{tr("请用原领取钱包登录后查看。分享此链接不会转移餐券。")}</p><button className="button" onClick={onLogin}>{tr("登录查看餐券")}</button></>:<>
  <p role="alert">{claimError(error)}</p>{busy&&<p role="status">{tr("正在核对原记录…")}</p>}
- {review&&<section aria-label={tr("领取审核")}><h2>{review.name}</h2><p>{tr("原版本")}{" "}{review.version}{" "}{tr("· 用餐时段")}{" "}{hours(review.windows)}（UTC+8）</p><p>{tr("领取成功后有效")}{" "}{review.lifetimeSeconds/3600}{" "}{tr("小时。")}</p><button className="button" disabled={busy||claimEnabled!==true||review.expiresAt<=now} onClick={confirm}>{tr("确认领取")}</button><button onClick={close}>{tr("取消")}</button></section>}
- {pending&&<section><p role="status">{claimText(pending.state)}</p>{!['CONFIRMED','REVERTED','REJECTED'].includes(pending.state)&&<p>{tr("仅查询原领取，不重新提交；结果未知时不能再领一份。")}</p>}<button className="button outline" disabled={busy} onClick={recover}>{tr("查询原领取")}</button>{pending.state==='CONFIRMED'&&validId(pending.voucherId)&&<button className="button" onClick={()=>open(pending.voucherId)}>{tr("打开餐券")}</button>}</section>}
- {!linkId&&!review&&target&&(!pending||['CONFIRMED','REVERTED','REJECTED'].includes(pending.state))&&<button className="button" disabled={busy||claimEnabled!==true} onClick={loadReview}>{tr("重新读取领取审核")}</button>}
- {voucher&&<article aria-label={tr("原餐券")}><h2>{voucher.name}</h2><p>{tr("原版本")}{" "}{voucher.version} · {hours(voucher.windows)}（UTC+8）</p><p>{tr("有效至")}{" "}{beijingInput(voucher.expiresAt).replace('T',' ')}{tr("（北京时间） ·")}{" "}{voucherLabel(voucher)}</p><label>{tr("餐券保存链接")}<input readOnly value={link}/></label><button className="button outline" onClick={()=>action(async()=>{await navigator.clipboard.writeText(link);})}>{tr("复制保存链接")}</button><p>{tr("这不是取餐码，商家请检查下方短时凭证。")}</p><button className="button" disabled={busy||!canDisplay} onClick={show}>{tr("生成短时取餐码")}</button>{!canDisplay&&<p>{tr("仅在原用餐时段及餐券有效期内生成取餐码。")}</p>}{shown&&<div role="status" aria-label={tr("短时取餐码")}><QRCodeSVG value={shown.code} size={180} title={tr("短时取餐码二维码")}/><br/><strong>{shown.code}</strong><p>{tr("剩余")}{" "}{Math.ceil(shown.expiresAt-now)}{" "}{tr("秒")}</p></div>}<button onClick={close}>{tr("关闭餐券")}</button></article>}
- {[...items].sort((a,b)=>Number(b.state==='ISSUED'&&b.expiresAt>now)-Number(a.state==='ISSUED'&&a.expiresAt>now)).map(item=><article key={item.id}><h2>{item.name}</h2><p>{voucherLabel(item)}{" "}{tr("· 有效至")}{" "}{beijingInput(item.expiresAt).replace('T',' ')}</p><button className="button outline" onClick={()=>open(item.id)}>{tr("查看餐券")}</button></article>)}
+ {review&&<section className="claim-review" aria-label={tr("领取审核")}><h2>{review.name}</h2><p className="pickup-local">{tr("取餐时间")} · {localHours(review.windows,now)} · {tr("你的当地时间")}</p><p>{tr("原版本")}{" "}{review.version}{" "}{tr("· 用餐时段")}{" "}{hours(review.windows)}（UTC+8）</p><p>{tr("领取成功后有效")}{" "}{review.lifetimeSeconds/3600}{" "}{tr("小时。")}</p><button className="button" disabled={busy||claimEnabled!==true||review.expiresAt<=now} onClick={confirm}>{tr("确认领取")}</button><button onClick={close}>{tr("取消")}</button></section>}
+ {pending&&!review&&!voucher&&<section className="receipt"><p role="status">{claimText(pending.state)}</p>{!['CONFIRMED','REVERTED','REJECTED'].includes(pending.state)&&<p>{tr("仅查询原领取，不重新提交；结果未知时不能再领一份。")}</p>}<button className="button outline" disabled={busy} onClick={recover}>{tr("查询原领取")}</button>{pending.state==='CONFIRMED'&&validId(pending.voucherId)&&<button className="button" onClick={()=>open(pending.voucherId)}>{tr("打开餐券")}</button>}</section>}
+ {!linkId&&!review&&!voucher&&target&&(!pending||['REVERTED','REJECTED'].includes(pending.state))&&<button className="button" disabled={busy||claimEnabled!==true} onClick={loadReview}>{tr("重新读取领取审核")}</button>}
+ {!review&&!voucher&&!awaiting&&!busy&&!items.length&&!pending&&!error&&!linkId&&!target&&<p>{tr("还没有餐券")}</p>}
+ {!review&&!voucher&&!awaiting&&!busy&&!pending&&!linkId&&<a className="back" href="#stores">{tr("查看其他餐品")}</a>}
+ {voucher&&<article className="voucher-ticket" aria-label={tr("原餐券")}>
+  {pending?.state==='CONFIRMED'&&pending.voucherId===voucher.id&&voucher.state==='ISSUED'&&voucher.expiresAt>now&&<p role="status">{tr('领取已确认')}</p>}
+  <h2>{voucher.name}</h2>
+  <p>{voucherLabel(voucher)} · {localHours(voucher.windows,now)}</p>
+  <p>{tr("有效至")} {localTime(voucher.expiresAt,true,true)} · {tr('你的当地时间')}</p>
+  {shown&&<div role="status" className="qr" aria-label={tr("短时取餐码")}>
+   <p>{tr("在店内出示取餐码")}</p>
+   <QRCodeSVG value={shown.code} size={186} marginSize={4} title={tr("短时取餐码二维码")}/>
+   <strong>{shown.code}</strong>
+   <progress value={Math.max(0,Math.min(120,Math.ceil(shown.expiresAt-now)))} max={120} aria-label={tr('剩余')}/>
+   <p>{tr("剩余")} {Math.min(120,Math.ceil(shown.expiresAt-now))} {tr("秒")}</p>
+  </div>}
+  <button className="button" disabled={busy||!canDisplay} onClick={show}>{tr("生成短时取餐码")}</button>
+  {!canDisplay&&<p>{tr("仅在原用餐时段及餐券有效期内生成取餐码。")}</p>}
+  <details><summary>{tr("餐券保存链接")}</summary>
+   <p>{tr("原版本")} {voucher.version} · {hours(voucher.windows)}（UTC+8）</p>
+   <p>{tr("有效至")} {beijingInput(voucher.expiresAt).replace('T',' ')}{tr("（北京时间） ·")} {voucherLabel(voucher)}</p>
+   <label>{tr("餐券保存链接")}<input readOnly value={link}/></label>
+   <button className="button outline" onClick={()=>action(async(e,v)=>{await navigator.clipboard.writeText(link);if(live(e,v))setCopied(true);})}>{tr("复制保存链接")}</button>
+   {copied&&<span role="status">{tr("已复制")}</span>}
+   <p>{tr("这不是取餐码，商家请检查下方短时凭证。")}</p>
+  </details>
+  <button onClick={close}>{tr("关闭餐券")}</button>
+ </article>}
+ {!review&&!voucher&&[...items].sort((a,b)=>Number(b.state==='ISSUED'&&b.expiresAt>now)-Number(a.state==='ISSUED'&&a.expiresAt>now)).map(item=><article key={item.id}><h2>{item.name}</h2><p>{voucherLabel(item)}{" "}{tr("· 有效至")}{" "}{localTime(item.expiresAt)} · {tr('你的当地时间')}</p><button className="button outline" onClick={()=>open(item.id)}>{tr("查看餐券")}</button></article>)}
  </>}</section>;
 }

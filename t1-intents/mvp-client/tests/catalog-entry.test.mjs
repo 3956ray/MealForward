@@ -6,7 +6,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {JSDOM} from 'jsdom';
 const dir=await mkdtemp(tmpdir()+'/mf-entry-'),base=new URL('../',import.meta.url);
-await build({entryPoints:[new URL('catalog-entry.jsx',base).pathname],outfile:dir+'/entry.mjs',bundle:true,format:'esm',platform:'node',jsx:'transform',tsconfigRaw:{compilerOptions:{jsx:'react'}},plugins:[{name:'external-runtime',setup(b){b.onResolve({filter:/^recharts$/},()=>({path:new URL("../node_modules/recharts/lib/index.js",import.meta.url).pathname,external:true}));b.onResolve({filter:/^\.\/thirdweb-login\.jsx$/},()=>({path:new URL("../thirdweb-login.jsx",import.meta.url).pathname,external:true}));b.onResolve({filter:/^@radix-ui\/react-dialog$/},()=>({path:new URL("../node_modules/@radix-ui/react-dialog/dist/index.mjs",import.meta.url).pathname,external:true}));b.onResolve({filter:/^(react|react-dom\/client|\.\/wallet.mjs|\.\/guards.mjs)$/},({path})=>({path:new URL(path.startsWith('./')?path:'node_modules/'+path+(path==='react'?'/index.js':'.js'),base).pathname,external:true}));}}]});
+await build({entryPoints:[new URL('catalog-entry.jsx',base).pathname],outfile:dir+'/entry.mjs',bundle:true,format:'esm',platform:'node',jsx:'transform',tsconfigRaw:{compilerOptions:{jsx:'react'}},plugins:[{name:'external-runtime',setup(b){b.onResolve({filter:/^recharts$/},()=>({path:new URL("../node_modules/recharts/lib/index.js",import.meta.url).pathname,external:true}));b.onResolve({filter:/^@radix-ui\/react-dialog$/},()=>({path:new URL("../node_modules/@radix-ui/react-dialog/dist/index.mjs",import.meta.url).pathname,external:true}));b.onResolve({filter:/^(react|react-dom\/client|\.\/wallet.mjs|\.\/guards.mjs)$/},({path})=>({path:new URL(path.startsWith('./')?path:'node_modules/'+path+(path==='react'?'/index.js':'.js'),base).pathname,external:true}));}}]});
 const dom=new JSDOM('<div id="test"></div>',{url:'https://mealforward-test.onrender.com'});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,location:dom.window.location,HTMLElement:dom.window.HTMLElement,NodeFilter:dom.window.NodeFilter,Node:dom.window.Node,CustomEvent:dom.window.CustomEvent,MutationObserver:dom.window.MutationObserver,getComputedStyle:dom.window.getComputedStyle,HTMLInputElement:dom.window.HTMLInputElement,localStorage:dom.window.localStorage,IS_REACT_ACT_ENVIRONMENT:true});
 const React=await import('react'),{act}=React,{createRoot}=await import('react-dom/client'),{CatalogEntry}=await import(dir+'/entry.mjs');
@@ -16,7 +16,7 @@ const catalog={stores:[],meals:[],asset:{symbol:'USDC',decimals:6},fundingEnable
 function loginChallenge(account){const issuedAt=new Date(Math.floor(Date.now()/1000)*1000),challengeId='11111111-2222-3333-4444-555555555555';return {challengeId,message:createSiweMessage({address:account,domain:location.host,uri:location.origin,chainId:10143,version:'1',nonce:'ab'.repeat(32),statement:'Sign in to MealForward with your test wallet.',requestId:challengeId,issuedAt,expirationTime:new Date(issuedAt.getTime()+180000)})};}
 function fixture({capability=true,configuration={verified:true,profile:'monad-testnet',chainId:10143,asset:'0x534b2f3a21130d7a60830c2df862319e593943a3',escrow:'0x'+'aa'.repeat(20)},orders=()=>response({items:[]}),extra=()=>undefined}={}) {
  let account='0x1111111111111111111111111111111111111111',onChange,connections=0,signatures=0,sends=0,configurations=0;
- const walletFactory=options=>{onChange=options.onChange;return {providers:()=>[{id:'test',name:'测试钱包'}],configure(){configurations++;},inspect:async()=>({account,chainId:10143}),select(){onChange();},connect:async()=>{connections++;return {account,chainId:10143};},signMessage:async()=>{signatures++;return 'synthetic-signature';},sendTransaction:async()=>{sends++;throw Error('unexpected wallet send');},dispose(){}};};
+ const walletFactory=options=>{onChange=options.onChange;return {providers:()=>[{id:'test',name:'MetaMask'}],configure(){configurations++;},inspect:async()=>({account,chainId:10143}),select(){onChange();},connect:async()=>{connections++;return {account,chainId:10143};},signMessage:async()=>{signatures++;return 'synthetic-signature';},sendTransaction:async()=>{sends++;throw Error('unexpected wallet send');},dispose(){}};};
  const fetchImpl=async(path,options)=>{const custom=extra(path.slice('/v1/product'.length),options);if(custom!==undefined)return custom;switch(path.slice('/v1/product'.length)){
  case '/catalog':return response(catalog);
  case '/configuration':return response(configuration);
@@ -33,10 +33,10 @@ function fixture({capability=true,configuration={verified:true,profile:'monad-te
  return {walletFactory,fetchImpl,get connections(){return connections;},get configurations(){return configurations;},get signatures(){return signatures;},get sends(){return sends;},change(){account='0x2222222222222222222222222222222222222222';onChange();}};
 }
 async function mount(f){localStorage.clear();document.body.innerHTML='<div id="test"></div>';root=createRoot(document.getElementById('test'));await act(async()=>{root.render(React.createElement(CatalogEntry,f));await tick();});}
-async function click(text){await act(async()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent===text);assert.ok(b,text);b.click();await tick();await tick();});}
+async function click(text){await act(async()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent===text||x.getAttribute('aria-label')===text);assert.ok(b,text);b.click();await tick();await tick();});}
 async function chooseAndSign(){
- await click('测试钱包');
- if([...document.querySelectorAll('button')].some(b=>b.textContent==='签名登录'))await click('签名登录');
+ await click('MetaMask');
+ assert.equal([...document.querySelectorAll('button')].some(b=>b.textContent==='签名登录'),false);
 }
 async function login(){await click('钱包登录');await chooseAndSign();}
 async function clean(){await act(async()=>root.unmount());}
@@ -116,39 +116,44 @@ test('a verified wallet is visible only until account change, with old session r
  await mount(f);
  try{
   await login();
-  assert.match(document.querySelector('.signed-wallet').textContent,/0x1111…1111/);
+  assert.match(document.querySelector('.account-navigation summary').textContent,/0x1111…1111/);
   await act(async()=>{f.change();await tick();});
-  assert.equal(document.querySelector('.signed-wallet'),null);
+  assert.equal(document.querySelector('.account-navigation summary'),null);
   assert.match(document.body.textContent,/钱包已变化/);
   assert.equal(revoked.length,1);
   assert.equal(revoked[0]['x-c1-preserve-session-cookie'],'1');
   await login();
-  assert.match(document.querySelector('.signed-wallet').textContent,/0x2222…2222/);
+  assert.match(document.querySelector('.account-navigation summary').textContent,/0x2222…2222/);
   await click('退出登录');
-  assert.equal(document.querySelector('.signed-wallet'),null);
+  assert.equal(document.querySelector('.account-navigation summary'),null);
   assert.equal(f.sends,0);
  }finally{await clean();}
 });
-test('named wallet rows connect only the choice and require separate signature consent',async()=>{
- const choices=[{id:'phantom',name:'Phantom'},{id:'fox',name:'MetaMask'}],selected=[];
- let challenges=0;
- const f=walletFixture({providers:()=>choices,select:id=>selected.push(id)},
-  {extra:path=>{if(path==='/identity/wallet/challenge')challenges++;}});
- await mount(f);
- try{
-  await click('钱包登录');
-  const rows=[...document.querySelectorAll('.wallet-choice')];
-  assert.deepEqual(rows.map(row=>row.textContent),['MetaMask','Phantom']);
-  for(const row of rows)assert.match(row.querySelector('img').src,/^data:image\/svg/);
-  await click('Phantom');
-  assert.equal(f.connections,1);assert.equal(f.signatures,0);assert.equal(challenges,0);
-  assert.match(document.querySelector('.wallet-review').textContent,/0x1111…1111/);
-  await click('更换钱包');await click('MetaMask');
-  assert.deepEqual(selected,['phantom','fox']);
-  assert.equal(challenges,0);assert.equal(f.signatures,0);
-  await click('签名登录');assert.equal(challenges,1);assert.equal(f.signatures,1);
-  assert.ok(document.querySelector('.signed-wallet'));
- }finally{await clean();}
+test('each named wallet click goes straight to the selected provider and requests one verified login signature',async()=>{
+ for(const [label,id] of [['MetaMask','fox'],['Phantom','phantom']]){
+  const choices=[{id:'other',name:'Browser wallet'},{id:'phantom',name:'Phantom'},{id:'fox',name:'MetaMask'}],selected=[];
+  let challenges=0;
+  const f=walletFixture({providers:()=>choices,select:id=>selected.push(id)},
+   {extra:path=>{if(path==='/identity/wallet/challenge')challenges++;}});
+  await mount(f);
+  try{
+   await click('钱包登录');
+   const rows=[...document.querySelectorAll('.wallet-choice')];
+   assert.deepEqual(rows.map(row=>row.textContent),['MetaMask','Phantom']);
+   for(const row of rows)assert.match(row.querySelector('img').src,/^data:image\/svg/);
+   assert.equal(f.connections,0);assert.equal(f.signatures,0);assert.equal(challenges,0);
+   await act(async()=>{
+    const choice=rows.find(row=>row.textContent===label);
+    choice.click();
+    assert.equal(f.connections,1,'prepared login reaches the wallet during the user gesture');
+    choice.click();await tick();await tick();
+   });
+   assert.deepEqual(selected,[id]);
+   assert.equal(challenges,1);assert.equal(f.signatures,1);assert.equal(f.sends,0);
+   assert.ok(document.querySelector('.account-navigation summary'));
+   assert.equal(document.querySelector('[role=dialog]'),null);
+  }finally{await clean();}
+ }
 });
 test('cancel and close both abandon outstanding connections and allow a new wallet',async()=>{
  for(const dismiss of ['关闭','取消']){
@@ -156,7 +161,7 @@ test('cancel and close both abandon outstanding connections and allow a new wall
   const f=walletFixture({connect:()=>new Promise(resolve=>{release=resolve;})});
   await mount(f);
   try{
-   await click('钱包登录');await click('测试钱包');await click(dismiss);
+   await click('钱包登录');await click('MetaMask');await click(dismiss);
    assert.equal(document.querySelector('[role=dialog]'),null);
    await click('钱包登录');
    await act(async()=>{release({account:'0x'+'11'.repeat(20),chainId:10143});await tick();});
@@ -165,13 +170,16 @@ test('cancel and close both abandon outstanding connections and allow a new wall
   }finally{await clean();}
  }
 });
-test('account change invalidates the account review before signing',async()=>{
- const f=fixture();await mount(f);
+test('account change during a pending challenge cancels signing and clears the stale request',async()=>{
+ let release;
+ const f=fixture({extra:p=>p==='/identity/wallet/challenge'?new Promise(resolve=>release=resolve):undefined});
+ await mount(f);
  try{
-  await click('钱包登录');await click('测试钱包');
-  await act(async()=>{f.change();await tick();});
+  await login();assert.equal(typeof release,'function');
+  await act(async()=>{f.change();release(response(loginChallenge('0x'+'11'.repeat(20))));await tick();});
   assert.equal(document.querySelector('.wallet-review'),null);assert.equal(f.signatures,0);
   assert.match(document.body.textContent,/钱包已变化/);
+  assert.equal(document.querySelector('.account-navigation summary'),null);
  }finally{await clean();}
 });
 test('closing the dialog discards a late signature without submitting login or touching a later attempt',async()=>{
@@ -183,7 +191,7 @@ test('closing the dialog discards a late signature without submitting login or t
   await login();assert.match(document.body.textContent,/连接成功/);
   await click('关闭');await login();
   await act(async()=>{release('late');await tick();});
-  assert.equal(posts,1);assert.ok(document.querySelector('.signed-wallet'));
+  assert.equal(posts,1);assert.ok(document.querySelector('.account-navigation summary'));
  }finally{await clean();}
 });
 test('a silent wallet change before or after SIWE submission cannot bind the returned account',async()=>{
@@ -192,7 +200,7 @@ test('a silent wallet change before or after SIWE submission cannot bind the ret
   const f=walletFixture({inspect:async()=>({account:'0x'+(++reads===mismatch?'22':'11').repeat(20),chainId:10143})},
    {extra:path=>{if(path==='/identity/wallet/login')posts++;}});
   await mount(f);
-  try{await login();assert.equal(posts,mismatch===3?1:0);assert.equal(document.querySelector('.signed-wallet'),null);assert.match(document.body.textContent,/钱包已变化/);}
+  try{await login();assert.equal(posts,mismatch===3?1:0);assert.equal(document.querySelector('.account-navigation summary'),null);assert.match(document.body.textContent,/钱包已变化/);}
   finally{await clean();}
  }
 });
@@ -202,14 +210,14 @@ test('signature rejection is safe to retry and does not reveal provider details'
  await mount(f);
  try{
   await login();assert.match(document.body.textContent,/已取消钱包/);assert.doesNotMatch(document.body.textContent,/provider details/);
-  await chooseAndSign();assert.ok(document.querySelector('.signed-wallet'));assert.equal(f.sends,0);
+  await chooseAndSign();assert.ok(document.querySelector('.account-navigation summary'));assert.equal(f.sends,0);
  }finally{await clean();}
 });
 test('refresh refuses an unexpected replacement identity',async()=>{
  let reads=0;
  const f=fixture({extra:path=>path==='/me'&&++reads===2?response({wallet:'0x'+'22'.repeat(20),stores:[]}):undefined});
  await mount(f);
- try{await login();await click('刷新目录');assert.equal(document.querySelector('.signed-wallet'),null);assert.match(document.body.textContent,/登录身份不匹配/);}
+ try{await login();await click('刷新目录');assert.equal(document.querySelector('.account-navigation summary'),null);assert.match(document.body.textContent,/登录身份不匹配/);}
  finally{await clean();}
 });
 
@@ -217,7 +225,7 @@ test('claim review 409 shows exact next claim and pickup in Beijing time in both
  const blocked={error:'CLAIM_WINDOW_UNAVAILABLE',nextClaimAt:Date.parse('2026-12-29T15:00:01Z')/1000,nextPickupAt:Date.parse('2026-12-29T17:00:00Z')/1000};
  let reviews=0,intents=0;
  const f=fixture({extra:path=>{
-   if(path==='/catalog')return response({...catalog,claimEnabled:true,stores:[{id:'s',name:'厨房'}],meals:[{id:'m',storeId:'s',name:'晚餐',version:1,unitPrice:'7000000',remaining:'0',claimable:'2',listed:false,fundingDeadline:1,windows:[[60,120]]}]});
+   if(path==='/catalog')return response({...catalog,claimEnabled:true,stores:[{id:'s',name:'厨房'}],meals:[{id:'m',storeId:'s',name:'晚餐',version:1,unitPrice:'7000000',remaining:'0',claimable:'2',listed:false,fundingDeadline:1,windows:[[0,1440]]}]});
    if(path==='/vouchers')return response({items:[]});
    if(path==='/claim-reviews'){reviews++;return response(blocked,409);}
    if(path==='/claim-intents')intents++;
@@ -238,4 +246,64 @@ test('claim review 409 shows exact next claim and pickup in Beijing time in both
    assert.match(document.body.textContent,/Next pickup time \(Beijing time\) 2026-12-30 01:00:00/);
    assert.equal(reviews,1);assert.equal(intents,0);assert.equal(f.sends,0);
  }finally{await change('zh');await clean();}
+});
+
+test('closing during service preflight prevents every wallet call after a slow response',async()=>{
+ let resolveSetup;
+ const f=fixture({extra:path=>path==='/identity/setup'?new Promise(r=>resolveSetup=r):undefined});
+ await mount(f);
+ try{
+  await login();assert.equal(f.connections,0);
+  await click('取消');
+  await act(async()=>{resolveSetup(response({walletLoginEnabled:true,walletLoginChainId:10143,walletLoginOrigin:location.origin}));await tick();});
+  assert.equal(f.connections,0);assert.equal(f.signatures,0);assert.equal(f.sends,0);
+  assert.equal(document.querySelector('[role=dialog]'),null);
+ }finally{await clean();}
+});
+
+test('closing while reading a signed identity revokes it and ignores its late profile',async()=>{
+ let resolveProfile;
+ const revocations=[];
+ const f=fixture({extra:(path,options)=>{
+  if(path==='/me')return new Promise(r=>resolveProfile=r);
+  if(path==='/auth/logout')revocations.push(options.headers);
+ }});
+ await mount(f);
+ try{
+  await login();assert.equal(f.signatures,1);assert.equal(typeof resolveProfile,'function');
+  await click('关闭');
+  assert.equal(revocations.length,1);
+  assert.equal(revocations[0]['x-c1-preserve-session-cookie'],'1');
+  assert.equal(revocations[0]['x-mf-product-v2-csrf'],'new-synthetic-csrf');
+  await act(async()=>{resolveProfile(response({wallet:'0x'+'11'.repeat(20),stores:[]}));await tick();});
+  assert.equal(document.querySelector('.account-navigation summary'),null);
+ }finally{await clean();}
+});
+
+test('an incompatible Phantom chain stops before SIWE and never switches silently to MetaMask',async()=>{
+ const selected=[];let challenges=0;
+ const f=walletFixture({providers:()=>[{id:'ghost',name:'Phantom'},{id:'fox',name:'MetaMask'}],select:id=>selected.push(id),
+  connect:async()=>({account:'0x'+'11'.repeat(20),chainId:1})},
+  {extra:path=>{if(path==='/identity/wallet/challenge')challenges++;}});
+ await mount(f);
+ try{
+  await click('钱包登录');await click('Phantom');
+  assert.deepEqual(selected,['ghost']);assert.equal(challenges,0);assert.equal(f.signatures,0);
+  assert.match(document.querySelector('[role=dialog]').textContent,/若不支持该网络，请改用 MetaMask/);
+  assert.ok(document.querySelector('.wallet-choice'));assert.equal(f.sends,0);
+ }finally{await clean();}
+});
+
+test('provider rejection, pending requests and unknown error details stay safe and retryable',async()=>{
+ for(const [code,notice] of [[4001,/已取消钱包/],[-32002,/待处理请求/],[-32000,/钱包登录未完成/]]){
+  const f=walletFixture({connect:async()=>{throw Object.assign(Error('INTERNAL_PROVIDER_DETAIL'),{code});}});
+  await mount(f);
+  try{
+   await login();
+   const content=document.querySelector('[role=dialog]').textContent;
+   assert.match(content,notice);assert.doesNotMatch(content,/INTERNAL_PROVIDER_DETAIL/);
+   assert.equal(f.signatures,0);assert.equal(f.sends,0);
+   assert.ok(document.querySelector('.wallet-choice'));
+  }finally{await clean();}
+ }
 });

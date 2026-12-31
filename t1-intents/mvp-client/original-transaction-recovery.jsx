@@ -44,11 +44,11 @@ export function OriginalTransactionRecovery({operation,api,onRecovered,walletCli
   finally{if(current())scope.current.busy=false;}
  }
  if(!visible)return null;
- return <><section aria-label={tr("找回原交易")}>
+ return <details key={key}><summary>{tr("找回原交易")}</summary><section aria-label={tr("找回原交易")}>
   <p>{tr("从钱包交易记录复制原交易编号，仅核验，不会再次付款")}</p>
   <label>{tr("原交易编号")}<input aria-label={tr("原交易编号")} autoComplete="off" spellCheck={false} placeholder="0x…" value={value} readOnly={Boolean(bound)} disabled={busy} onChange={e=>{if(!bound)setDraft({epoch,value:e.target.value.trim()});}} style={{width:'100%',overflowWrap:'anywhere'}}/></label>
   {bound?<p>{tr("该编号已通过验证，不能更换；可以继续查询原交易。")}</p>:<p>{tr("请粘贴完整编号：0x 开头，后面为 64 位字符。未验证的编号可以修正。")}</p>}
   <button className="button outline" disabled={busy||!hash(value)||typeof api!=='function'} onClick={recover}>{busy?tr("正在核验原交易…"):tr("核验原交易编号")}</button>
   {error&&<p role="alert">{translateError(error)}</p>}{message&&<p role="status">{translateError(message)}</p>}
- </section><PendingOperationCancellation operation={operation} api={api} onRecovered={onRecovered} walletClient={walletClient} session={session} configuration={configuration} isCurrent={isCurrent}/></>;
+ </section><PendingOperationCancellation operation={operation} api={api} onRecovered={onRecovered} walletClient={walletClient} session={session} configuration={configuration} isCurrent={isCurrent}/></details>;
 }

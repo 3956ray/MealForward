@@ -6,7 +6,7 @@ const local={verified:true,profile:'local-acceptance',chainId:31337,asset,escrow
 const production={verified:true,chainId:10143,asset:PRODUCT_USDC,escrow};
 function fixture({configuration=local,origin='http://127.0.0.1:43210',extra=()=>undefined}={}){
  const calls=[],events=new Map();let account=owner,network=configuration?.chainId===10143?'0x279f':'0x7a69',changes=0;
- const provider={on:(n,f)=>events.set(n,f),removeListener:n=>events.delete(n),async request(args){calls.push(args);const r=await extra(args,()=>events.get('accountsChanged')?.([other]));if(r!==undefined)return r;if(['eth_accounts','eth_requestAccounts'].includes(args.method))return [account];if(args.method==='eth_chainId')return network;if(args.method==='eth_sendTransaction')return hash;if(args.method==='personal_sign')return '0x'+'11'.repeat(65);throw Error('unexpected '+args.method);}};
+ const provider={isMetaMask:true,on:(n,f)=>events.set(n,f),removeListener:n=>events.delete(n),async request(args){calls.push(args);const r=await extra(args,()=>events.get('accountsChanged')?.([other]));if(r!==undefined)return r;if(['eth_accounts','eth_requestAccounts'].includes(args.method))return [account];if(args.method==='eth_chainId')return network;if(args.method==='eth_sendTransaction')return hash;if(args.method==='personal_sign')return '0x'+'11'.repeat(65);throw Error('unexpected '+args.method);}};
  const view=new EventTarget();Object.assign(view,{Event,ethereum:provider,location:{origin}});const wallet=createProductWallet({view,configuration,onChange:()=>changes++});wallet.select('injected');
  return {wallet,view,calls,setAccount:a=>account=a,setNetwork:n=>network=n,get changes(){return changes;}};
 }
@@ -40,7 +40,7 @@ test('real local provider: isolated Anvil explicit connect/sign/send produces a 
  try{
   let ready=false;for(let i=0;i<100;i++){if(startError)throw startError;try{if(await rpc('eth_chainId')==='0x7a69'){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,25));}assert.ok(ready,'isolated Anvil started');
   const accounts=await rpc('eth_accounts');const config={...local,escrow:accounts[1],asset:accounts[2]},view=new EventTarget();
-  const provider={on(){},removeListener(){},request:async({method,params})=>{calls.push(method);return rpc(method==='eth_requestAccounts'?'eth_accounts':method,params);}};
+  const provider={isMetaMask:true,on(){},removeListener(){},request:async({method,params})=>{calls.push(method);return rpc(method==='eth_requestAccounts'?'eth_accounts':method,params);}};
   Object.assign(view,{Event,ethereum:provider,location:{origin:'http://127.0.0.1:'+port}});globalThis.window=view;
   wallet=createProductWallet({view,configuration:config});assert.deepEqual(calls,[]);wallet.select('injected');await wallet.inspect();assert.ok(!calls.includes('eth_requestAccounts'));const connected=await wallet.connect();assert.equal(connected.account,accounts[0]);assert.equal(connected.chainId,31337);
   const message='MealForward isolated local wallet acceptance';const signature=await wallet.signMessage(accounts[0],message);assert.equal(await verifyMessage({address:accounts[0],message,signature}),true);
@@ -55,14 +55,48 @@ test('explicit cancellation method only sends empty zero-value self transfer at 
  assert.throws(()=>f.wallet.sendTransaction(owner,cancel),/TRANSACTION/);assert.equal(f.calls.filter(c=>c.method==='eth_sendTransaction').length,1);f.wallet.dispose();
 });
 
-test('external UI provider registration is passive and forwards identity invalidation',async()=>{
- const f=fixture();const events=new Map(),calls=[];
- const provider={request:async({method})=>{calls.push(method);if(method==='eth_accounts')return [owner];if(method==='eth_chainId')return '0x7a69';throw Error('unexpected signing call');},on:(name,fn)=>events.set(name,fn),removeListener:name=>events.delete(name)};
- const id=f.wallet.registerExternal(provider);assert.deepEqual(calls,[]);f.wallet.select(id);
- assert.equal((await f.wallet.inspect()).account,owner);const before=f.changes;events.get('accountsChanged')([other]);assert.equal(f.changes,before+1);
- f.wallet.dispose();assert.equal(events.size,0);assert.deepEqual(calls,['eth_accounts','eth_chainId']);
+function announce(view,uuid,name,rdns,provider){
+ const e=new Event('eip6963:announceProvider');
+ e.detail={info:{name,rdns,uuid},provider};
+ view.dispatchEvent(e);
+}
+test('unknown browser proxies, arbitrary names, and remote test bridges cannot be selected',()=>{
+ const view=new EventTarget(),generic={request:()=>assert.fail('discovery must be passive')};
+ Object.assign(view,{Event,ethereum:generic,location:{origin:'https://example.test'}});
+ const wallet=createProductWallet({view});
+ try{
+  announce(view,'unrelated','MetaMask','invalid.example',generic);
+  announce(view,'local','本地测试钱包（非MetaMask）','local.mealforward.acceptance',generic);
+  assert.deepEqual(wallet.providers(),[]);
+  for(const id of ['injected','unrelated','local'])assert.throws(()=>wallet.select(id),/SELECT_PROVIDER/);
+ }finally{wallet.dispose();}
 });
-
+test('Phantom shim exposing isMetaMask is offered only as Phantom and cannot replace a connected provider',async()=>{
+ const events=new Map(),calls=[];
+ const provider={isPhantom:true,isMetaMask:true,request:async({method})=>{calls.push(method);if(method==='eth_accounts'||method==='eth_requestAccounts')return [owner];if(method==='eth_chainId')return '0x279f';throw Error('unexpected signing call');},on:(name,fn)=>events.set(name,fn),removeListener:name=>events.delete(name)};
+ const view=new EventTarget();let changes=0;
+ Object.assign(view,{Event,ethereum:provider,phantom:{ethereum:provider}});
+ const wallet=createProductWallet({view,configuration:production,onChange:()=>changes++});
+ try{
+  announce(view,'spoof','MetaMask','io.metamask',provider);
+  announce(view,'ghost','Phantom','app.phantom',provider);
+  assert.deepEqual(wallet.providers().map(o=>o.name),['Phantom']);
+  assert.deepEqual(calls,[]);
+  const id=wallet.providers()[0].id;
+  wallet.select(id);
+  announce(view,id,'Phantom','app.phantom',{request:()=>assert.fail('duplicate id replaced provider')});
+  assert.equal((await wallet.connect()).account,owner);
+  assert.deepEqual(calls,['eth_requestAccounts','eth_accounts','eth_chainId']);
+  const before=changes;events.get('accountsChanged')([other]);assert.equal(changes,before+1);
+ }finally{wallet.dispose();assert.equal(events.size,0);}
+});
+test('a different active account after permission does not become the login identity',async()=>{
+ const f=fixture({extra:({method})=>method==='eth_requestAccounts'?[other]:undefined});
+ try{
+  await assert.rejects(f.wallet.connect(),/ACCOUNT_OR_NETWORK/);
+  assert.ok(!f.calls.some(({method})=>method==='personal_sign'));
+ }finally{f.wallet.dispose();}
+});
 test('named discovery removes the proxy and binds the selected extension, regardless of order',async()=>{
  const view=new EventTarget(),calls=[];
  function provider(label){return {request:async({method})=>{calls.push(label);return method==='eth_accounts'?[owner]:'0x279f';}};}
@@ -78,5 +112,35 @@ test('named discovery removes the proxy and binds the selected extension, regard
   assert.deepEqual(wallet.providers().map(p=>p.name),['Phantom','MetaMask']);
   wallet.select('MetaMask');await wallet.inspect();
   assert.deepEqual(calls,['MetaMask','MetaMask']);
+ }finally{wallet.dispose();}
+});
+
+test('loopback acceptance bridge requires the local profile and never appears on a public origin',async()=>{
+ for(const [origin,configuration] of [['http://127.0.0.1:3217',local],['http://127.0.0.1:3217',production],['https://example.test',production]]){
+  const calls=[],view=new EventTarget();
+  Object.assign(view,{Event,location:{origin}});
+  const provider={request:async({method})=>{calls.push(method);return method==='eth_chainId'?'0x7a69':[owner];}};
+  const wallet=createProductWallet({view,configuration});
+  try{
+   announce(view,'local','本地测试钱包（非MetaMask）','local.mealforward.acceptance',provider);
+   if(configuration===production){
+    if(origin.startsWith('https:'))assert.deepEqual(wallet.providers(),[]);
+    assert.throws(()=>wallet.select('local'),/SELECT_PROVIDER/);assert.deepEqual(calls,[]);
+   }else{
+    wallet.select('local');assert.equal((await wallet.connect()).account,owner);
+    assert.deepEqual(calls,['eth_requestAccounts','eth_accounts','eth_chainId']);
+   }
+  }finally{wallet.dispose();}
+ }
+});
+
+test('a non-MetaMask EIP-6963 announcement supersedes its legacy compatibility flag',()=>{
+ const view=new EventTarget(),provider={isMetaMask:true,request:()=>assert.fail('passive only')};
+ Object.assign(view,{Event,ethereum:provider});
+ const wallet=createProductWallet({view});
+ try{
+  announce(view,'unrelated','Another wallet','com.unrelated',provider);
+  assert.deepEqual(wallet.providers(),[]);
+  assert.throws(()=>wallet.select('injected'),/SELECT_PROVIDER/);
  }finally{wallet.dispose();}
 });

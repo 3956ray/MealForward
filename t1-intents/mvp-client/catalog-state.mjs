@@ -11,7 +11,13 @@ export function amountFor(unitPrice, quantity) {
 }
 export function priceInput(value, decimals = 6) {
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) throw Error('资产精度无效');
-  const match = /^(0|[1-9][0-9]*)(?:\.([0-9]+))?$/.exec(String(value));
+  // A keyboard may supply a decimal comma. Never treat a separator as grouping,
+  // nor reinterpret an amount if the user changes language while editing it.
+  const raw = String(value);
+  if (raw.includes(',') && (!/^(0|[1-9][0-9]*),[0-9]+$/.test(raw) || /^[1-9][0-9]{0,2},[0-9]{3}$/.test(raw))) {
+    throw Error('单价请用小数点，不要输入千位分隔符。');
+  }
+  const match = /^(0|[1-9][0-9]*)(?:\.([0-9]+))?$/.exec(raw.replace(',', '.'));
   if (!match || (match[2]?.length || 0) > decimals) throw Error('请输入正确单价');
   return integer(BigInt(match[1]) * 10n ** BigInt(decimals) + BigInt((match[2] || '').padEnd(decimals, '0') || '0'));
 }

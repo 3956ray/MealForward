@@ -19,7 +19,7 @@ async function clean(){await act(async()=>root.unmount());}
 function fixture(extra=()=>undefined){return async(path,o)=>{const override=extra(path,o);if(override!==undefined)return override;if(path==='/catalog')return catalog;if(path==='/vouchers')return {items:[]};if(path==='/claim-reviews')return {id:'r',name:'热餐',version:1,windows:[[0,1440]],lifetimeSeconds:7200,expiresAt:now+300};if(path==='/vouchers/v')return voucher;throw Error(path);};}
 test('unlisted expired sale remains claimable; platform flow calls no wallet provider',async()=>{
  let writes=0,provider=0;window.ethereum={request(){provider++;throw Error('must not call');}};
- await mount(fixture((p)=>p==='/claim-intents'?(writes++,{id:'c',state:'CONFIRMED',voucherId:'v'}):undefined));try{await click('领取餐食');assert.ok(document.body.textContent.includes('平台承担'));await click('确认领取');assert.equal(writes,1);assert.equal(provider,0);await click('打开餐券');assert.ok(document.querySelector('[aria-label="原餐券"]'));}finally{delete window.ethereum;await clean();}
+ await mount(fixture((p)=>p==='/claim-intents'?(writes++,{id:'c',state:'CONFIRMED',voucherId:'v'}):undefined));try{await click('领取餐食');assert.ok(document.body.textContent.includes('平台承担'));await click('确认领取');assert.equal(writes,1);assert.equal(provider,0);assert.ok(document.body.textContent.includes('领取已确认'));assert.ok(document.querySelector('[aria-label="原餐券"]'));}finally{delete window.ethereum;await clean();}
 });
 test('unknown confirmation persists request reference; recovery only GET and no re-Claim',async()=>{
  const calls=[];await mount(fixture((p,o)=>{calls.push([p,o]);if(p==='/claim-intents')throw Error('network lost');if(p.startsWith('/claims/by-request/'))return {id:'c',state:'SEND_UNKNOWN'};}));
@@ -102,5 +102,52 @@ test('ambiguous 503 cannot free a pending request even if the body resembles a w
    assert.match(document.body.textContent,/领取结果待核对/);
    assert.doesNotMatch(document.body.textContent,/未占用领取资格|重新读取领取审核/);
    assert.equal(JSON.parse(sessionStorage.getItem('mealforward-product-claim:0x111')).state,'SEND_UNKNOWN');
+ }finally{await clean();}
+});
+
+test('anonymous diners see the next claim time before login and blocked food consumes no review',async()=>{
+ const calls=[];
+ const minute=(Math.floor(Date.now()/60000)+480+480)%1440;
+ await mount(fixture(p=>{
+   calls.push(p);
+   if(p==='/catalog')return {...catalog,meals:[{...catalog.meals[0],pickupOptions:[{windows:[[minute,minute+1]],quantity:'2'}]}]};
+ }),null);
+ try{
+   await render({onLogin:()=>assert.fail('blocked meal cannot open wallet')});
+   const claim=[...document.querySelectorAll('button')].find(x=>x.textContent==='领取餐食');
+   assert.ok(claim.disabled);
+   assert.match(document.body.textContent,/下次可领/);
+   await click('领取餐食');
+   assert.ok(!calls.some(x=>x.startsWith('/claim')));
+ }finally{await clean();}
+});
+test('wallet dismissal drops the previous food selection and successful login only resumes review',async()=>{
+ const posts=[];
+ await mount(fixture((p,o)=>{if(o?.method==='POST')posts.push(p);}),null);
+ try{
+   let cancel;
+   await render({onLogin:({onCancel})=>cancel=onCancel});
+   await click('领取餐食');cancel();session=owner;await render();
+   assert.deepEqual(posts,[]);
+   session=null;await render({onLogin:()=>{}});await click('领取餐食');
+   session=owner;await render();
+   assert.deepEqual(posts,['/claim-reviews']);
+   assert.ok(document.body.textContent.includes('确认领取'));
+ }finally{await clean();}
+});
+test('confirmed polling reads the original claim, opens the ticket and sends no second request',async()=>{
+ const calls=[];
+ await mount(fixture((p,o)=>{
+   calls.push([p,o?.method||'GET']);
+   if(p==='/claim-intents')return {state:'HASH_BOUND',id:'c'};
+   if(p==='/claims/c')return {id:'c',state:'CONFIRMED',voucherId:'v'};
+ }));
+ try{
+   await click('领取餐食');await click('确认领取');
+   await act(async()=>{await new Promise(r=>setTimeout(r,1700));});
+   assert.ok(document.querySelector('[aria-label="原餐券"]'));
+   assert.deepEqual(calls.filter(([p])=>p.startsWith('/claim')),[
+     ['/claim-reviews','POST'],['/claim-intents','POST'],['/claims/c','GET']
+   ]);
  }finally{await clean();}
 });

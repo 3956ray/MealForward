@@ -6,14 +6,16 @@ Core features, prioritized for user discovery and money/fulfilment safety. Expec
 
 | ID | Feature / entry | Preconditions | Evidence required |
 |---|---|---|---|
-| F01 | [Navigation and language](navigation.md) — `/product-v2/index.html#home` | Public seeded local preview | Real browser actions and observed language/route |
+| F01 | [Navigation and language](navigation.md) — `/product-v2/index.html#home` | Public seeded local preview | Desktop and mobile navigation, Español / English / 中文, historical version when available |
 | F02 | [Publish and fund a meal](funding.md) — `#merchant/meals`, `#stores` | Merchant + donor, local test assets | Confirmed catalog/funding plus UI for form behavior |
-| F03 | [Claim and private voucher](claim.md) — `#stores`, `#mine/coupons` | Funded portion, eligible recipient | Platform-paid chain operation, private access checks |
-| F04 | [Handover and settlement](fulfillment.md) — `#merchant/verify`, `#merchant/payouts` | Valid voucher, merchant session | Chain handover/time/recipient balance; V4 worker separately from V3 |
+| F03 | [Claim and private voucher](claim.md) — `#stores`, `#mine/coupons` | Funded portion, eligible recipient | Disabled before login when blocked, stale 409, platform-paid issuance and original-wallet access |
+| F04 | [Handover and settlement](fulfillment.md) — `#merchant/verify`, `#merchant/payouts` | Valid voucher, merchant session | Chain handover time and merchant balance, V4 worker separately from V3 |
 | F05 | [Closure and refunds](closure.md) — `#merchant/settings` | Own kitchen with unused + handed-over portions | Separate permanent closure from 180-day refunds. Check cancellation, eligibility and payer balance. |
-| F06 | [Wallet login](wallet-login.md) — 钱包登录 / 我的 | Local synthetic wallet | Cancel, sign, inspect verified account, switch, sign out and check private access |
+| F06 | [Wallet login](wallet-login.md) — 钱包登录 / 我的 | Local synthetic wallet | One provider choice, checked SIWE, cancellation, switch, logout and private access |
 
-Coverage is assertion-level. A positive HTTP path passing does not mark all sub-features verified. Dashboard aggregation, responsive matrix, accessibility, external/mobile wallets, failures/restarts and cross-version migration are outside this initial map; add separate maps when working on them.
+For a fresh [V4 browser run](../SKILL.md), begin with F01 and F06, publish and fund as merchant and supporter in F02, claim as recipient in F03, then return to the merchant for F04. Use a separate disposable kitchen for F05. In each step record what refreshed automatically, what required an explicit query and what is proved by finalized chain evidence.
+
+Track each assertion separately. A successful HTTP path does not establish browser behavior. The width, language, accessibility and history checks are scoped samples. Mark real mobile devices, external wallets, historical data, camera, failures and restarts unavailable unless independently exercised.
 
 See [dated coverage and next verification work](../references/current-status.md).
 

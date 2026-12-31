@@ -1,5 +1,6 @@
 import {t as tr,translateError} from './locale.mjs';
 import {useLanguage} from './locale-react.jsx';
+import {useReceipt} from './use-receipt.jsx';
 import {PickupScanner} from './pickup-scanner.jsx';
 import {OriginalTransactionRecovery} from './original-transaction-recovery.jsx';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -30,6 +31,25 @@ export function MerchantProduct({api,walletClient,configuration,isCurrent,sessio
  async function loadPayouts(){const e=epoch,v=view.current,request=++payoutRequest.current;try{const r=await api('/merchant/payouts?storeId='+encodeURIComponent(storeId));if(valid(e,v)&&request===payoutRequest.current){setPayouts(r.items);setReview(current=>current&&r.items.some(p=>p.voucherId===current.voucherId&&p.state==='HANDED_OVER')?current:null);setObservedAt(clock());}}catch(err){if(valid(e,v)&&request===payoutRequest.current)setError(err.message);}}
  async function loadOperations(){const e=epoch,v=view.current;try{const r=await api('/merchant/operations');if(valid(e,v))setOperations(r.items.filter(o=>o.storeId===storeId));}catch(err){if(valid(e,v))setError(err.message);}}
  useEffect(()=>{if(active&&identity&&stores.includes(storeId)){void loadPayouts();void loadOperations();}},[active,identityKey,api,viewMode]);
+ const watching=active&&!busy&&identity&&operation?.id&&['SEND_UNKNOWN','HASH_BOUND'].includes(operation.state);
+ useReceipt(watching?'/merchant/operations/'+encodeURIComponent(operation.id):null,api,result=>{
+   if(!active||lock.current||scope.current.epoch!==epoch||operationRef.current!==operation||result.id!==operation.id)return;
+   save({...operation,...result});
+   if(result.state==='CONFIRMED'){void loadPayouts();void loadOperations();}
+ });
+ // Once the earliest settlement becomes due, re-read the original payout.
+ // The server and escrow decide eligibility. This timer cannot pay anyone.
+ const payoutDue=active&&payouts.some(p=>p.automaticSettlement&&p.state==='HANDED_OVER'&&settlementWait(p,observedAt,now)===0);
+ useEffect(()=>{
+   if(!payoutDue)return;
+   let checks=0;
+   const timer=setInterval(()=>{
+     if(document.visibilityState==='hidden')return;
+     if(++checks>=12)clearInterval(timer);
+     void loadPayouts();
+   },5000);
+   return ()=>clearInterval(timer);
+ },[payoutDue,identityKey,api]);
  async function task(fn){if(lock.current)return;lock.current=true;setBusy(true);setError('');const e=scope.current.epoch,v=view.current;try{await fn(e,v);}catch(err){if(valid(e,v))setError(err.message);}finally{if(scope.current.epoch===e){lock.current=false;setBusy(false);}}}
  async function check(){if(!/^\d{6}$/.test(code))return setError('请输入六位短时取餐码');setChecked(null);setHandedOver(false);await task(async(e,v)=>{const result=await api('/merchant/check',{method:'POST',body:{storeId,code}});if(valid(e,v)){setCode('');setChecked(result);}});}
  async function reserveHandover(){if(!checked||checked.expiresAt<=clock()||operationRef.current&&!terminal(operationRef.current.state))return;const body={handle:checked.handle};body.requestId=requestId('handover-lock',body);await prepare('/merchant/locks',body,'handover');}
@@ -60,7 +80,6 @@ export function MerchantProduct({api,walletClient,configuration,isCurrent,sessio
  {operation?.kind==='handover'&&['AWAITING_HANDOVER','PREPARED'].includes(operation.state)&&<><button className="button outline" disabled={busy} onClick={cancelInvalidated}>{operation.handoverPreviouslyConfirmed===true?tr("核验餐券已失效并结束处理"):tr("核验失效并取消未发送处理")}</button><p>{tr("仅在后台确认餐券因停业失效或已过期时取消；已发送操作仍需核对原交易。")}</p></>}
  {expiredVoucher&&<><button className="button outline" disabled={busy} onClick={cancelExpiredVoucher}>{tr("取消过期餐券处理")}</button><p>{tr("后台核验原餐券已过期后才会取消；无需接管上一登录会话。")}</p></>}
  </div>{operation&&<article aria-label={tr("原商家操作")}><OriginalTransactionRecovery walletClient={walletClient} session={session} configuration={configuration} isCurrent={isCurrent} operation={{...operation,wallet:operation.wallet??operation.receiver}} api={api} onRecovered={save}/><p role="status">{opLabel(operation)}</p>{operation.state==='PREPARED'&&<><button className="button" disabled={busy||!onWalletOperation||!operation.transaction||expiredHandover} onClick={send}>{tr("商家钱包确认")}</button>{!onWalletOperation&&<p>{tr("等待本人钱包接入，尚未发送交易。")}</p>}</>}{expiredHandover&&<><button className="button outline" disabled={busy} onClick={cancelExpiredHandover}>{tr("取消过期未发送交餐请求")}</button><p>{tr("后台核验链上时间后才会取消；点击不会撤销已发送的交易。")}</p></>}<button className="button outline" disabled={busy} onClick={recover}>{tr("查询原操作")}</button>{operation.id&&<button className="button outline" disabled={busy} onClick={reconcile}>{tr("核验原交易")}</button>}<p>{tr("未决操作只查询原记录，不重复交餐或付款。")}</p></article>}
- <h2>{tr("原商家操作记录")}</h2><button className="button outline" disabled={busy} onClick={loadOperations}>{tr("刷新处理记录")}</button>{operations.map(o=><article key={o.id}><p>{o.name} · {opLabel(o)}</p><button className="button outline" disabled={busy} onClick={()=>openOperation(o.id)}>{tr("查看原处理")}</button></article>)}
  <button className="button outline" disabled={busy} onClick={loadPayouts}>{tr("刷新结算记录")}</button>
  <section aria-label={tr("待结算餐食")}><h2>{tr("待结算餐食")}</h2><p>{tr("交餐后等待180秒；倒计时仅供参考，最终由后台和链上时间校验。")}</p>
  {!payouts.some(p=>p.state==='HANDED_OVER')&&<p>{tr("暂无待结算餐食。")}</p>}
@@ -70,5 +89,6 @@ export function MerchantProduct({api,walletClient,configuration,isCurrent,sessio
  {payouts.filter(p=>p.state==='SETTLED').map(p=><article className="panel" key={p.voucherId}><h3>{p.name}</h3><p>{money(p.unitPrice)}{" "}{tr("· 已结算")}</p><p>{tr("商家收款地址：")}{p.receiver}</p><p>{tr("结算已经完成")}</p></article>)}
  </section>
  {review&&<article aria-label={tr("结算审核")}><h3>{tr("确认原结算")}</h3><p>{review.name} · {money(review.unitPrice)}{" "}{tr("· 收款地址")}{" "}{review.receiver}</p><button className="button" disabled={busy||operation&&!terminal(operation.state)} onClick={prepareSettlement}>{tr("确认结算请求")}</button><button onClick={()=>{view.current++;setReview(null);}}>{tr("取消结算审核")}</button></article>}
+ <h2>{tr("原商家操作记录")}</h2><button className="button outline" disabled={busy} onClick={loadOperations}>{tr("刷新处理记录")}</button>{operations.map(o=><article key={o.id}><p>{o.name} · {opLabel(o)}</p><button className="button outline" disabled={busy} onClick={()=>openOperation(o.id)}>{tr("查看原处理")}</button></article>)}
  </section>;
 }

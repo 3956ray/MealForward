@@ -1,7 +1,5 @@
 // Product-only network policy. Legacy wallet.mjs and guards.mjs remain unchanged.
 // Discovery is passive; permission/sign/send require explicit caller actions.
-import {createConfig, connect} from '@wagmi/core';
-import {injected} from '@wagmi/connectors';
 import {createWalletClient, custom, defineChain} from 'viem';
 
 export const PRODUCT_USDC='0x534b2f3a21130d7a60830c2df862319e593943a3';
@@ -32,39 +30,57 @@ export function createProductWallet({view = globalThis.window, configuration=nul
     listening = provider;
     for (const name of events) listening?.on?.(name,changed);
   }
-  function add(id,name,provider,rdns = null) {
-    if (disposed || typeof provider?.request !== 'function') return;
-    const duplicate = [...choices].find(([, entry]) => entry.provider === provider);
-    if (duplicate) { const entry = duplicate[1]; if (rdns || !entry.rdns) { entry.name=name; entry.rdns=rdns; } onDiscovery(); return; }
-    const previous = choices.get(id); choices.set(id,{name,provider,rdns});
-    if (selected === id && previous?.provider !== provider) {selection++;generation++;attach(provider)}
-    if (selected === id && previous?.provider !== provider) onChange();
+  // Restrict both discovery and selection. A display name or an extension's
+  // supplied logo is never a routing key. Pin the object, not window.ethereum.
+  const localDomain='local.mealforward.acceptance';
+  const onLoopback=()=>/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(view?.location?.origin);
+  const unsupported=new WeakSet();
+  const brands=new Map([['io.metamask','MetaMask'],['app.phantom','Phantom'],['com.phantom','Phantom']]);
+  function add(id,name,provider,rdns=null){
+    if(disposed||!name||typeof provider?.request!=='function'||choices.has(id))return;
+    const existing=[...choices.values()].find(entry=>entry.provider===provider);
+    if(existing){
+      // Late discovery may improve metadata but must not replace a chosen
+      // provider or relabel a Phantom compatibility shim as MetaMask.
+      if(rdns&&existing.name===name&&!existing.rdns){existing.rdns=rdns;onDiscovery();}
+      return;
+    }
+    choices.set(id,{name,provider,rdns});
     onDiscovery();
   }
-  const announce = event => {
-    const {info,provider} = event.detail || {};
-    if (typeof info?.uuid === 'string' && /^[-\w]{1,80}$/.test(info.uuid) && typeof info.name === 'string') add(info.uuid,info.name.slice(0,80),provider, typeof info.rdns === "string" && /^[a-zA-Z0-9.-]{1,160}$/.test(info.rdns) ? info.rdns : null);
+  const announce=event=>{
+    const {info,provider}=event.detail||{};
+    if(typeof info?.uuid!=='string'||!/^[-\w]{1,80}$/.test(info.uuid)||typeof info.rdns!=='string')return;
+    const rdns=info.rdns.toLowerCase();
+    if(rdns===localDomain&&onLoopback())return add(info.uuid,'本地测试钱包（非MetaMask）',provider,rdns);
+    const name=brands.get(rdns);
+    if(!name){
+      // An unrelated advertised wallet may also expose legacy isMetaMask.
+      if(typeof provider?.request==='function'){
+        unsupported.add(provider);
+        onDiscovery();
+      }
+      return;
+    }
+    if(name==='MetaMask'&&(provider?.isPhantom||provider===view.phantom?.ethereum))return;
+    add(info.uuid,name,provider,rdns);
   };
   view.addEventListener('eip6963:announceProvider',announce);
-  if (view.ethereum) add('injected','浏览器钱包',view.ethereum);
-  if (view.phantom?.ethereum?.isPhantom) add('phantom-injected','Phantom',view.phantom.ethereum);
   view.dispatchEvent(new view.Event('eip6963:requestProvider'));
-  // Treat a named discovery as the specific choice, never as a reason to
-  // send requests to the browser's generic proxy instead.
+  const phantom=view.phantom?.ethereum;
+  if(phantom?.isPhantom)add('phantom-injected','Phantom',phantom);
+  const injected=view.ethereum;
+  if(injected?.isPhantom)add('injected','Phantom',injected);
+  else if(injected?.isMetaMask&&injected!==phantom&&!injected.isBraveWallet&&!injected.isCoinbaseWallet&&!injected.isRabby)
+    add('injected','MetaMask',injected);
   function providers(){
-    const entries=[...choices].map(([id,{name,rdns,provider}])=>{
-      const domain=rdns?.toLowerCase();
-      const phantom=domain==='app.phantom'||domain==='com.phantom'||/^phantom$/i.test(name);
-      const meta=domain==='io.metamask'||/^metamask$/i.test(name);
-      const fallback=id==='injected'&&!domain&&name==='浏览器钱包';
-      if(phantom||fallback&&provider.isPhantom)name='Phantom';
-      else if(meta||fallback&&provider.isMetaMask)name='MetaMask';
-      return {id,name,rdns,fallback};
-    });
-    const named=entries.filter(p=>!p.fallback);
-    return entries.filter(p=>!p.fallback||!named.length||
-      (p.name==='Phantom'||p.name==='MetaMask')&&!named.some(other=>other.name===p.name))
-      .map(({id,name,rdns})=>({id,name,rdns}));
+    const ordered=[...choices].sort(([,a],[,b])=>Number(!!b.rdns)-Number(!!a.rdns));
+    const result=[];
+    for(const [id,{name,rdns,provider}] of ordered){
+      if(!rdns&&unsupported.has(provider))continue;
+      if(!result.some(option=>option.name===name))result.push({id,name,rdns});
+    }
+    return result;
   }
   function current() {if(disposed)fail('DISPOSED');return choices.get(selected)?.provider || fail('SELECT_PROVIDER')}
   function stable(provider,revision) {if(disposed || generation !== revision || current() !== provider)fail('CONTEXT_CHANGED')}
@@ -98,17 +114,24 @@ export function createProductWallet({view = globalThis.window, configuration=nul
   }
   return Object.freeze({
     configure(next){if(disposed)fail('DISPOSED');const accepted=validateProductConfiguration(next,view?.location?.origin);const changedTarget=!configured||['profile','chainId','asset','escrow','redemptionAuthority'].some(k=>configured[k]!==accepted[k]);configured=accepted;if(changedTarget)changed();return configured;},
-    registerExternal(provider){if(typeof provider?.request!=='function')fail('SELECT_PROVIDER');const existing=[...choices].find(([,entry])=>entry.provider===provider);if(existing)return existing[0];const id='external-ui';add(id,'已连接的钱包',provider);return id;},
     providers,
-    select(id){if(!choices.has(id))fail('SELECT_PROVIDER');selected=id;selection++;generation++;attach(current());onChange()},
+    select(id){
+      if(!providers().some(entry=>entry.id===id))fail('SELECT_PROVIDER');
+      if(choices.get(id).rdns===localDomain&&(policy().profile!=='local-acceptance'||!onLoopback()))fail('SELECT_PROVIDER');
+      selected=id;selection++;generation++;attach(current());onChange();
+    },
     inspect(){return observe(current(),generation)},
     async connect(){
-      const chain=chainFor(policy()),provider=current(),selectedRevision=selection;
-      const connector=injected({shimDisconnect:false,target:{id:selected,name:choices.get(selected).name,provider}});
-      const config=createConfig({chains:[chain],connectors:[connector],transports:{[chain.id]:custom(provider,{retryCount:0})},storage:null,multiInjectedProviderDiscovery:false,ssr:true});
-      await connect(config,{connector:config.connectors[0]});
+      policy();
+      const provider=current(),selectedRevision=selection;
+      const accounts=await provider.request({method:'eth_requestAccounts'});
       if(disposed||selection!==selectedRevision||current()!==provider)fail('CONTEXT_CHANGED');
-      return observe(provider,generation);
+      // The expected accountsChanged event during permission is allowed, but
+      // the connected and currently active accounts must be identical.
+      const observed=await observe(provider,generation);
+      if(!Array.isArray(accounts)||!nonzero(accounts[0])||accounts[0].toLowerCase()!==observed.account)
+        fail('ACCOUNT_OR_NETWORK');
+      return observed;
     },
     async atomicCapabilities(account){const p=current(),revision=generation;await assertWallet(p,revision,account);const value=await p.request({method:'wallet_getCapabilities',params:[account,['0x'+policy().chainId.toString(16)]]});stable(p,revision);return value;},
     async atomicCallsStatus(id){const p=current(),revision=generation;const value=await p.request({method:'wallet_getCallsStatus',params:[id]});stable(p,revision);return value;},

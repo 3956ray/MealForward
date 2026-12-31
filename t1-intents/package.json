@@ -6,7 +6,7 @@
   "scripts": {
     "build": "npm run build:catalog --prefix mvp-client",
     "pretest": "npm run build --prefix mvp-client && npm run build",
-    "test": "node --test --test-concurrency=1 product-v2/*.test.mjs mvp-runtime.test.mjs mvp/http.test.mjs static-fetch-policy.test.mjs supabase-tls.test.mjs testnet-funding.test.mjs"
+    "test": "node --test --test-concurrency=1 product-v2/*.test.mjs product-v4/*.test.mjs mvp-runtime.test.mjs mvp/http.test.mjs static-fetch-policy.test.mjs supabase-tls.test.mjs testnet-funding.test.mjs"
   },
   "dependencies": {
     "ethers": "6.17.0",
@@ -14,7 +14,7 @@
     "viem": "2.57.1"
   },
   "overrides": {
-    "ws": "8.23.2"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@metamask/eth-sig-util": "9.0.0"

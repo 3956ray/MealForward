@@ -125,10 +125,47 @@ test('exact allowance is required before reservation and rechecked before admitt
 });
 test('current menu uses newest immutable version while funded older portions remain discoverable',async()=>{
   const f=fixture();f.snapshot.meals[0].claimable='3';
-  f.snapshot.meals.push({...f.snapshot.meals[0],version:2,name:'New meal',unitPrice:'9000000',claimable:'0'});
+  f.snapshot.meals[0].listed=false;
+  f.snapshot.meals.push({...f.snapshot.meals[0],version:2,name:'New meal',unitPrice:'9000000',listed:true,windows:[[1020,1200]],claimable:'0'});
   const c=await f.service.catalog();assert.equal(c.meals.length,1);assert.equal(c.meals[0].version,2);assert.equal(c.meals[0].claimable,'3');
+  assert.equal(c.meals[0].unitPrice,'9000000');
+  assert.deepEqual(c.meals[0].windows,[[1020,1200]]);
+  assert.deepEqual(c.meals[0].pickupOptions,[{windows:[[660,840]],quantity:'3'}]);
   await assert.rejects(()=>f.review(),e=>e.code==='MEAL_VERSION_CHANGED');
   f.snapshot.verified=false;await assert.rejects(()=>f.service.catalog(),e=>e.code==='CATALOG_UNVERIFIED');
+});
+
+test('pickup options isolate kitchens, preserve exact funded quantities and omit unfunded versions',async()=>{
+  const f=fixture(),[meal]=f.snapshot.meals;
+  f.snapshot.stores.push({id:'other',name:'Another kitchen',owner:B});
+  f.snapshot.meals=[
+    {...meal,version:3,name:'Dinner',windows:[[1020,1200]],claimable:'2'},
+    {...meal,version:2,name:'Breakfast',windows:[[360,480]],claimable:'0'},
+    {...meal,listed:false,claimable:'9007199254740993'},
+    {...meal,storeId:'other',windows:[[0,1440]],claimable:'4'}
+  ];
+  const {meals}=await f.service.catalog();
+  assert.equal(meals.length,2);
+  const kitchen=meals.find(m=>m.storeId==='kitchen');
+  assert.equal(kitchen.name,'Dinner');
+  assert.equal(kitchen.claimable,'9007199254740995');
+  assert.deepEqual(kitchen.pickupOptions.toSorted((a,b)=>a.windows[0][0]-b.windows[0][0]),[
+    {windows:[[660,840]],quantity:'9007199254740993'},
+    {windows:[[1020,1200]],quantity:'2'}
+  ]);
+  assert.deepEqual(meals.find(m=>m.storeId==='other').pickupOptions,[{windows:[[0,1440]],quantity:'4'}]);
+});
+
+test('a missing historical count cannot produce a partial availability promise, and zero stock has no pickup options',async()=>{
+  const f=fixture(),[meal]=f.snapshot.meals;
+  f.snapshot.meals.push({...meal,version:2,windows:[[1020,1200]],claimable:'1'});
+  const unknown=(await f.service.catalog()).meals[0];
+  assert.equal(unknown.claimable,undefined);
+  assert.equal(unknown.pickupOptions,undefined);
+  for(const m of f.snapshot.meals)m.claimable='0';
+  const empty=(await f.service.catalog()).meals[0];
+  assert.equal(empty.claimable,'0');
+  assert.deepEqual(empty.pickupOptions,[]);
 });
 
 test('merchant HTTP preserves trusted session scope across lock, recovery, reconcile, resume and cancel',async()=>{

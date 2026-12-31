@@ -15,10 +15,29 @@ const catalog={stores:[{id:'store',name:'厨房原名'}],asset:{symbol:'USDC',de
 let root,calls;
 async function mount(){calls=[];window.history.replaceState(null,'','/#stores');document.body.innerHTML='<div id="root"></div>';root=createRoot(document.getElementById('root'));await act(async()=>{root.render(React.createElement(CatalogProduct,{api:async(p,o)=>{calls.push({p,o});if(p==='/catalog')return catalog;return {items:[]};},session:{wallet:'0x111',stores:['store']}}));await tick();});}
 async function click(text){await act(async()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent===text);assert.ok(b,text);b.click();await tick();});}
-async function change(value){await act(async()=>{const s=document.querySelector('[aria-label="Language / 语言"]');assert.ok(s);s.value=value;s.dispatchEvent(new window.Event('change',{bubbles:true}));await tick();});}
+async function change(value){await act(async()=>{const s=document.querySelector('.language-switch select');assert.ok(s);s.value=value;s.dispatchEvent(new window.Event('change',{bubbles:true}));await tick();});}
 async function clean(){await act(async()=>{root.unmount();setLanguage('zh');});}
 test('switch changes the full navigation and metadata, persists preference and preserves route and merchant content',async()=>{
  await mount();try{await change('en');assert.equal(getLanguage(),'en');assert.equal(localStorage.getItem('mf-language'),'en');assert.equal(document.documentElement.lang,'en-US');assert.equal(document.title,'MealForward');assert.equal(window.location.hash,'#stores');assert.match(document.body.textContent,/My meal vouchers/);assert.match(document.body.textContent,/保留原名餐品/);assert.match(document.body.textContent,/厨房原名/);assert.ok(calls.every(c=>!c.o?.method||c.o.method==='GET'));await change('zh');assert.match(document.body.textContent,/我的餐券/);}finally{await clean();}
+});
+test('Spanish UI, localized metadata and account preference survive a round trip without publishing or replacing merchant text',async()=>{
+ await mount();
+ try{
+   const before=calls.length;
+   await change('es');
+   assert.equal(getLanguage(),'es');
+   assert.equal(localStorage.getItem('mf-language'),'es');
+   assert.equal(document.documentElement.lang,'es-419');
+   assert.equal(document.title,'MealForward');
+   assert.equal(window.location.hash,'#stores');
+   assert.match(document.body.textContent,/Mis vales de comida/);
+   assert.match(document.body.textContent,/保留原名餐品/);
+   assert.match(document.body.textContent,/厨房原名/);
+   assert.match(document.querySelector('.language-switch select').getAttribute('aria-label'),/Idioma/);
+   await change('zh');
+   assert.match(document.body.textContent,/我的餐券/);
+   assert.equal(calls.length,before);
+ }finally{await clean();}
 });
 test('locale updates retain open support dialog, entered quantity and original review without replaying writes',async()=>{
  await mount();try{await click('支持餐食');const input=document.querySelector('[aria-label="支持份数"]');await act(async()=>{Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(input,'3');input.dispatchEvent(new window.Event('input',{bubbles:true}));});const before=calls.length;await act(async()=>{setLanguage('en');await tick();});assert.equal(document.querySelector('[role="dialog"] input').value,'3');assert.match(document.querySelector('[role="dialog"]').textContent,/保留原名餐品/);assert.equal(calls.length,before);assert.match(document.querySelector('[role="dialog"]').textContent,/Review/);}finally{await clean();}

@@ -8,6 +8,7 @@ on:
       - codex/mealforward-product-mvp-20261031
       - codex/mealforward-v4-pstack-20261213
       - codex/mealforward-claim-window-20261229
+      - codex/mealforward-redesign-20270101
     paths:
       - 'mvp-contracts/**'
       - 't1-intents/**'

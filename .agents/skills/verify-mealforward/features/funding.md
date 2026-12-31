@@ -1,18 +1,20 @@
-# F02 — Merchant publication and donor funding
+# F02 — Merchant publication and supporter funding
 
-## Sub-features
-Single-kitchen registration; draft vs published version; quantity/deadline/time forms; support review; exact approval and funding; original-operation recovery.
+## Merchant flow
 
-## How to get to it (user POV)
-Log in as merchant → 我的 → 商家工作台 → 餐品管理 (`#merchant/meals`). Save draft, return to list, review/publish. Log in as donor → 厨房 (`#stores`) → meal → choose quantity → review amount/terms → confirm funding → 我的支持 (`#mine/orders`).
+In [preview-v4](../SKILL.md) use [F06](wallet-login.md) as 商家. The seed already owns a kitchen. Open 我的 → 商家工作台 (mobile 工作台 or the footer link), then 商家餐品管理 (`#merchant/meals`). Use 开设厨房 only for a separate unregistered fixture. Logging in twice should resume the same kitchen.
 
-## Driving it with local HTTP and Codex CUA
-`run.mjs verify` starts empty, performs real SIWE, registers a kitchen, saves 12 portions at 7 test-USDC each, publishes, sets today-rest, approves exactly 21 and funds three portions. Each operation goes through attempt admission, original tx hash binding and CONFIRMED polling. Expected: public version exists and funding confirmed, not merely approval. Evidence in result.json and action/provenance report.
-For UI use a separate preview and local bridge merchant/donor; observe fixed-colon numeric time fields, date-only deadline and post-save return to list. Login one account twice should resume its kitchen rather than create another. These form/duplicate checks are not covered by the HTTP happy path.
+1. Add a distinct meal with three portions at 7 TEST, a future date-only funding deadline and an all-day pickup window. Verify hour and minute fields, save the draft, and check the list. Unpublished changes must stay off the public menu.
+2. Choose 审核发布, check terms, 准备发布 and confirm with the local merchant wallet. Observe the original operation until confirmed. Check the menu under 厨房与餐品 or mobile 厨房 (`#stores`). Open 查看详情. Three portions should be fundable with 领取餐食 disabled. Older orders and vouchers retain their original terms.
+3. For [F03](claim.md) also fund a separate, distinctly named meal whose next pickup lies beyond the two-hour gate. The seed itself cannot establish that negative case.
 
-## Gotchas
-Today-rest does not block new claims. Stopping new funding must leave already funded portions claimable. Unsupported wallets must explain two confirmations in advance; this local runner uses that compatible two-transaction path. Atomic batch, refusal, expired PREPARED cancellation, WALLET_OPERATION_PENDING and UNKNOWN recovery need distinct evidence. Never retry unknown funding or use a zero-value cancellation merely to clear a test. Terms/content changes must create a new version; runner's check label does not prove all immutability branches.
+## Supporter flow
 
-## Inventory regression
+1. Sign out, select 支持者 locally and choose 支持餐食 on the intended card before login. First cancel the login and verify no payment or stale review. Try again, completing F06. Check the original meal reopens with quantity controls. Review two portions and a 14 TEST total, the funding terms and the selected target's refund policy.
+2. On the separate-approval path, 审核资助 → 授权本次金额 → 钱包确认. Verify the exact allowance and the message that payment is still pending. Only after checking the original approval choose 继续确认资助 and confirm the funding transaction once. Never treat an allowance as a transfer.
+3. Observe the original receipt and automatic status refresh. If needed query the original operation. A lost response, unknown submission or pending operation must never trigger a second payment. Confirm the actual escrow transfer and funded batch, then check 我的 → 我的支持 (mobile 我的支持 or 支持记录, `#mine/orders`). Check the confirmed filter and separate authorization records.
+4. Without reloading, verify one remaining fundable portion and two claimable portions on the all-day meal. Recheck after visiting history and switching to the recipient. Inspect the quantities independently. After a funding deadline or delisting, existing eligible funded portions should remain claimable.
 
-In preview-v4 check the local network (31337) in both header and footer. Publish three portions of a new meal. Before funding, verify the offer shows three with claim disabled. Fund two, check that the catalog shows one remaining for funding without reloading, then repeat after visiting support history and switching to the recipient in the same tab. Check the claim button is enabled. Remaining funding capacity and claimable portions have different meanings. Never infer payment from the catalog alone.
+## Evidence boundaries
+
+The compatibility HTTP runner uses a separate fixture of three portions at 7 TEST for a 21 TEST payment. Compare the actual transaction and balance changes for each scenario separately. A successful compatibility result cannot establish the V4 UI or an atomic wallet batch. Test refusal, PREPARED cancellation, unknown recovery, version changes and atomic funding separately. Never use a cancellation transaction just to clear an ambiguous test.

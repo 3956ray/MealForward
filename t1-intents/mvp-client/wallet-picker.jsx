@@ -7,9 +7,8 @@ export function WalletPicker({providers,choose}){
  const wallets=['MetaMask','Phantom'].map(name=>({
   name,provider:providers.find(p=>p.name===name)
  }));
- for(const provider of providers){
-  if(!Object.hasOwn(logos,provider.name))wallets.push({name:provider.name,provider});
- }
+ const local=providers.find(p=>p.rdns==='local.mealforward.acceptance'&&p.name==='本地测试钱包（非MetaMask）');
+ if(local)wallets.push({name:local.name,provider:local});
  return <div className="wallet-choices">
   {wallets.map(({name,provider})=>
    <button type="button" key={provider?.id??'missing-'+name} className="wallet-choice"

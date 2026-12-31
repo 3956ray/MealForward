@@ -1,13 +1,66 @@
 import en from './messages-en.json' with {type:'json'};
-const key='mf-language',listeners=new Set(),reverse=new Map(Object.entries(en).map(([zh,english])=>[english,zh]));
+import es from './messages-es.json' with {type:'json'};
+import ui from './messages-ui.mjs';
+
+const key='mf-language';
+const listeners=new Set();
+const locales={zh:'zh-CN',en:'en-US',es:'es-419'};
+const copy=new Map(Object.keys(en).map(zh=>[zh,{en:en[zh],es:es[zh]}]));
+for(const [zh,translations] of Object.entries(ui))copy.set(zh,translations);
+// Some recoverable errors arrive as already translated messages, then the user
+// changes language. Translate only known system copy. Never translate meal names.
+const reverse=new Map();
+for(const [zh,translations] of copy){
+  for(const text of Object.values(translations))reverse.set(text,zh);
+}
+
+export function preferredLanguage(locale){
+  const tag=typeof locale==='string'?locale.toLowerCase().split('-')[0]:'';
+  return Object.hasOwn(locales,tag)?tag:'zh';
+}
+function resolveLanguage(value){
+  if(Object.hasOwn(locales,value))return value;
+  // Only use the browser's locale in the client. Server rendering has no device preference.
+  return preferredLanguage(globalThis.window===globalThis?globalThis.navigator?.language:undefined);
+}
 let language;
-export function getLanguage(){if(language===undefined){try{language=globalThis.localStorage?.getItem(key)==='en'?'en':'zh';}catch{language='zh';}}return language;}
-export const getLocale=()=>getLanguage()==='en'?'en-US':'zh-CN';
+export function getLanguage(){
+  if(language===undefined){
+    let stored;
+    try{stored=globalThis.localStorage?.getItem(key);}catch{/* Private browsing may block storage. */}
+    language=resolveLanguage(stored);
+  }
+  return language;
+}
+export const getLocale=()=>locales[getLanguage()];
 function notify(){for(const fn of listeners)fn();}
-export function setLanguage(value){if(!['zh','en'].includes(value))return;language=value;try{globalThis.localStorage?.setItem(key,value);}catch{/* Preferences remain usable when storage is unavailable. */}notify();}
-function storageChanged(event){if(event.key!==key)return;language=event.newValue==='en'?'en':'zh';notify();}
-export function subscribeLanguage(fn){if(!listeners.size)globalThis.window?.addEventListener('storage',storageChanged);listeners.add(fn);return()=>{listeners.delete(fn);if(!listeners.size)globalThis.window?.removeEventListener('storage',storageChanged);};}
-export function t(message,values){if(typeof message!=='string')return message;const source=Object.hasOwn(en,message)?message:reverse.get(message)||message;const result=getLanguage()==='en'?(en[source]||source):source;return values?result.replace(/\{(\d+)\}/g,(match,index)=>String(values[index]??match)):result;}
+export function setLanguage(value){
+  if(typeof value!=='string'||!Object.hasOwn(locales,value))return;
+  language=value;
+  try{globalThis.localStorage?.setItem(key,value);}catch{/* In-memory preference still works. */}
+  notify();
+}
+function storageChanged(event){
+  if(event.key!==key&&event.key!==null)return;
+  language=resolveLanguage(event.newValue);
+  notify();
+}
+export function subscribeLanguage(fn){
+  if(!listeners.size)globalThis.window?.addEventListener('storage',storageChanged);
+  listeners.add(fn);
+  return()=>{
+    listeners.delete(fn);
+    if(!listeners.size)globalThis.window?.removeEventListener('storage',storageChanged);
+  };
+}
+export function t(message,values){
+  if(typeof message!=='string')return message;
+  const source=copy.has(message)?message:reverse.get(message)??message;
+  const lang=getLanguage();
+  const result=copy.get(source)?.[lang]??source;
+  if(lang==='es'&&source==='{0} 份'&&String(values?.[0])==='1')return '1 porción';
+  return values?result.replace(/\{(\d+)\}/g,(match,index)=>String(values[index]??match)):result;
+}
 // Translate system errors at display time. Technical codes are retained for recovery.
 const errors={
  WALLET_OPERATION_PENDING:'你还有一笔待处理操作，请先继续或取消原操作。',

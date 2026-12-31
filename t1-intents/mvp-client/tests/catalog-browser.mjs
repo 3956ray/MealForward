@@ -16,8 +16,9 @@ async function api(path,options={}){requests.push({path,...options});window.__re
 function App(){const[session,setSession]=useState(owner);return <CatalogProduct api={api} session={session} onLogin={()=>setSession(owner)} onLogout={()=>setSession(null)}/>;}createRoot(document.getElementById('root')).render(<App/>);`;
 await build({stdin:{contents:source,resolveDir:root.pathname,loader:'jsx'},outfile:output,bundle:true,format:'esm',define:{'process.env.NODE_ENV':'"production"'}});
 const resources={'/ui.mjs':['text/javascript',await readFile(output)],'/catalog.css':['text/css',await readFile(new URL('catalog.css',root))],'/source.css':['text/css',await readFile(new URL('source.css',root))],'/product.css':['text/css',await readFile(new URL('product.css',root))]};
-for(const name of ['hero-meal.jpg','bowl.jpg'])resources['/assets/'+name]=['image/jpeg',await readFile(new URL('./assets/'+name,root))];
-const server=createServer((req,res)=>{const resource=resources[req.url];res.writeHead(200,{'content-type':resource?.[0]||'text/html'});res.end(resource?.[1]||'<html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/source.css"><link rel="stylesheet" href="/product.css"><link rel="stylesheet" href="/catalog.css"><div id="root"></div><script type="module" src="/ui.mjs"></script></html>');});
+for(const name of ['hero-meal.jpg','bowl.jpg','vegetables.jpg'])resources['/assets/'+name]=['image/jpeg',await readFile(new URL('./assets/'+name,root))];
+for(const font of ['dm-sans','fraunces'])resources['/assets/'+font+'.woff2']=['font/woff2',await readFile(new URL('node_modules/@fontsource-variable/'+font+'/files/'+font+'-latin-wght-normal.woff2',root))];
+const server=createServer((req,res)=>{const resource=resources[req.url];res.writeHead(200,{'content-type':resource?.[0]||'text/html'});res.end(resource?.[1]||'<html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/catalog.css"><div id="root"></div><script type="module" src="/ui.mjs"></script></html>');});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
 let browser;const errors=[],results=[];
 try{
@@ -25,7 +26,7 @@ try{
   for(const width of [390,768,1440]){
     const context=await browser.newContext({viewport:{width,height:950}}),page=await context.newPage();
     page.on('pageerror',e=>errors.push(e.message));
-    await context.addInitScript(()=>{Date.now=()=>Date.UTC(2026,9,30,4,0,0);});
+    await context.addInitScript(()=>{localStorage.setItem('mf-language','zh');Date.now=()=>Date.UTC(2026,9,30,4,0,0);});
     await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
     await page.goto(base);await page.getByRole('heading',{name:'时蔬暖心套餐'}).waitFor();
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
@@ -34,14 +35,14 @@ try{
     await page.waitForURL('**/#store/kitchen');
     await page.reload();await page.getByRole('heading',{name:'清禾厨房',exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>window.__requests.filter(r=>r.method&&r.method!=='GET').length),0);
-    await page.getByRole('button',{name:width<760?'厨房':'厨房与餐品',exact:true}).click();
+    await page.getByRole('button',{name:width<=930?'厨房':'厨房与餐品',exact:true}).click();
     await page.waitForURL('**/#stores');
     await page.getByRole('button',{name:'支持餐食',exact:true}).click();
     await page.getByLabel('支持份数').fill('12');await page.getByRole('button',{name:'审核资助',exact:true}).click();
     await page.getByText('审核总额：84 测试 USDC').waitFor();
     assert(await page.getByRole('button',{name:'确认原资助请求'}).isDisabled());
     assert.equal(await page.evaluate(()=>window.__requests.some(r=>r.path==='/support-intents')),false);
-    await page.keyboard.press('Escape');if(width<760)await page.getByRole('button',{name:'工作台',exact:true}).click();await page.getByRole('button',{name:'商家餐品管理'}).click();
+    await page.keyboard.press('Escape');if(width<=930)await page.getByRole('button',{name:'工作台',exact:true}).click();await page.getByRole('button',{name:'商家餐品管理'}).click();
     await page.getByRole('button',{name:'新增餐品'}).click();
     await page.getByLabel('餐品名称',{exact:true}).fill('新版本草稿');await page.getByLabel('餐品说明').fill('新内容仅保存在私有草稿');
     await page.getByLabel('单价').fill('8.25');await page.getByLabel('可资助数量').fill('40');await page.getByLabel('资助截止').fill('2030-01-01');
@@ -57,29 +58,28 @@ try{
     await page.getByText('营业时间与公告已保存。',{exact:true}).waitFor();
     await page.getByRole('button',{name:'今日休息',exact:true}).click();
     await page.getByText('已标记今日休息，次日自动恢复营业状态。',{exact:true}).waitFor();
-    await page.getByRole('button',{name:width<760?'厨房':'厨房与餐品',exact:true}).click();await page.getByRole('button',{name:'刷新目录',exact:true}).click();
+    await page.getByRole('button',{name:width<=930?'厨房':'厨房与餐品',exact:true}).click();await page.getByRole('button',{name:'刷新目录',exact:true}).click();
     await page.getByText('今日休息',{exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'领取餐食',exact:true}).isDisabled(),false);
     assert.equal(await page.locator('[role=alert]').allTextContents().then(v=>v.some(x=>x.includes('Unexpected API'))),false);
     assert.equal(await page.getByRole('heading',{name:'新版本草稿',exact:true}).count(),0);
-    await page.getByRole('button',{name:width<760?'工作台':'商家工作台',exact:true}).click();
+    await page.getByRole('button',{name:width<=930?'工作台':'商家工作台',exact:true}).click();
     await page.getByRole('button',{name:'开始验券',exact:true}).click();
     await page.getByLabel('六位短时取餐码').waitFor();
     await page.getByRole('button',{name:'收款记录',exact:true}).click();
     await page.getByRole('heading',{name:'收款记录',exact:true}).waitFor();
     assert.equal(await page.getByLabel('六位短时取餐码').isVisible(),false);
     await page.getByRole('heading',{name:'已结算记录',exact:true}).waitFor();
-    await page.getByRole('button',{name:width<760?'厨房':'厨房与餐品',exact:true}).click();
+    await page.getByRole('button',{name:width<=930?'厨房':'厨房与餐品',exact:true}).click();
     await page.getByRole('button',{name:'领取餐食',exact:true}).click();
     await page.getByRole('button',{name:'确认领取',exact:true}).click();
-    await page.getByText('领取结果待核对',{exact:true}).waitFor();
-    await page.getByRole('button',{name:'查询原领取',exact:true}).click();
-    await page.getByRole('button',{name:'打开餐券',exact:true}).click();
+    await page.getByLabel('原餐券',{exact:true}).waitFor();
     await page.getByRole('button',{name:'生成短时取餐码',exact:true}).click();
     await page.getByRole('status',{name:'短时取餐码'}).waitFor();
     assert.match(await page.getByLabel('餐券保存链接').inputValue(),/#voucher=voucher-original$/);
     assert.equal(await page.evaluate(()=>window.__requests.filter(r=>r.path==='/claim-intents').length),1);
-    await page.screenshot({path:join(directory,`voucher-${width}.png`),fullPage:true});
+    // Do not save an active QR code or private voucher URL.
+    await page.locator('.account-navigation summary').click();
     await page.getByRole('button',{name:'退出登录',exact:true}).click();
     assert.equal(await page.getByRole('status',{name:'短时取餐码'}).count(),0);
     assert.equal(await page.getByRole('button',{name:'商家餐品管理'}).count(),0);
