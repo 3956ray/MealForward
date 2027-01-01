@@ -1,0 +1,44 @@
+[
+  [
+    {
+      "chainId": 84532,
+      "head": 79357064,
+      "safe": 79356381,
+      "finalized": 79349953,
+      "finalizedHash": "0x2d28affe20ee2b4a62c7de9da2598f9c5d4579b5316e4a5038c198d88b6bce69",
+      "finalityGapSeconds": 1422,
+      "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+      "assetChecks": "PASS"
+    },
+    {
+      "scope": "Anvil fork only",
+      "deployedVersion": 4,
+      "gasUsed": "4983797",
+      "verified": true,
+      "allowanceUnits": 7000000,
+      "publicTransactions": 0
+    }
+  ],
+  [
+    {
+      "chainId": 84532,
+      "head": 79358539,
+      "safe": 79357447,
+      "finalized": 79352453,
+      "finalizedHash": "0x14f6b17625018a31aff7778455d12a0e6eece3a0a1352ca441a04702989f004e",
+      "finalityGapSeconds": 1217,
+      "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+      "assetChecks": "PASS"
+    },
+    {
+      "scope": "Anvil fork only",
+      "deployedVersion": 4,
+      "gasUsed": "4983797",
+      "verified": true,
+      "approval": "CONFIRMED",
+      "wrongAmountRejected": true,
+      "allowanceUnits": 7000000,
+      "publicTransactions": 0
+    }
+  ]
+]

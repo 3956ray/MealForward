@@ -1,0 +1,377 @@
+{
+  "forge": {
+    "bySuite": {
+      "MvpTest": 8,
+      "ProductClosureReviewTest": 4,
+      "ProductEscrowTest": 37,
+      "ProductEscrowV3Test": 49,
+      "ProductEscrowV4LedgerTest": 7,
+      "ProductEscrowV4LifecycleTest": 1,
+      "ProductEscrowV4SafetyTest": 7,
+      "ProductEscrowV4Test": 11,
+      "ProductFundingTest": 17,
+      "ProductStoreAccountingTest": 5
+    },
+    "escrowPins": [
+      "SHA256 ProductEscrow bytecode 5a7d50dd1f5829695312ad7b776b034b9498c6308db2ffe0dbc5de2c0cab2ee0",
+      "SHA256 ProductEscrow deployedBytecode 6f0afa05fdc60028a3ca0ac3862e27d542bc52ebe24b3db336d6fc8ccd021ddd",
+      "SHA256 ProductEscrowV3 bytecode 261ef3e88f95eaaa10a219e2b6d4951f5a1d2a55d4ac2f56ce236c5d79e6a19f",
+      "SHA256 ProductEscrowV3 deployedBytecode 806c64271b54d6af77d0a29f99744c82b28741ec123fc91fd26ea7aa2acca67c",
+      "SHA256 ProductEscrowV4 bytecode 4fff1f774737900dd7bd230aa925e709f44d67e4a866c22b3d0474eaf740c938",
+      "SHA256 ProductEscrowV4 deployedBytecode 1a1d5263fe60d077a6e3a63e87494531cc11689571696b0cc11c9e0001a5e229"
+    ],
+    "fuzz": {
+      "ProductClosureReviewTest.testFuzzInterleavedGenerationsClosuresRefundsAndSettlements(uint256)": 1024,
+      "ProductEscrowTest.testFuzzClosureRefundConservation(uint256,bool,bool)": 1024,
+      "ProductEscrowTest.testFuzzLazyExpiryAndSettlementConservation(uint256,bool)": 1024,
+      "ProductEscrowV3Test.testFuzzClosureRefundConservation(uint256,bool,bool)": 1024,
+      "ProductEscrowV3Test.testFuzzLazyExpiryAndSettlementConservation(uint256,bool)": 1024,
+      "ProductEscrowV3Test.testV3FuzzTriggerCannotRedirect(address)": 1024,
+      "ProductEscrowV4LedgerTest.testFuzzActiveVoucherExpiry(uint16,uint8)": 1024,
+      "ProductEscrowV4LedgerTest.testFuzzHandoverAndSettlement(uint16,uint16,bool)": 1024,
+      "ProductEscrowV4LedgerTest.testFuzzRefundPages(uint8,uint8)": 1024,
+      "ProductEscrowV4LedgerTest.testFuzzTwoStoresDifferentDeadlines(uint16,uint8,uint8)": 1024,
+      "ProductEscrowV4SafetyTest.testFuzzFundingRollbackAndExactRetry(uint8,uint8)": 1024,
+      "ProductEscrowV4SafetyTest.testFuzzPayoutRollbackAndExactRetry(bool,uint8)": 1024,
+      "ProductEscrowV4SafetyTest.testFuzzPermitRejectsAnotherNetwork(uint32)": 1024,
+      "ProductEscrowV4SafetyTest.testFuzzTemporaryTokenBalanceDoesNotGrantCredit(uint128,uint96)": 1024,
+      "ProductFundingTest.testFuzzQuantityAndConservation(uint64)": 1024,
+      "ProductStoreAccountingTest.testFuzzStoreAccountingConservation(uint8,bool,bool,bool)": 1024
+    },
+    "invariants": {
+      "ProductEscrowV4LedgerTest.invariant_twoStoreBalances()": {
+        "calls": 2048,
+        "discards": 0,
+        "reverts": 0,
+        "runs": 64
+      },
+      "ProductEscrowV4LifecycleTest.invariant_unitModelMatchesEveryBalance()": {
+        "calls": 4096,
+        "discards": 0,
+        "reverts": 0,
+        "runs": 128
+      }
+    },
+    "lint": {
+      "contracts/MvpStoreEscrow.sol": {
+        "arbitrary-send-erc20": [
+          542
+        ],
+        "block-timestamp": [
+          498,
+          593,
+          645,
+          691,
+          691,
+          801,
+          831
+        ],
+        "divide-before-multiply": [
+          576
+        ],
+        "missing-events-access-control": [
+          880
+        ],
+        "reentrancy-events": [
+          553
+        ],
+        "require-revert-in-loop": [
+          294,
+          300,
+          345,
+          612,
+          875
+        ],
+        "uninitialized-local": [
+          876
+        ],
+        "unsafe-typecast": [
+          527,
+          606,
+          649
+        ]
+      },
+      "contracts/ProductCatalog.sol": {
+        "block-timestamp": [
+          160,
+          183,
+          210
+        ],
+        "reentrancy-events": [
+          93
+        ],
+        "require-revert-in-loop": [
+          101
+        ]
+      },
+      "contracts/ProductEscrow.sol": {
+        "block-timestamp": [
+          319,
+          324,
+          356,
+          388,
+          388,
+          389,
+          389,
+          400,
+          403,
+          405,
+          428
+        ],
+        "incorrect-strict-equality": [
+          261,
+          262,
+          443,
+          444
+        ],
+        "missing-events-access-control": [
+          408,
+          409,
+          433
+        ],
+        "reentrancy-events": [
+          419
+        ],
+        "weak-prng": [
+          387
+        ]
+      },
+      "contracts/ProductEscrowV3.sol": {
+        "block-timestamp": [
+          331,
+          336,
+          368,
+          402,
+          402,
+          403,
+          403,
+          414,
+          417,
+          419,
+          444
+        ],
+        "incorrect-strict-equality": [
+          273,
+          274,
+          460,
+          461
+        ],
+        "reentrancy-events": [
+          433
+        ],
+        "weak-prng": [
+          401
+        ]
+      },
+      "contracts/ProductEscrowV4.sol": {
+        "block-timestamp": [
+          264,
+          266,
+          376,
+          379,
+          384,
+          416,
+          471,
+          474,
+          476,
+          501
+        ],
+        "incorrect-strict-equality": [
+          318,
+          319,
+          517,
+          518
+        ],
+        "reentrancy-events": [
+          490
+        ],
+        "require-revert-in-loop": [
+          183,
+          253,
+          283,
+          412,
+          413,
+          416,
+          418
+        ],
+        "uninitialized-local": [
+          296
+        ],
+        "weak-prng": [
+          457
+        ]
+      },
+      "contracts/ProductFunding.sol": {
+        "block-timestamp": [
+          71
+        ],
+        "incorrect-strict-equality": [
+          90,
+          91
+        ]
+      },
+      "test/Mvp.t.sol": {
+        "environment-read-across-mutation": [
+          55
+        ]
+      },
+      "test/ProductClosureReview.t.sol": {
+        "environment-read-across-mutation": [
+          216,
+          216,
+          216
+        ]
+      },
+      "test/ProductEscrow.t.sol": {
+        "environment-read-across-mutation": [
+          277,
+          277
+        ]
+      },
+      "test/ProductEscrowV3.t.sol": {
+        "environment-read-across-mutation": [
+          279,
+          279
+        ]
+      },
+      "test/ProductEscrowV4.t.sol": {
+        "environment-read-across-mutation": [
+          160,
+          160
+        ]
+      }
+    },
+    "passed": 146,
+    "seed": "0x1214"
+  },
+  "profile": {
+    "auto_detect_remappings": false,
+    "chain_id": 31337,
+    "eth_rpc_url": null,
+    "evm_version": "cancun",
+    "ffi": false,
+    "forge": "1.9.0",
+    "offline": true,
+    "openzeppelin": "5.6.1",
+    "optimizer": true,
+    "optimizer_runs": 200,
+    "out": "out",
+    "remappings": [
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"
+    ],
+    "solc": "0.8.28",
+    "src": "contracts",
+    "test": "test"
+  },
+  "scope": "full",
+  "sources": {
+    "../.agents/skills/verify-mealforward/scripts/check-v4-math.py": "b7eb880adc0280a2fd9fba1d3f6cb21b825e0b98a305a3f03300f4346a0b6539",
+    "contracts/ProductCatalog.sol": "61459dbafa31a1cebfbfb925c9f95e1cd6e730b4e3d1ab6fc653f46a8d22c6d4",
+    "contracts/ProductEscrowV4.sol": "bb6407570b80f6180fabc6ac3012c2f79fa97f457622d7f3b4be85e4fcd58000",
+    "contracts/ProductFunding.sol": "c8cf5b99386218a7fdc56736ca2143d17dbe51ab94745c8a7477f04600f78e94",
+    "foundry.toml": "91122d541f252e9e311130bee0e012fed1383ebc258f7b82abd18d14fd2c9b5c",
+    "package-lock.json": "f18f0426b995f9fb0ca233b75ebf9637bbba0e191d33855d34d48e79c28781f3",
+    "scripts/verify-v4.py": "638c9db54d7e596954fd40133f69e800bee18d38e31c90690c265d4cdc339aa3",
+    "test/ProductEscrowV4Lifecycle.t.sol": "30795740ce3864920e92e53802391c74a3b3fa859c3a187fe57eba36c4c8cf6a",
+    "test/ProductEscrowV4Safety.t.sol": "ae855ce24eb6acfe47a5343efb102b96c6e1eb6e4d16d04bd16fb028ef890e86"
+  },
+  "static": {
+    "immutable": [
+      "asset",
+      "claimAuthority",
+      "policySeconds",
+      "redemptionAuthority"
+    ],
+    "ledger": {
+      "bytecode": {
+        "bytes": 24091,
+        "sha256": "4fff1f774737900dd7bd230aa925e709f44d67e4a866c22b3d0474eaf740c938"
+      },
+      "deployedBytecode": {
+        "bytes": 22623,
+        "sha256": "1a1d5263fe60d077a6e3a63e87494531cc11689571696b0cc11c9e0001a5e229"
+      },
+      "proofs": [
+        {
+          "closed": null,
+          "disagreement": "unsat",
+          "domain": "sat",
+          "fields": 15,
+          "method": "accounting",
+          "rangeChecks": 20
+        },
+        {
+          "closed": false,
+          "disagreement": "unsat",
+          "domain": "sat",
+          "fields": 15,
+          "method": "getStoreAccounting",
+          "rangeChecks": 24
+        },
+        {
+          "closed": true,
+          "disagreement": "unsat",
+          "domain": "sat",
+          "fields": 15,
+          "method": "getStoreAccounting",
+          "rangeChecks": 32
+        },
+        {
+          "closed": false,
+          "disagreement": "unsat",
+          "domain": "sat",
+          "fields": 10,
+          "method": "getBatchAccounting",
+          "rangeChecks": 10
+        },
+        {
+          "closed": true,
+          "disagreement": "unsat",
+          "domain": "sat",
+          "fields": 10,
+          "method": "getBatchAccounting",
+          "rangeChecks": 16
+        }
+      ],
+      "slither": "0.11.6",
+      "sources": {
+        "ProductCatalog": {
+          "declaredEvents": 5,
+          "declaredFunctions": 18,
+          "sha256": "61459dbafa31a1cebfbfb925c9f95e1cd6e730b4e3d1ab6fc653f46a8d22c6d4"
+        },
+        "ProductEscrowV4": {
+          "declaredEvents": 7,
+          "declaredFunctions": 27,
+          "sha256": "bb6407570b80f6180fabc6ac3012c2f79fa97f457622d7f3b4be85e4fcd58000"
+        },
+        "ProductFunding": {
+          "declaredEvents": 1,
+          "declaredFunctions": 6,
+          "sha256": "c8cf5b99386218a7fdc56736ca2143d17dbe51ab94745c8a7477f04600f78e94"
+        }
+      },
+      "z3": "4.12.6.0"
+    },
+    "nonReentrant": [
+      "claim",
+      "closeStore",
+      "expire",
+      "fund",
+      "publish",
+      "redeem",
+      "refundUnused",
+      "registerStore",
+      "setListed",
+      "settle",
+      "supplement"
+    ],
+    "slitherLint": {
+      "constable-states": 0,
+      "dead-code": 0,
+      "immutable-states": 0,
+      "unimplemented-functions": 0,
+      "unused-state": 0
+    }
+  }
+}

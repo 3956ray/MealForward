@@ -1,5 +1,12 @@
 # MealForward 交接 · 2027-01-01
 
+## Base Sepolia 双钱包演练 · 测试分支
+
+- [独立分支](https://github.com/3956ray/MealForward/tree/codex/mealforward-base-sepolia) 从 d1e491e 继续，产品提交 9db768e，补充测试 80df869。无 PR、合并、公开部署、迁移、权限修改或公网签名。main 仍为 b7fd478。回退开发环境可检出 d1e491e，不需线上回滚。
+- [范围、证据及复跑](docs/verification/2027-01-01-base-sepolia/README.md)。Base Sepolia 84532 公共 RPC 只读。Circle 测试 USDC 本机分叉部署 V4，7 USDC 授权核对成功，金额偏差一个最小单位被拒，未划转。两次区块时间差 1217 与 1422 秒，已延长页面回执轮询。仍需验证两小时领取的实际可用时长。
+- 前端 231、服务端 368、Foundry 146、三组 Pstack HTTP 回归通过。浏览器历史记录见下，本次钱包为模拟提供者，实际扩展签名和公开链资金闭环待验。[产品 CI](https://github.com/3956ray/MealForward/actions/runs/53115636413) 与[补充测试 CI](https://github.com/3956ray/MealForward/actions/runs/53115921873) 各三项任务通过。
+- 推送后复核 Render V3 仍为 d575657，Supabase 原库 schema 1、revision 38061，最近 worker 时间北京时间 13:42:59，当时 pending、unresolved、delayed 为零。16:56 查询时记录已过三小时，需核实常驻结算能力。部署、发券、验券账户、测试 ETH 和费用策略仍待准备。保持原服务与历史目标隔离。
+
 ## 菜单、钱包和 V4 · 独立开发分支
 
 - [3956ray/MealForward](https://github.com/3956ray/MealForward) 的 `codex/mealforward-redesign-20270101` 从领取时段 P0 的 `dfc085b` 开始。产品与测试提交 `d78ddc29bde6b20607ab8a32008d36507e1b0d7b`。无合并、无 PR、无站点发布。GitHub CI 需按分支最新提交查看，下面 P0 的旧 CI 不覆盖本轮。

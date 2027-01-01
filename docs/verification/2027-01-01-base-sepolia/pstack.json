@@ -1,0 +1,81 @@
+{
+  "verify-v4": {
+    "id": "2027-01-01T08-52-22-171Z-9b70d40b",
+    "checks": [
+      "real SIWE / private PG sessions for three synthetic identities",
+      "merchant registration, immutable publication and real catalog projection",
+      "exact token approval and three-portion funding over real HTTP/PG/chain",
+      "platform-gas Claim during today-rest and original-wallet voucher lookup",
+      "V4 actual PostgreSQL worker: at 180 days partial refund, protected valid voucher, HTTP order proof, no new claim, expiry refund and automatic settlement"
+    ],
+    "result": "PASS",
+    "cleanup": {
+      "stoppedAt": "2027-01-01T08:53:02.441Z",
+      "status": "STOPPED",
+      "httpClosed": true,
+      "rpcClosed": true,
+      "pgStopped": true,
+      "scratchRemoved": true,
+      "evidenceSurvived": true,
+      "hashes": {
+        "provenance.json": "d33766de14095e8947d8ce940d0ffe5972fc33468b70835dedb737ac86d05baf",
+        "doctor.json": "e475d93bdac91780e636c8609e0d3e6c715f37f13621e7b6e7e044bb45e8fa0d",
+        "result.json": "771e7d2ff6bdecd618d3fbfb8cdfe42ce15a3d3248d63a14c0ecf4640bc82ceb"
+      }
+    }
+  },
+  "verify": {
+    "id": "2027-01-01T08-53-05-612Z-9d722f70",
+    "checks": [
+      "real SIWE / private PG sessions for three synthetic identities",
+      "merchant registration, immutable publication and real catalog projection",
+      "exact token approval and three-portion funding over real HTTP/PG/chain",
+      "platform-gas Claim during today-rest and original-wallet voucher lookup",
+      "permanent closure cancels unused voucher, refunds original payer exactly once, preserves handed-over liability",
+      "cancelled recipient immediately claims a meal at another kitchen through normal HTTP eligibility",
+      "exclusive handler, real handover, chain 180-second wait, one settlement and liability conservation"
+    ],
+    "result": "PASS",
+    "cleanup": {
+      "stoppedAt": "2027-01-01T08:54:04.729Z",
+      "status": "STOPPED",
+      "httpClosed": true,
+      "rpcClosed": true,
+      "pgStopped": true,
+      "scratchRemoved": true,
+      "evidenceSurvived": true,
+      "hashes": {
+        "provenance.json": "789b7d354e21b2f7f699c3887090b9ed9c0f449620790af05fdded73918416a5",
+        "doctor.json": "86ef22193bac2239134a591e8fe165e55ad5114ddd79eb1127bd147c07c75284",
+        "result.json": "2f223a87295dfe3eda341356b8930c674ded2234da14a9f0b16030b2e9261b87"
+      }
+    }
+  },
+  "verify-closure-v4": {
+    "id": "2027-01-01T08-54-07-792Z-fe2ad4dd",
+    "checks": [
+      "real SIWE / private PG sessions for three synthetic identities",
+      "merchant registration, immutable publication and real catalog projection",
+      "exact token approval and three-portion funding over real HTTP/PG/chain",
+      "platform-gas Claim during today-rest and original-wallet voucher lookup",
+      "V4 closed kitchen: unused voucher cancelled, cooldown released, two original-payer refunds verified, handover retained",
+      "cancelled recipient immediately claims a meal at another kitchen through normal HTTP eligibility",
+      "V4 automatic payout after closure and balances across two kitchens"
+    ],
+    "result": "PASS",
+    "cleanup": {
+      "stoppedAt": "2027-01-01T08:55:09.377Z",
+      "status": "STOPPED",
+      "httpClosed": true,
+      "rpcClosed": true,
+      "pgStopped": true,
+      "scratchRemoved": true,
+      "evidenceSurvived": true,
+      "hashes": {
+        "provenance.json": "bd5c337e89de37a906e4836256bac9d4b4889b9a53eb710b6b0c5cffc6073490",
+        "doctor.json": "f8bfb2259838b45af776c7b5642fcb7ff817211f31bf2761eb762c5269dfca66",
+        "result.json": "59f675f8072bb89dcd80dfbe02a7582d8c88217c786ad0c8038c1ae71615354a"
+      }
+    }
+  }
+}
