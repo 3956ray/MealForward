@@ -1,3 +1,4 @@
+import {base as baseNetwork} from './base-sepolia.mjs';
 // V4 review only. No network unless the caller explicitly injects a read-only provider.
 // This module never loads secrets, registers a target, signs, or broadcasts.
 import {createHash} from 'node:crypto';
@@ -60,6 +61,7 @@ function targetFor(input){
   check(new Set(roles.map(k=>target[k])).size===roles.length,'OVERLAPPING_IDENTITIES');
   check(hash(target.assetCodeHash),'INVALID_ASSET_HASH');
   target.assetCodeHash=target.assetCodeHash.toLowerCase();
+  if(base)check(target.asset.toLowerCase()===baseNetwork.asset,'BASE_ASSET_MISMATCH');
   // Monad has previously reviewed public identities. Read only those fields,
   // never inherit a deployed escrow, V3 approval, RPC, or active business target.
   if(input.profile==='monad-testnet'){

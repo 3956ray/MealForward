@@ -1,8 +1,9 @@
+import {base as baseNetwork} from './base-sepolia.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {Interface,keccak256,toBeHex,toQuantity} from 'ethers';
+import {getAddress,Interface,keccak256,toBeHex,toQuantity} from 'ethers';
 import {loadArtifact,reviewV4,verifyArtifact} from './deployment-readiness.mjs';
 import monad from '../product-v2/monad-deployment.json' with {type:'json'};
 
@@ -14,7 +15,7 @@ const local={
   claimAuthority:'0x'+'33'.repeat(20),redemptionAuthority:'0x'+'44'.repeat(20),
   assetCodeHash:keccak256(assetCode),maxFeePerGas:'30',maxDeploymentFee:'180000000'
 };
-const base={...local,profile:'base-sepolia',chainId:84532,l1FeeReserve:'100000',maxDeploymentFee:'180100000'};
+const base={...local,asset:getAddress(baseNetwork.asset),profile:'base-sepolia',chainId:84532,l1FeeReserve:'100000',maxDeploymentFee:'180100000'};
 const monadTarget={...local,profile:'monad-testnet',chainId:10143,
   ...Object.fromEntries(['deployer','asset','claimAuthority','redemptionAuthority','assetCodeHash'].map(k=>[k,monad[k]]))};
 const run=(target=local,provider)=>reviewV4({target,artifact,provider});

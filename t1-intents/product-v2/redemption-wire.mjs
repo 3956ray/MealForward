@@ -1,3 +1,4 @@
+import {validProductChain} from '../product-v4/base-sepolia.mjs';
 import {Interface,verifyTypedData} from 'ethers';
 import {chainReference} from './funding-wire.mjs';
 export const redemptionInterface=new Interface([
@@ -15,7 +16,7 @@ export function redemptionCalldata(operation){
   throw Error('INVALID_REDEMPTION_KIND');
 }
 export function redemptionTransaction(operation,target,nonce){
-  if(!target || ![31337,10143].includes(target.chainId) || !/^0x[0-9a-f]{40}$/i.test(target.escrow) || BigInt(target.escrow)===0n || !Number.isSafeInteger(nonce)||nonce<0)throw Error('INVALID_PRODUCT_TARGET');
+  if(!target || !validProductChain(target) || !/^0x[0-9a-f]{40}$/i.test(target.escrow) || BigInt(target.escrow)===0n || !Number.isSafeInteger(nonce)||nonce<0)throw Error('INVALID_PRODUCT_TARGET');
   return {from:operation.wallet,to:target.escrow,chainId:'0x'+target.chainId.toString(16),nonce:'0x'+nonce.toString(16),value:'0x0',data:redemptionCalldata(operation)};
 }
 export function validateRedemptionTransaction(operation,target,transaction){

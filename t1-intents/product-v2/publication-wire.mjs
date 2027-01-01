@@ -1,3 +1,4 @@
+import {validProductChain} from '../product-v4/base-sepolia.mjs';
 import {Interface,AbiCoder,keccak256,toUtf8Bytes} from 'ethers';
 import {chainReference} from './funding-wire.mjs';
 const termsType='tuple(uint256 unitPrice,bytes32 bodyDigest,bytes32 imageDigest,uint8 windowCount,uint16 startMinute0,uint16 endMinute0,uint16 startMinute1,uint16 endMinute1)';
@@ -22,7 +23,7 @@ export function publicationData(op){
  throw Error('INVALID_PUBLICATION_KIND');
 }
 export function publicationTransaction(op,target,nonce){
- if(!target||![31337,10143].includes(target.chainId)||!/^0x[0-9a-f]{40}$/i.test(target.escrow)||BigInt(target.escrow)===0n||!Number.isSafeInteger(nonce)||nonce<0)throw Error('INVALID_PRODUCT_TARGET');
+ if(!target||!validProductChain(target)||!/^0x[0-9a-f]{40}$/i.test(target.escrow)||BigInt(target.escrow)===0n||!Number.isSafeInteger(nonce)||nonce<0)throw Error('INVALID_PRODUCT_TARGET');
  return {from:op.wallet,to:target.escrow,chainId:'0x'+target.chainId.toString(16),nonce:'0x'+nonce.toString(16),value:'0x0',data:publicationData(op)};
 }
 export function validatePublicationTransaction(op,target,tx){

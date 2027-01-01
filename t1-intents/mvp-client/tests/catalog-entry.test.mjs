@@ -13,7 +13,7 @@ const React=await import('react'),{act}=React,{createRoot}=await import('react-d
 let root;const tick=()=>new Promise(r=>setTimeout(r,0));
 const response=(value,status=200)=>({ok:status===200,status,json:async()=>value});
 const catalog={stores:[],meals:[],asset:{symbol:'USDC',decimals:6},fundingEnabled:false};
-function loginChallenge(account){const issuedAt=new Date(Math.floor(Date.now()/1000)*1000),challengeId='11111111-2222-3333-4444-555555555555';return {challengeId,message:createSiweMessage({address:account,domain:location.host,uri:location.origin,chainId:10143,version:'1',nonce:'ab'.repeat(32),statement:'Sign in to MealForward with your test wallet.',requestId:challengeId,issuedAt,expirationTime:new Date(issuedAt.getTime()+180000)})};}
+function loginChallenge(account,chainId=10143){const issuedAt=new Date(Math.floor(Date.now()/1000)*1000),challengeId='11111111-2222-3333-4444-555555555555';return {challengeId,message:createSiweMessage({address:account,domain:location.host,uri:location.origin,chainId,version:'1',nonce:'ab'.repeat(32),statement:'Sign in to MealForward with your test wallet.',requestId:challengeId,issuedAt,expirationTime:new Date(issuedAt.getTime()+180000)})};}
 function fixture({capability=true,configuration={verified:true,profile:'monad-testnet',chainId:10143,asset:'0x534b2f3a21130d7a60830c2df862319e593943a3',escrow:'0x'+'aa'.repeat(20)},orders=()=>response({items:[]}),extra=()=>undefined}={}) {
  let account='0x1111111111111111111111111111111111111111',onChange,connections=0,signatures=0,sends=0,configurations=0;
  const walletFactory=options=>{onChange=options.onChange;return {providers:()=>[{id:'test',name:'MetaMask'}],configure(){configurations++;},inspect:async()=>({account,chainId:10143}),select(){onChange();},connect:async()=>{connections++;return {account,chainId:10143};},signMessage:async()=>{signatures++;return 'synthetic-signature';},sendTransaction:async()=>{sends++;throw Error('unexpected wallet send');},dispose(){}};};
@@ -306,4 +306,25 @@ test('provider rejection, pending requests and unknown error details stay safe a
    assert.ok(document.querySelector('.wallet-choice'));
   }finally{await clean();}
  }
+});
+
+for(const name of ['MetaMask','Phantom'])test('Base Sepolia picker resumes '+name+' without an intermediate site signature button',async()=>{
+ const account='0x'+'11'.repeat(20),chainId=84532,selected=[];
+ const configuration={verified:true,profile:'base-sepolia',chainId,contractVersion:4,policySeconds:7200,
+   asset:'0x036cbd53842c5426634e7929541ec2318f3dcf7e',escrow:'0x'+'99'.repeat(20)};
+ const f=walletFixture({providers:()=>['MetaMask','Phantom'].map(name=>({name,id:name})),select:id=>selected.push(id),
+  connect:async()=>({account,chainId}),inspect:async()=>({account,chainId})},
+  {configuration,extra:path=>{
+    if(path==='/identity/setup')return response({walletLoginEnabled:true,walletLoginChainId:chainId,walletLoginOrigin:location.origin});
+    if(path==='/identity/wallet/challenge')return response(loginChallenge(account,chainId));
+  }});
+ await mount(f);
+ try{
+  await click('钱包登录');assert.equal(f.signatures,0);
+  await click(name);
+  assert.deepEqual(selected,[name]);assert.equal(f.signatures,1);assert.equal(f.sends,0);
+  assert.ok(document.querySelector('.account-navigation'));
+  assert.match(document.querySelector('.demo-bar').textContent,/Base Sepolia/);
+  assert.equal(document.querySelector('[role=dialog]'),null);
+ }finally{await clean();}
 });

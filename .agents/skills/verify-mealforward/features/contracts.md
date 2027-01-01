@@ -63,3 +63,5 @@ For the existing December record only, run `node .agents/skills/verify-mealforwa
 ## Slither and Halmos evidence
 
 From the repo root run `python3 docs/verification/runs/2026-12-14-tools/verify.py` to check the [December 14 tool archive](../../../../docs/verification/runs/2026-12-14-tools/README.md). Follow its separate rerun instructions for fresh results. Slither reads three Solidity sources and compares V4 policy constants, record layouts and build pins. Halmos checks an independent ledger model with synthetic inputs. Maintain the expected-failure clock control separately. Report these checks separately from fresh contract regressions, detector coverage, worker tests and public deployments.
+
+Base Sepolia rehearsal from repository root: `node t1-intents/product-v4/base-fork.mjs`. Require assetChecks PASS, verified true, 7000000 allowance units and zero public transactions. This checks a local Anvil fork. Keep live token read checks separate from 31337 settlement tests and from real extension verification.

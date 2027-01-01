@@ -5,6 +5,7 @@ import {BookOpen,Ticket,UserRound,LayoutDashboard,ChevronDown,Heart,ReceiptText,
 
 function networkLabel(chainId){
  if(chainId===31337)return tr("本地验收网络 · 31337 · 测试资产无货币价值");
+ if(chainId===84532)return tr("Base Sepolia · 测试 USDC 无货币价值");
  if(chainId===10143)return tr("Monad Testnet · 测试资产无货币价值");
  return tr("网络未确认 · 测试资产无货币价值");
 }

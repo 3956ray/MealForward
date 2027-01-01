@@ -26,7 +26,7 @@ export function makePilotHandler({store,siwe,origin,clock=nowSeconds,issueToken=
   }))throw Error('INVALID_AUTH_NAMESPACE');
   const sessionCookie=ns?.sessionCookie||SESSION_COOKIE,preCookie=ns?.preCookie||PRE_COOKIE,csrfHeader=ns?.csrfHeader||'x-c1-csrf',bootstrapHeader=ns?.bootstrapHeader||'x-c1-bootstrap';
   if (typeof origin !== 'string' || !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin) && !/^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(origin)) throw Error('PINNED_PUBLIC_ORIGIN_REQUIRED');
-  if(walletLoginChainId!==10143 && !(walletLoginChainId===31337 && ns?.prefix==='/v1/product' && /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(origin)))throw Error('INVALID_AUTH_CHAIN');
+  if(walletLoginChainId!==10143 && !(walletLoginChainId===84532 && ns?.prefix==='/v1/product' && origin.startsWith('https://')) && !(walletLoginChainId===31337 && ns?.prefix==='/v1/product' && /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(origin)))throw Error('INVALID_AUTH_CHAIN');
   const expectedHost = new URL(origin).host;
   const json = (res,status,value,additional={}) => {
     res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',...additional});

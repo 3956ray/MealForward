@@ -1,3 +1,5 @@
+import {verifyBaseAsset} from '../product-v4/base-asset.mjs';
+import {base,baseTarget} from '../product-v4/base-sepolia.mjs';
 /** Reviewed-target RPC adapter. No environment/key loading and no import-time IO.
  * The only broadcast is an already persisted SEND_UNKNOWN platform outbox packet.
  * Catalog projection is bounded by stored records, never by a uint256 quantity.
@@ -66,10 +68,11 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
   const m=structuredClone(manifest);
   check(m?.contractVersion===undefined||[2,3,4].includes(m.contractVersion),'CHAIN_VERSION_UNSUPPORTED');
   check(m&&provider&&store?.read&&store?.transact,'CHAIN_CONFIGURATION_REQUIRED');
-  check(['monad-testnet','local-acceptance'].includes(profile),'CHAIN_PROFILE_REQUIRED');
-  check(m.chainId===(profile==='local-acceptance'?31337:10143),'CHAIN_PROFILE_MISMATCH');
+  check(['monad-testnet','local-acceptance',base.profile].includes(profile),'CHAIN_PROFILE_REQUIRED');
+  check(m.chainId===(profile==='local-acceptance'?31337:profile===base.profile?base.chainId:10143),'CHAIN_PROFILE_MISMATCH');
   check(['escrow','asset','claimAuthority','redemptionAuthority'].every(k=>address(m[k])),'CHAIN_TARGET_REQUIRED');
-  check(profile==='local-acceptance'||same(m.asset,'0x534b2f3a21130d7a60830c2df862319e593943a3'),'CHAIN_ASSET_MISMATCH');
+  if(profile===base.profile)check(baseTarget(m)&&m.assetCodeHash===base.assetCodeHash,'BASE_TARGET_REQUIRED');
+  else check(profile==='local-acceptance'||same(m.asset,'0x534b2f3a21130d7a60830c2df862319e593943a3'),'CHAIN_ASSET_MISMATCH');
   check(hash(m.escrowCodeHash)&&hash(m.assetCodeHash)&&m.assetDecimals===6&&[7200,259200].includes(m.policySeconds)&&Number.isSafeInteger(m.deploymentBlock)&&m.deploymentBlock>=0,'CHAIN_MANIFEST_REQUIRED');
   check(Number.isSafeInteger(maxRecords)&&maxRecords>0&&maxRecords<=10000,'CHAIN_RECORD_LIMIT_REQUIRED');
   check(uint(m.maxFeePerGas)>0n&&uint(m.maxTransactionFee)>0n&&uint(m.claimGasLimit)>0n&&uint(m.claimGasLimit)<=5000000n,'CHAIN_BUDGET_REQUIRED');
@@ -82,6 +85,7 @@ export function makeProductChain({provider,manifest,store,claimSigner,redemption
   async function context(){
     check((await provider.getNetwork()).chainId===BigInt(m.chainId),'CHAIN_NETWORK_MISMATCH');
     const block=await provider.getBlock('finalized');await canonical(block);check(block.number>=m.deploymentBlock,'CHAIN_DEPLOYMENT_NOT_FINAL');
+    if(profile===base.profile)await verifyBaseAsset(provider,block.number);
     const ctx={block},o=options(ctx);
     const [code,tokenCode,token,issuer,verifier,policy,decimals]=await Promise.all([
       provider.getCode(target.escrow,block.number),provider.getCode(target.asset,block.number),escrow.asset(o),escrow.claimAuthority(o),escrow.redemptionAuthority(o),escrow.policySeconds(o),asset.decimals(o)]);

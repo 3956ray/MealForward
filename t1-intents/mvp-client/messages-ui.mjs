@@ -1,4 +1,6 @@
 export default {
+ '请在钱包中选择 Base Sepolia。':{en:'Select Base Sepolia in your wallet.',es:'Elige Base Sepolia en tu billetera.'},
+ 'Base Sepolia · 测试 USDC 无货币价值':{en:'Base Sepolia · Test USDC has no monetary value',es:'Base Sepolia · USDC de prueba sin valor monetario'},
  '单价请用小数点，不要输入千位分隔符。':{en:'Use a decimal point and no thousands separators.',es:'Usa un punto decimal y no incluyas separadores de miles.'},
  '请在钱包中确认登录签名。不会付款，也不收取 Gas。':{en:'Sign in with your wallet. No payment or gas fee.',es:'Confirma la firma en tu billetera. No hay pago ni comisión de red.'},
  '此钱包未连接到 Monad Testnet。若不支持该网络，请改用 MetaMask。':{en:'This wallet is not on Monad Testnet. If unsupported, use MetaMask.',es:'Tu billetera no está conectada a Monad Testnet. Si no admite esta red, usa MetaMask.'},

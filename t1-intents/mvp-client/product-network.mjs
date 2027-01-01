@@ -1,3 +1,4 @@
+import {base,baseOrigin,baseTarget} from '../product-v4/base-sepolia.mjs';
 // Product-only network policy. Legacy wallet.mjs and guards.mjs remain unchanged.
 // Discovery is passive; permission/sign/send require explicit caller actions.
 import {createWalletClient, custom, defineChain} from 'viem';
@@ -10,10 +11,12 @@ export function validateProductConfiguration(configuration,origin=globalThis.loc
  const profile=configuration.profile??'monad-testnet';
  if(profile==='local-acceptance'){
   if(typeof origin!=='string'||!/^http:\/\/127\.0\.0\.1:([1-9][0-9]{0,4})$/.test(origin)||Number(origin.split(':').at(-1))>65535||configuration.chainId!==31337)reject();
+ }else if(profile===base.profile){
+  if(!baseOrigin(origin)||!baseTarget(configuration))reject();
  }else if(profile!=='monad-testnet'||configuration.chainId!==10143||configuration.asset.toLowerCase()!==PRODUCT_USDC)reject();
  return Object.freeze({...configuration,profile,asset:configuration.asset.toLowerCase(),escrow:configuration.escrow.toLowerCase()});
 }
-const chainFor=configuration=>defineChain({id:configuration.chainId,name:configuration.chainId===31337?'MealForward Local Acceptance':'Monad Testnet',nativeCurrency:{name:configuration.chainId===31337?'Ether':'MON',symbol:configuration.chainId===31337?'ETH':'MON',decimals:18},rpcUrls:{default:{http:['/']}}});
+const chainFor=configuration=>defineChain({id:configuration.chainId,name:configuration.chainId===31337?'MealForward Local Acceptance':configuration.chainId===base.chainId?'Base Sepolia':'Monad Testnet',nativeCurrency:{name:configuration.chainId===10143?'MON':'Ether',symbol:configuration.chainId===10143?'MON':'ETH',decimals:18},rpcUrls:{default:{http:['/']}}});
 const address = x => typeof x === 'string' && /^0x[0-9a-fA-F]{40}$/.test(x);
 const fail = code => {throw Error('PRODUCT_WALLET_' + code)};
 

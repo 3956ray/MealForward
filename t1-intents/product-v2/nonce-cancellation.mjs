@@ -1,3 +1,4 @@
+import {validProductChain} from '../product-v4/base-sepolia.mjs';
 /** Read-only proof that a finalized, empty self-transfer consumed an operation's nonce.
  * The wallet submits the cancellation elsewhere; this module never signs or sends. */
 import {Interface} from 'ethers';
@@ -13,7 +14,7 @@ const kinds=new Set(['approval','support','registration','publication','suppleme
 export function makeNonceCancellationVerifier({provider,chain}){
  if(!provider||!chain?.target||typeof chain.verifyTarget!=='function')throw Error('CANCELLATION_CONFIGURATION');
  const target=Object.freeze({...chain.target});
- if(![31337,10143].includes(target.chainId)||!address(target.escrow)||!address(target.asset))throw Error('CANCELLATION_CONFIGURATION');
+ if(!validProductChain(target)||!address(target.escrow)||!address(target.asset))throw Error('CANCELLATION_CONFIGURATION');
  async function canonical(number,expected){const block=await provider.getBlock(number);check(block&&block.number===number&&hash(block.hash)&&same(block.hash,expected)&&Number.isSafeInteger(block.timestamp)&&block.timestamp>=0,'CANCELLATION_REORG');return block;}
  return {async verify(operation,txHash){
   try {

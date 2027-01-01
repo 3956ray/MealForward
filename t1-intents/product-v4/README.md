@@ -23,7 +23,7 @@ Only the following keys are accepted. Supply independently reviewed public data.
 | `maxFeePerGas`, `maxDeploymentFee` | Positive integer strings in wei per gas and total wei, respectively. |
 | `l1FeeReserve` | Required only for Base Sepolia. Positive integer string in wei below the total ceiling. Obtain a fresh estimate before any public deployment decision. |
 
-For Monad the four identities and asset hash must also match the reviewed values in [monad-deployment.json](../product-v2/monad-deployment.json). The upper bounds are 300000000000 wei per gas and 2000000000000000000 wei total. This does not carry over any deployed escrow, routing or approval. Base Sepolia has no default addresses or fee reserve. Confirm the token, authority ownership, intended chain, and fee policy independently. Checking a proxy's bytecode alone does not verify its implementation or upgrade permissions.
+For Monad the four identities and asset hash must also match the reviewed values in [monad-deployment.json](../product-v2/monad-deployment.json). The upper bounds are 300000000000 wei per gas and 2000000000000000000 wei total. This does not carry over any deployed escrow, routing or approval. Base Sepolia pins the Circle test USDC address. No signer or fee reserve defaults are provided. Run `node product-v4/base-fork.mjs` from t1-intents to verify proxy and implementation pins and exercise a disposable local deployment. Confirm the token, authority ownership, intended chain, and fee policy independently. Checking a proxy's bytecode alone does not verify its implementation or upgrade permissions.
 
 ## Optional read-only RPC checks
 

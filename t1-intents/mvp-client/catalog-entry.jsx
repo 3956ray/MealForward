@@ -1,3 +1,4 @@
+import {ReceiptNetwork} from './use-receipt.jsx';
 import {t as tr,translateError} from './locale.mjs';
 import {useLanguage} from './locale-react.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
@@ -61,7 +62,7 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
     if(e?.message==='WALLET_LOGIN_REJECTED')return '签名未通过验证，请核对钱包后重试。';
     const message=e?.message||'';
     if(['PRODUCT_WALLET_ACCOUNT_OR_NETWORK','PRODUCT_WALLET_CONTEXT_CHANGED'].includes(message))return '钱包已变化，请重新登录。';
-    if(['PRODUCT_CONFIGURATION_UNVERIFIED','INVALID_LOGIN_CHALLENGE','登录身份不匹配。','钱包已变化，请重新登录。','新产品登录尚未接通。','请选择可用的钱包账户。','请在钱包中选择本地验收网络。','请在钱包中选择 Monad Testnet。','此钱包未连接到 Monad Testnet。若不支持该网络，请改用 MetaMask。'].includes(message))return message;
+    if(['请在钱包中选择 Base Sepolia。','PRODUCT_CONFIGURATION_UNVERIFIED','INVALID_LOGIN_CHALLENGE','登录身份不匹配。','钱包已变化，请重新登录。','新产品登录尚未接通。','请选择可用的钱包账户。','请在钱包中选择本地验收网络。','请在钱包中选择 Monad Testnet。','此钱包未连接到 Monad Testnet。若不支持该网络，请改用 MetaMask。'].includes(message))return message;
     return '钱包登录未完成，请检查连接后重试。';
   }
   const api=useCallback(async(path,options={})=>{
@@ -170,7 +171,7 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
       if(connection.chainId!==configuration.chainId){
         const phantom=providers.some(p=>p.id===providerId&&p.name==='Phantom');
         throw Error(configuration.profile==='local-acceptance'?'请在钱包中选择本地验收网络。':
-          phantom?'此钱包未连接到 Monad Testnet。若不支持该网络，请改用 MetaMask。':'请在钱包中选择 Monad Testnet。');
+          configuration.chainId===84532?'请在钱包中选择 Base Sepolia。':phantom?'此钱包未连接到 Monad Testnet。若不支持该网络，请改用 MetaMask。':'请在钱包中选择 Monad Testnet。');
       }
       id.connected=true;
       const check=()=>{ensureActive();if(epoch.current!==ticket)throw Error('钱包已变化，请重新登录。');};
@@ -238,7 +239,7 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
     finally{signingOut.current=null;setBusy(false);}
   }
   const cancellationEpoch=epoch.current;
-  return <><CatalogProduct key={targetId} chainId={chainId} walletClient={walletRef.current} configuration={()=>api('/configuration')} isCurrent={()=>epoch.current===cancellationEpoch&&sessionRef.current?.wallet===session?.wallet} api={api} session={session} onLogin={openLogin} onLogout={logout} onRefresh={refresh} onWalletOperation={sendOperation}/>{targets.length>1&&<details className="container history-target"><summary>{tr("查看历史订单与餐券")}</summary><label>{tr("订单范围")}<select aria-label={tr("业务版本")} disabled={busy||open} value={targetId} onChange={e=>switchTarget(e.target.value)}>{targets.map(t=><option key={t.id} value={t.id}>{tr(t.label)}</option>)}</select></label>{targets.find(t=>t.id===targetId)?.acceptingFunding===false&&<p>{tr("这里保留历史餐券与订单，已资助餐食仍可领取；新增资助请切换新版业务。")}</p>}</details>}{open&&<Dialog title={tr("钱包登录")} onClose={closeLogin}>
+  return <ReceiptNetwork.Provider value={chainId}><CatalogProduct key={targetId} chainId={chainId} walletClient={walletRef.current} configuration={()=>api('/configuration')} isCurrent={()=>epoch.current===cancellationEpoch&&sessionRef.current?.wallet===session?.wallet} api={api} session={session} onLogin={openLogin} onLogout={logout} onRefresh={refresh} onWalletOperation={sendOperation}/>{targets.length>1&&<details className="container history-target"><summary>{tr("查看历史订单与餐券")}</summary><label>{tr("订单范围")}<select aria-label={tr("业务版本")} disabled={busy||open} value={targetId} onChange={e=>switchTarget(e.target.value)}>{targets.map(t=><option key={t.id} value={t.id}>{tr(t.label)}</option>)}</select></label>{targets.find(t=>t.id===targetId)?.acceptingFunding===false&&<p>{tr("这里保留历史餐券与订单，已资助餐食仍可领取；新增资助请切换新版业务。")}</p>}</details>}{open&&<Dialog title={tr("钱包登录")} onClose={closeLogin}>
     {!busy?<>
       <p className="wallet-intro">{tr("请在钱包中确认登录签名。不会付款，也不收取 Gas。")}</p>
       <WalletPicker providers={providers} choose={login}/>
@@ -249,6 +250,6 @@ export function CatalogEntry({fetchImpl=fetch,walletFactory=createProductWallet}
       <button type="button" className="button outline wallet-cancel" onClick={closeLogin}>{tr("取消")}</button>
     </div>}
     <p role="alert">{translateError(error)}</p>
-  </Dialog>}{error&&!open&&<p className="container" role="alert">{translateError(error)}</p>}</>;
+  </Dialog>}{error&&!open&&<p className="container" role="alert">{translateError(error)}</p>}</ReceiptNetwork.Provider>;
 }
 if(document.getElementById('root'))createRoot(document.getElementById('root')).render(<CatalogEntry/>);

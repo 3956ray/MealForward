@@ -1,3 +1,4 @@
+import {base,baseTarget,baseOrigin} from '../product-v4/base-sepolia.mjs';
 import {makeAtomicFundingService} from './atomic-funding.mjs';
 import {makeAutoRefund} from './auto-refund.mjs';
 import {makeAutoSettlement} from './auto-settlement.mjs';
@@ -28,12 +29,13 @@ const authPaths=new Set(['/identity/setup','/auth/pre-session','/identity/wallet
 export async function makeProductRuntime({pool,chain,origin,pepper,policySeconds,defaultImageDigest,stateStore,configurationExtra={},enabled=false,profile='monad-testnet',clock=()=>Math.floor(Date.now()/1000)}){
   if(!enabled)return {handler:makeProductHttp({service:null,authorize:async()=>null,origin,enabled:false})};
   const local=profile==='local-acceptance';
-  if(!['local-acceptance','monad-testnet'].includes(profile)||local&&!/^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(origin))throw Error('PRODUCT_PROFILE_REJECTED');
-  const chainId=local?31337:10143,siwe=makeProductSiwe({profile,origin});
+  if(profile===base.profile&&!baseOrigin(origin))throw Error('PRODUCT_PROFILE_REJECTED');
+  if(!['local-acceptance','monad-testnet',base.profile].includes(profile)||local&&!/^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(origin))throw Error('PRODUCT_PROFILE_REJECTED');
+  const chainId=local?31337:profile===base.profile?base.chainId:10143,siwe=makeProductSiwe({profile,origin});
   await verifyProductPermissions(pool);
   const verified=await chain.verifyTarget();
   if(![7200,259200].includes(policySeconds)||verified?.policySeconds!==policySeconds)throw Error('PRODUCT_POLICY_MISMATCH');
-  if(verified?.verified!==true||verified.chainId!==chainId||!address(verified.escrow)||!address(verified.redemptionAuthority)||!address(verified.claimAuthority)||!address(verified.asset)||!local&&verified.asset.toLowerCase()!=='0x534b2f3a21130d7a60830c2df862319e593943a3')throw Error('PRODUCT_TARGET_UNVERIFIED');
+  if(verified?.verified!==true||verified.chainId!==chainId||!address(verified.escrow)||!address(verified.redemptionAuthority)||!address(verified.claimAuthority)||!address(verified.asset)||profile===base.profile&&!baseTarget(verified)||profile==='monad-testnet'&&verified.asset.toLowerCase()!=='0x534b2f3a21130d7a60830c2df862319e593943a3')throw Error('PRODUCT_TARGET_UNVERIFIED');
   for(const key of ['chainId','escrow','asset','claimAuthority','redemptionAuthority'])if(String(chain.target?.[key]).toLowerCase()!==String(verified[key]).toLowerCase())throw Error('PRODUCT_TARGET_MISMATCH');
   if(chain.claimEnabled===true&&['maxFeePerGas','maxTransactionFee'].some(k=>!(typeof chain.target[k]==='string'&&/^[1-9][0-9]{0,77}$/.test(chain.target[k])&&BigInt(chain.target[k])<2n**256n)))throw Error('PRODUCT_CLAIM_BUDGET_REQUIRED');
   if(chain.fundingEnabled===true){
@@ -41,7 +43,8 @@ export async function makeProductRuntime({pool,chain,origin,pepper,policySeconds
     const required=['catalog','fundingAllowance','prepareApproval','verifyApproval','prepareFunding','verifyFunding','claimCandidate','eligibility','signClaim','broadcastClaim','verifyClaim','voucherState','signRedemptionPermit','prepareHandover','prepareSettlement','verifyRedemption'];
     if(required.some(k=>typeof chain[k]!=='function'))throw Error('PRODUCT_FULFILLMENT_REQUIRED');
   }
-  const configuration={verified:true,profile,chainId:verified.chainId,escrow:verified.escrow,asset:verified.asset,claimAuthority:verified.claimAuthority,redemptionAuthority:verified.redemptionAuthority,policySeconds,automaticSettlement:verified.automaticSettlement===true,automaticRefund:verified.automaticRefund===true,...(verified.automaticRefund?{unusedRefundSeconds:15552000}:{}),...configurationExtra};
+  if(profile===base.profile&&Object.keys(configurationExtra).length)throw Error('BASE_CONFIGURATION_OVERRIDE');
+  const configuration={...(profile===base.profile?{contractVersion:4}:{}),verified:true,profile,chainId:verified.chainId,escrow:verified.escrow,asset:verified.asset,claimAuthority:verified.claimAuthority,redemptionAuthority:verified.redemptionAuthority,policySeconds,automaticSettlement:verified.automaticSettlement===true,automaticRefund:verified.automaticRefund===true,...(verified.automaticRefund?{unusedRefundSeconds:15552000}:{}),...configurationExtra};
   const store=stateStore||productStore(pool),authStore=productAuthStore(pool);
   if(!await authStore.health())throw Error('PRODUCT_AUTH_NOT_INITIALIZED');
   const autoRefunds=makeAutoRefund({store,chain,clock});
