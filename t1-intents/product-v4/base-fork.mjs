@@ -8,6 +8,7 @@ import {JsonRpcProvider,ContractFactory,Contract,Wallet,keccak256} from 'ethers'
 import {base} from './base-sepolia.mjs';
 import {verifyBaseAsset} from './base-asset.mjs';
 import {loadArtifact,verifyArtifact} from './deployment-readiness.mjs';
+import {approvalTransaction} from '../product-v2/approval-wire.mjs';
 import {makeProductChain} from '../product-v2/chain-adapter.mjs';
 const artifact=await loadArtifact();
 await verifyArtifact(artifact);
@@ -39,7 +40,8 @@ try{
  const factory=new ContractFactory(artifact.abi,artifact.bytecode.object,owner);
  const esc=await factory.deploy(base.asset,issuer.address,verifier.address,7200);
  const receipt=await esc.deploymentTransaction().wait(),address=await esc.getAddress();
- await (await token.approve(address,7000000n)).wait();
+ const approval=await token.approve(address,7000000n);
+ await approval.wait();
  assert.equal(await token.allowance(owner.address,address),7000000n);
  await p.send('anvil_mine',['0x3']);
  const manifest={chainId:84532,contractVersion:4,asset:base.asset,assetCodeHash:base.assetCodeHash,
@@ -48,10 +50,19 @@ try{
    maxFeePerGas:'1000000000',maxTransactionFee:'10000000000000000',claimGasLimit:'1000000'};
  const chain=makeProductChain({manifest,profile:base.profile,provider:p,store:{read:async()=>({}),transact:()=>{throw Error('READ_ONLY')}}});
  const target=await chain.verifyTarget();
+ assert.equal(target.verified,true);
+ const op={wallet:owner.address,amount:'7000000',asset:base.asset,spender:address};
+ op.transaction=approvalTransaction(op,manifest,approval.nonce);
+ const proof=await chain.verifyApproval(op,approval.hash);
+ assert.equal(proof.finalized,true);assert.equal(proof.outcome,'CONFIRMED');
+ assert.equal(proof.allowance,op.amount);
+ const wrong={...op,amount:'7000001'};
+ wrong.transaction=approvalTransaction(wrong,manifest,approval.nonce);
+ assert.equal((await chain.verifyApproval(wrong,approval.hash)).verified,false);
  assert.equal(target.contractVersion,4);assert.equal(target.chainId,84532);
  assert.equal((await remote.getBlock(final.number)).hash,final.hash);
  console.log(JSON.stringify({scope:'Anvil fork only',deployedVersion:4,gasUsed:String(receipt.gasUsed),
-   verified:target.verified,allowanceUnits:7000000,publicTransactions:0}));
+   verified:target.verified,approval:proof.outcome,wrongAmountRejected:true,allowanceUnits:7000000,publicTransactions:0}));
 }finally{
  p?.destroy();remote.destroy();
  if(child?.pid&&child.exitCode===null){const stopped=once(child,'exit');child.kill('SIGTERM');await stopped;}
